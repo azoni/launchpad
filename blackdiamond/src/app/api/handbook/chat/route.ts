@@ -1,5 +1,9 @@
 import { NextResponse } from "next/server";
 
+const MODEL = "gpt-6-luna";
+const PRICE_INPUT = 0.1 / 1_000_000; // $0.10 per 1M input tokens
+const PRICE_OUTPUT = 0.5 / 1_000_000; // $0.50 per 1M output tokens
+
 const SYSTEM_PROMPT = `You are a field assistant for Black Diamond Alpine Wash, an exterior cleaning company in Whitefish, Montana. You help employees with practical how-to questions about pressure washing, window soft washing, roof cleaning, equipment maintenance, chemical mixing, and worker safety.
 
 Key rules to always follow:
@@ -26,7 +30,7 @@ Soft wash solution reference:
 - Roof algae/moss: 3-4% SH with surfactant (max 5% for heavy lichen, never exceed 6%)
 - Hard water stains: No SH — use dedicated hard water remover
 
-Keep answers concise and practical — these are field workers who need quick, actionable answers. Use bullet points. If the question is outside exterior cleaning, politely redirect.`;
+Keep answers concise and practical — these are field workers who need quick, actionable answers. Use bullet points. If the request is about anything other than exterior cleaning, its equipment and chemicals, or staying safe on the job, don't do it and don't ask follow-up questions about it: say in one friendly sentence that you can only help with exterior cleaning, and offer to answer a question about that.`;
 
 export async function POST(request: Request) {
   try {
@@ -60,8 +64,9 @@ export async function POST(request: Request) {
         Authorization: `Bearer ${apiKey}`,
       },
       body: JSON.stringify({
-        model: "gpt-4.1-mini",
-        max_tokens: 512,
+        model: MODEL,
+        reasoning_effort: "none", // quicker, and a temperature is refused while it thinks
+        max_completion_tokens: 512,
         temperature: 0.4,
         messages,
       }),
@@ -82,9 +87,7 @@ export async function POST(request: Request) {
 
     // Cost logging (fire-and-forget)
     if (usage) {
-      const inputCost = (usage.prompt_tokens / 1_000_000) * 0.4;
-      const outputCost = (usage.completion_tokens / 1_000_000) * 1.6;
-      const totalCost = inputCost + outputCost;
+      const totalCost = usage.prompt_tokens * PRICE_INPUT + usage.completion_tokens * PRICE_OUTPUT;
 
       const mcpKey = process.env.MCP_ADMIN_KEY || process.env.NEXT_PUBLIC_MCP_READ_KEY;
       if (mcpKey) {
@@ -99,7 +102,7 @@ export async function POST(request: Request) {
             title: "Handbook chat question",
             source: "launchpad:blackdiamond",
             description: message.slice(0, 200),
-            model: "gpt-4.1-mini",
+            model: MODEL,
             tokens: {
               input: usage.prompt_tokens,
               output: usage.completion_tokens,

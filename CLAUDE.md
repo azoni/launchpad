@@ -364,7 +364,7 @@ fetch('https://azoni-mcp.onrender.com/activity/log', {
     title: 'Short description of what the call does',
     source: 'launchpad:APP_SLUG',       // e.g. 'launchpad:benchmark'
     description: userInput.slice(0, 200), // truncated input for context
-    model: 'gpt-4.1-mini',              // exact model ID used
+    model: 'gpt-6-luna',                // exact model ID used
     tokens: { input: promptTokens, output: completionTokens, total: promptTokens + completionTokens },
     cost: calculatedCostInUSD,           // float, e.g. 0.000832
   }),
@@ -383,8 +383,7 @@ fetch('https://azoni-mcp.onrender.com/activity/log', {
 
 | Model | Input | Output |
 |-------|-------|--------|
-| gpt-4.1-mini | $0.40/1M tokens | $1.60/1M tokens |
-| gpt-4.1-nano | $0.10/1M tokens | $0.40/1M tokens |
+| gpt-6-luna | $0.10/1M tokens | $0.50/1M tokens |
 | claude-sonnet-4 | $3.00/1M tokens | $15.00/1M tokens |
 | claude-haiku-4 | $0.80/1M tokens | $4.00/1M tokens |
 

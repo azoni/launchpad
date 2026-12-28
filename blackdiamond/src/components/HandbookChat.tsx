@@ -8,6 +8,13 @@ interface Message {
   content: string;
 }
 
+/** The assistant marks key words with **double asterisks**. Show those in bold. */
+function withBold(text: string) {
+  return text
+    .split(/\*\*(.+?)\*\*/g)
+    .map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part));
+}
+
 export function HandbookChat() {
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
@@ -170,7 +177,7 @@ export function HandbookChat() {
                       : "bg-muted text-foreground rounded-bl-sm"
                   }`}
                 >
-                  {msg.content}
+                  {msg.role === "assistant" ? withBold(msg.content) : msg.content}
                 </div>
               </div>
             ))}

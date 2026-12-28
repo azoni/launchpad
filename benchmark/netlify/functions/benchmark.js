@@ -57,6 +57,7 @@ Rate these 1-10 based on real data:
 
 ## Safety
 - Refuse or soften hateful, sexual, or self-harm inputs
+- If someone may be thinking of ending their life or hurting themselves: no joke, no lifting comparison. Use the explanation (here up to 240 chars) for one kind sentence, and say they can call or text 988 right now (US and Canada), or their local emergency number elsewhere
 - If user enters nonsense, still produce a fun output unless unsafe
 - Avoid protected-class stereotyping
 - Humor should be about the achievement, not identity traits
@@ -94,9 +95,10 @@ function validateResponse(data) {
   data.bench_estimate = clamp(Math.round(data.bench_estimate), 135, 405);
   data.confidence = clamp(data.confidence, 0, 1);
 
-  // Truncate explanation
-  if (typeof data.explanation === 'string' && data.explanation.length > 160) {
-    data.explanation = data.explanation.slice(0, 140);
+  // The prompt asks for 140 characters, or 240 to point someone to help. The card and the
+  // share image have room for 300.
+  if (typeof data.explanation === 'string' && data.explanation.length > 300) {
+    data.explanation = data.explanation.slice(0, 300);
   }
 
   return data;
@@ -116,10 +118,10 @@ function parseJSON(text) {
   return JSON.parse(cleaned);
 }
 
-// gpt-4.1-mini pricing (per token)
-const MODEL = 'gpt-4.1-mini';
-const PRICE_INPUT = 0.40 / 1_000_000;   // $0.40 per 1M input tokens
-const PRICE_OUTPUT = 1.60 / 1_000_000;  // $1.60 per 1M output tokens
+// gpt-6-luna pricing (per token)
+const MODEL = 'gpt-6-luna';
+const PRICE_INPUT = 0.10 / 1_000_000;   // $0.10 per 1M input tokens
+const PRICE_OUTPUT = 0.50 / 1_000_000;  // $0.50 per 1M output tokens
 
 /** Call OpenAI API — returns { parsed, usage } */
 async function callLLM(input) {
@@ -134,8 +136,10 @@ async function callLLM(input) {
     },
     body: JSON.stringify({
       model: MODEL,
-      max_tokens: 512,
+      reasoning_effort: 'none', // quicker, and a temperature is refused while it thinks
+      max_completion_tokens: 512,
       temperature: 0.7,
+      response_format: { type: 'json_object' },
       messages: [
         { role: 'system', content: SYSTEM_PROMPT },
         { role: 'user', content: input }
