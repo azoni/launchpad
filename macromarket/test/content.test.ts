@@ -7,11 +7,12 @@ import { ARTICLES, articlePath } from "@/articles";
 import { middleOf } from "@/articles/figures";
 import { thenAndNow } from "@/articles/food-prices-1942-and-now";
 import moved from "@/data/moved.json";
+import { BEST_KINDS, bestBuy, bestBuys, brandLines } from "@/lib/catalog/bestBuys";
 import { CATEGORIES } from "@/lib/catalog/categories";
 import { checkData } from "@/lib/catalog/check";
 import { compareSlug, PAIRS } from "@/lib/catalog/compare";
 import { cardsOf } from "@/lib/catalog/cards";
-import { BEST_KNOWN, dealLines, FRESH_KNOWN, KNOWN, ON_PICTURE } from "@/lib/catalog/deals";
+import { dealLines, FRESH_KNOWN, KNOWN } from "@/lib/catalog/deals";
 import { LISTS, rankList } from "@/lib/catalog/lists";
 import { PRODUCTS } from "@/lib/catalog/products";
 import { siteQuestions } from "@/lib/catalog/questions";
@@ -210,10 +211,23 @@ test("lists, guides, the price checker and the front page lead to checked Amazon
       assert.equal(new Set(products.map((p) => p.id)).size, products.length, a.slug);
       for (const p of products) assert.match(rowOf(p, s).asin ?? "", address, `${a.slug}: ${p.id}`);
     }
-    assert.equal(dealLines(s, BEST_KNOWN).length, BEST_KNOWN.length);
-    for (const id of BEST_KNOWN) assert.ok(packPhoto(id), `${id} has a photo of its package`);
-    for (const [id] of ON_PICTURE) assert.ok(BEST_KNOWN.includes(id), `${id} is on the picture and not on the page`);
-    for (const id of BEST_KNOWN) assert.ok(KNOWN.some((k) => k.ids.includes(id)), `${id} is missing on the page with all deals`);
+    // the front page opens with one product of each kind, says how much cheaper it is, and links to its page on Amazon
+    const buys = bestBuys(s);
+    assert.deepEqual(buys.map((b) => b.item.category), BEST_KINDS);
+    for (const { item, url, cheaper } of buys) {
+      assert.match(url, /\/dp\/[A-Z0-9]{10}\?tag=/, item.id);
+      assert.ok(cheaper > 0 && cheaper < 100, `${item.id}: ${cheaper}%`);
+      assert.ok(!/casein/i.test(item.name) && !item.price!.maker!.soldOut, item.id);
+    }
+    // beside it stand the middle one and brands people know, cheapest first; what the best buy is measured by must be among them
+    for (const kind of BEST_KINDS) {
+      const lines = brandLines(kind, s);
+      assert.ok(lines.length >= 5, `${kind}: ${lines.length} lines`);
+      assert.equal(lines[0].id, bestBuy(kind, s)!.item.id, kind);
+      assert.equal(lines.filter((l) => l.id === null).length, 1, kind);
+      assert.equal(new Set(lines.map((l) => l.name)).size, lines.length, kind);
+      assert.deepEqual(lines, lines.toSorted((x, y) => x.per10 - y.per10), kind);
+    }
     for (const { kind, ids } of KNOWN) assert.equal(dealLines(s, ids).length, ids.length, kind);
     // the fresh food on the front page has a photo, a price and both links: two rows while there are ads, one without
     const fresh = cardsOf(FRESH_KNOWN.map((id) => s.byId.get(id)!), FRESH_KNOWN.length, "now");

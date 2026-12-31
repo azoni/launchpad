@@ -8,6 +8,8 @@ export interface Category {
   short: string;
   /** one of them, in a sentence: "a protein bar" */
   one: string;
+  /** after "a typical", where the price of its protein is meant and not that of the pack */
+  typical: string;
   /** opens the page: what this kind of protein is like to buy */
   intro: string;
   /** what to look at before buying, each point standing for itself */
@@ -22,6 +24,7 @@ export const CATEGORIES: Category[] = [
     name: "Whey and casein powder",
     short: "Whey powder",
     one: "a tub of whey",
+    typical: "whey powder",
     intro:
       "Whey is what is left of milk when cheese is made, dried and filtered until little but protein remains. Casein is the other milk protein: it digests more slowly and makes a thicker shake.",
     tips: [
@@ -36,6 +39,7 @@ export const CATEGORIES: Category[] = [
     name: "Plant protein powder",
     short: "Plant powder",
     one: "a bag of plant protein",
+    typical: "plant powder",
     intro:
       "Pea, soy, rice, hemp and pumpkin seed, alone or blended. Plain pea protein is often the cheapest powder of all; blends with flavor, sweetener and added vitamins cost two to four times as much.",
     tips: [
@@ -50,6 +54,7 @@ export const CATEGORIES: Category[] = [
     name: "Protein bars",
     short: "Protein bars",
     one: "a protein bar",
+    typical: "protein bar",
     intro:
       "You pay for the format: a typical bar costs more than three times as much per gram of protein as chicken breast from the meat counter. That can still be fair for something that lives in a bag and needs no fork.",
     tips: [
@@ -64,6 +69,7 @@ export const CATEGORIES: Category[] = [
     name: "Ready-to-drink protein shakes",
     short: "Shakes",
     one: "a ready-to-drink shake",
+    typical: "protein shake",
     intro:
       "The same milk or pea protein as in a tub, already mixed and shelf-stable. The bottle is what makes it expensive: the protein costs roughly double what the powder does.",
     tips: [
@@ -78,6 +84,7 @@ export const CATEGORIES: Category[] = [
     name: "Jerky and meat sticks",
     short: "Jerky",
     one: "a bag of jerky",
+    typical: "meat snack",
     intro:
       "Dried meat keeps for months and is mostly protein. By the USDA's rule of thumb a pound of meat makes four ounces of jerky, and the price shows it.",
     tips: [
@@ -92,6 +99,7 @@ export const CATEGORIES: Category[] = [
     name: "Canned tuna, salmon and sardines",
     short: "Canned fish",
     one: "a can of tuna",
+    typical: "can of fish",
     intro:
       "Fish that waits in the cupboard, already cooked. Chunk light tuna is the cheap one; salmon, sardines and mackerel cost more and bring omega-3 fats with them.",
     tips: [
@@ -106,6 +114,7 @@ export const CATEGORIES: Category[] = [
     name: "Greek yogurt and cottage cheese",
     short: "Yogurt",
     one: "a tub of Greek yogurt",
+    typical: "yogurt",
     intro:
       "Strained milk with two to three times the protein of regular yogurt. Tubs of plain yogurt compete with chicken on price; single cups with fruit do not.",
     tips: [
@@ -120,6 +129,7 @@ export const CATEGORIES: Category[] = [
     name: "Protein cereal, chips and snacks",
     short: "Snacks",
     one: "a bag of protein chips",
+    typical: "protein snack",
     intro:
       "Chips, popcorn, pastries, pancakes and cereal with milk, soy or pea protein mixed in. As snacks some are fine. As a way to buy protein they are expensive: the typical one costs more per gram than a protein bar.",
     tips: [
@@ -134,6 +144,7 @@ export const CATEGORIES: Category[] = [
     name: "Peanut butter and other nut butters",
     short: "Nut butter",
     one: "a jar of peanut butter",
+    typical: "nut butter",
     intro:
       "Peanut butter is cheap, keeps for months and has seven to eight grams of protein in two tablespoons. It is also about half fat, so it brings 190 calories along with them.",
     tips: [
@@ -148,6 +159,7 @@ export const CATEGORIES: Category[] = [
     name: "Chicken, turkey, pork and beef",
     short: "Meat",
     one: "a pound of chicken",
+    typical: "cut of meat",
     intro:
       "The meat counter sets the price everything else is measured against. Stores advertise chicken and pork below what they usually cost, so the week you buy matters as much as the cut.",
     tips: [
@@ -162,6 +174,7 @@ export const CATEGORIES: Category[] = [
     name: "Eggs, milk and cheese",
     short: "Eggs and dairy",
     one: "a dozen eggs",
+    typical: "dairy food",
     intro:
       "Eggs and milk have complete protein and are sold in every store. Their prices move more than any other food here: a dozen eggs has cost anywhere from $1.20 to more than $6 within the last ten years.",
     tips: [
@@ -176,6 +189,7 @@ export const CATEGORIES: Category[] = [
     name: "Beans, lentils and pantry staples",
     short: "Beans and pantry",
     one: "a bag of dried beans",
+    typical: "bag of beans",
     intro:
       "Dried beans and lentils are the cheapest protein that is also good for you: they bring fiber, iron and potassium. Flour, pasta and rice are cheap per gram too, but nobody can eat enough of them for the protein.",
     tips: [
@@ -190,6 +204,7 @@ export const CATEGORIES: Category[] = [
     name: "Tofu, tempeh and edamame",
     short: "Tofu and soy",
     one: "a block of tofu",
+    typical: "block of tofu",
     intro:
       "Soy is the one common bean with complete protein. Tofu is pressed soy milk, tempeh is whole fermented beans, edamame is the young bean itself.",
     tips: [
@@ -204,6 +219,7 @@ export const CATEGORIES: Category[] = [
     name: "Fish and shrimp",
     short: "Fish and shrimp",
     one: "a pound of fish",
+    typical: "piece of fish",
     intro:
       "White fish and shrimp are the leanest protein there is: 80 percent or more of their calories are protein. Salmon has more fat, and with it the omega-3s that most people eat too little of.",
     tips: [

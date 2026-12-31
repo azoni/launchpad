@@ -7,10 +7,10 @@ import { cn } from "@/lib/utils";
 import { Photo } from "./Photo";
 
 /** The aisles, each with a photo and its lowest price. A list with small photos on a phone, tiles on a wide screen. */
-export function Aisles({ shop, className, skip }: { shop: Shop; className?: string; skip?: string }) {
+export function Aisles({ shop, className, skip = [] }: { shop: Shop; className?: string; skip?: string[] }) {
   return (
     <ul className={cn("grid grid-cols-2 gap-x-3.5 gap-y-3.5 sm:grid-cols-4 sm:gap-x-5 sm:gap-y-6 lg:grid-cols-7", className)}>
-      {CATEGORIES.filter((c) => c.slug !== skip).map((c) => {
+      {CATEGORIES.filter((c) => !skip.includes(c.slug)).map((c) => {
         const best = shop.items.find((i) => i.category === c.slug && i.price)?.price;
         return (
           <li key={c.slug}>

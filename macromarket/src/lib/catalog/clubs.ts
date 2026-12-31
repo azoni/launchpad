@@ -56,12 +56,15 @@ export const roundDown = (cents: number) => (cents >= 1000 ? Math.floor(cents / 
 
 /**
  * The price at which a pack is a deal: no more than the same protein costs in the clubs on an
- * ordinary day, and at least a tenth below what the maker itself asks. In cents.
+ * ordinary day, and at least a tenth below what the maker itself asks. In cents, with the club it is
+ * measured by, or null where the maker's own price sets the limit.
  */
-export function dealPrice(item: Priced): number | null {
+export function dealOf(item: Priced): { cents: number; store: string | null } | null {
   const club = clubPrice(item.category, item.brand);
   if (!club || item.total <= 0) return null;
-  const limits = [(club.per10 * item.total) / 10];
-  if (item.price?.kind === "maker") limits.push(((item.price.per10 * item.total) / 10) * 0.9);
-  return roundDown(Math.min(...limits));
+  const there = (club.per10 * item.total) / 10;
+  const below = item.price?.kind === "maker" ? ((item.price.per10 * item.total) / 10) * 0.9 : Infinity;
+  return { cents: roundDown(Math.min(there, below)), store: there <= below ? club.item.store : null };
 }
+
+export const dealPrice = (item: Priced): number | null => dealOf(item)?.cents ?? null;

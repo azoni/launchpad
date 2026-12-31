@@ -1,6 +1,7 @@
 import { articlePath, ARTICLES, SUBJECTS } from "@/articles";
 import { basketOf, change, summary } from "@/lib/catalog/basket";
-import { CATEGORIES } from "@/lib/catalog/categories";
+import { bestBuys } from "@/lib/catalog/bestBuys";
+import { CATEGORIES, CATEGORY } from "@/lib/catalog/categories";
 import { CLUBS } from "@/lib/catalog/clubs";
 import { LISTS, rankList } from "@/lib/catalog/lists";
 import { perOne, type Priced } from "@/lib/catalog/prices";
@@ -48,6 +49,9 @@ function figures(shop: Shop): string[] {
     ...(until
       ? [`- ${running ? "This week's" : "The last"} supermarket ads (until ${dayName(until)}), for 10 grams: ${each(lines.slice(0, 6).map((l) => l.item), (i) => i.ad!.per10)}.`]
       : []),
+    `- The cheapest protein of each kind on this list that Amazon sells, at the maker's price for 10 grams: ${bestBuys(shop)
+      .map(({ item: i, cheaper }) => `${said(i)} ${unitPrice(i.price!.per10)}, ${cheaper}% cheaper than a typical ${CATEGORY[i.category].typical}`)
+      .join("; ")}.`,
     `- A basket of ten ordinary foods: ${unitPrice(now.cents!)} for 10 grams in ${monthName(now.month)}, ${more(change(now.cents, yearAgo.cents))} a year before and ${more(change(now.cents, start.cents))} in ${monthName(start.month)}.`,
     ...CATEGORIES.flatMap((c) => {
       const y = shop.yardsticks[c.slug];

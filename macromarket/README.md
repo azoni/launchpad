@@ -49,6 +49,11 @@ great price is no more than a warehouse club asks on an ordinary day, a good one
 cheapest quarter of the makers' list prices, and a high one is dearer than 70 percent of them. A
 deal is a club's price and at least a tenth below the maker's own.
 
+**The front page** opens with the cheapest whey, plant powder, bar and shake that its maker has in stock
+and that has a checked page on Amazon (`src/lib/catalog/bestBuys.ts`). Each says how much cheaper it is
+than a typical one, which is the middle of all the makers' prices we know of its kind. Chosen by hand
+are only the brands people know that stand beside it.
+
 **Links to Amazon** stand beside the price up to which a product is worth buying. `src/lib/catalog/deals.ts`
 chooses the products and works out that price. `src/lib/catalog/order.ts` makes the links: a product's
 own page where its number was checked against the title, a search for its name otherwise, and for

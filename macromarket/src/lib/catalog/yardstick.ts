@@ -49,6 +49,9 @@ export function quantile(sorted: number[], share: number): number {
   return sorted[low] + (sorted[Math.min(low + 1, sorted.length - 1)] - sorted[low]) * (at - low);
 }
 
+/** What 10 g of protein cost from the middle product of a kind: half of them ask less. In cents. */
+export const typical = (y: Pick<Yardstick, "prices">) => quantile(y.prices, 0.5);
+
 /** `club` is what a club asks for 10 g of protein on an ordinary day, or null. */
 export function yardstickOf(category: CategorySlug, items: Priced[], club: number | null): Yardstick | null {
   const prices = items

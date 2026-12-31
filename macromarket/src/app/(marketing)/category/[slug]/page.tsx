@@ -174,7 +174,7 @@ export default async function CategoryPage({ params }: Props) {
               .
             </p>
           )}
-          <Aisles shop={shop} skip={c.slug} className="mt-5" />
+          <Aisles shop={shop} skip={[c.slug]} className="mt-5" />
         </section>
       </div>
       <JsonLd data={listJsonLd(c.name, items.map((i) => ({ name: shortName(i), path: `/food/${i.id}` })))} />
