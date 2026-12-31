@@ -186,12 +186,13 @@ export default async function AboutPage() {
               ))}
             </tbody>
           </table>
-          <p className="mt-4">
-            The{" "}
+          <p className="prose-width mt-4">
+            "39% cheaper than a typical protein bar" compares the same amount of protein. The typical bar is the middle one of all whose maker's price we know: half of them cost less, half
+            cost more. The{" "}
             <Link href="/checker" className="link">
               price checker
             </Link>{" "}
-            does this with any price you type in.
+            judges any price you type in.
           </p>
         </section>
 

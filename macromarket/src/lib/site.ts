@@ -5,7 +5,7 @@ export const SITE = {
   slug: "macromarket",
   /** One setting for the address: change it on the server when the domain changes. */
   url: (process.env.NEXT_PUBLIC_APP_URL ?? "https://macromarket-app.netlify.app").replace(/\/$/, ""),
-  title: "MacroMarket: what protein really costs",
+  title: "MacroMarket: the most protein for your money",
   tagline: "The unit price of protein",
   description:
     "What 10 grams of protein cost in groceries, powders, bars and shakes, worked out from official US prices, supermarket ads and makers' own list prices.",

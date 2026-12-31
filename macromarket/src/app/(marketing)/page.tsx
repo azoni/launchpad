@@ -7,15 +7,19 @@ import { PhotoLine } from "@/components/ArticleList";
 import { Aisles } from "@/components/photo/Aisles";
 import { FoodCards } from "@/components/photo/FoodCards";
 import { PackCredit, Photo } from "@/components/photo/Photo";
+import { BestBuys } from "@/components/price/BestBuys";
+import { BrandBars } from "@/components/price/BrandBars";
 import { Checker } from "@/components/price/Checker";
-import { DealCards } from "@/components/price/DealCards";
 import { LineChart } from "@/components/price/LineChart";
+import { BEST_KINDS, bestBuys, brandLines } from "@/lib/catalog/bestBuys";
 import { cardsOf } from "@/lib/catalog/cards";
+import { CATEGORY } from "@/lib/catalog/categories";
 import { checkData } from "@/lib/catalog/check";
-import { BEST_KNOWN, dealLines, FRESH_KNOWN, KNOWN } from "@/lib/catalog/deals";
+import { clubSales } from "@/lib/catalog/clubs";
+import { dealLines, FRESH_KNOWN, KNOWN } from "@/lib/catalog/deals";
 import { historyOf } from "@/lib/catalog/history";
 import { anchors, getShop, weekOf } from "@/lib/catalog/shop";
-import { dayName, dollars } from "@/lib/format";
+import { dayName, dollars, inWords } from "@/lib/format";
 import { GUIDE_PHOTO } from "@/lib/photos";
 import { SITE } from "@/lib/site";
 
@@ -24,7 +28,7 @@ export const revalidate = 3600;
 export const metadata: Metadata = {
   title: { absolute: SITE.title },
   description:
-    "What to pay for protein powder, bars and shakes on Amazon, and what 10 grams of protein cost in chicken, eggs, beans and hundreds of other foods. Updated every week.",
+    "Which protein powder, bar and shake is the best buy, and by how much. What 10 grams of protein cost from more than 100 foods and brands, checked every week.",
   alternates: { canonical: "/" },
 };
 
@@ -46,7 +50,12 @@ export default async function HomePage() {
     { everyYears: 2 },
   );
 
-  const deals = dealLines(shop, BEST_KNOWN);
+  const buys = bestBuys(shop);
+  const kinds = BEST_KINDS.map((slug) => ({ kind: CATEGORY[slug], count: shop.items.filter((i) => i.category === slug).length, lines: brandLines(slug, shop) })).filter((k) => k.lines.length > 1);
+  const counts = kinds.map(({ kind }) => shop.yardsticks[kind.slug]!.prices.length);
+  // a sale at Costco or Sam's Club that beats the best buy of its kind: whoever reads "best buy" should know
+  const sales = clubSales();
+  const club = sales.find((s) => buys.some(({ item }) => item.category === s.category && item.price!.per10 > s.per10));
   const dealCount = KNOWN.reduce((sum, { ids }) => sum + dealLines(shop, ids).length, 0);
 
   const old = articleBySlug("food-prices-1942-and-now")!;
@@ -55,12 +64,12 @@ export default async function HomePage() {
   return (
     <>
       <section className="wrap pt-8 sm:pt-12">
-        <DealCards lines={deals} source="home" label="Protein on Amazon, and the price to pay">
-          <h1 className="text-hero">What to pay for protein on Amazon</h1>
-          <p className="mt-4 max-w-xl text-[1.12rem] sm:text-[1.2rem]">
-            We work out what 10 grams of protein cost in {shop.items.length} foods, powders and bars, and at which price a pack is a deal. The buttons show you what Amazon asks today.
+        <h1 className="text-hero">The most protein for your money</h1>
+        <div className="mt-4 grid items-center gap-x-14 gap-y-6 lg:grid-cols-[1.6fr_1fr]">
+          <p className="max-w-2xl text-[1.12rem] sm:text-[1.2rem]">
+            We work out what 10 grams of protein cost in {shop.items.filter((i) => i.price).length} foods, powders and bars. Of those that Amazon sells, these {inWords(buys.length)} are the cheapest of their kind.
           </p>
-          <form action="/products" role="search" className="mt-6 flex max-w-xl gap-2.5">
+          <form action="/products" role="search" className="flex gap-2.5 max-lg:max-w-xl">
             <label htmlFor="q" className="sr-only">
               Search foods, powders and bars
             </label>
@@ -69,18 +78,46 @@ export default async function HomePage() {
               Search
             </button>
           </form>
-        </DealCards>
-        <div className="mt-8 flex flex-wrap items-start gap-x-6 gap-y-4">
-          <Link href="/deals" className="btn btn-plain">
-            All {dealCount} deal prices
-          </Link>
-          <div className="grid max-w-2xl flex-1 basis-80 gap-1.5">
+        </div>
+        <BestBuys buys={buys} className="mt-9" />
+        <div className="mt-9 grid gap-x-6 gap-y-5 lg:grid-cols-2">
+          <div className="grid max-w-xl content-start gap-3">
             <p>
-              At this price or below, the protein costs no more than at Costco or Sam's Club on an ordinary day. Amazon changes its prices all day long, so look before you buy.
+              The percentage is for the same amount of protein, at the makers' own prices. Amazon's price can be lower or higher:{" "}
+              <a href="#check" className="link">
+                check the one you see
+              </a>
+              .
             </p>
+            {club && (
+              <p>
+                Cheaper still, for members: {club.brand} {club.name}, at {club.store} for {dollars(club.sale.cents)} instead of {dollars(club.usual)} until {dayName(club.sale.until).split(",")[0]}.{" "}
+                <Link href="/deals#clubs" className="link">
+                  {sales.length > 1 ? `All ${sales.length} club sales` : "More about it"}
+                </Link>
+              </p>
+            )}
+          </div>
+          <div className="grid max-w-xl content-start gap-1.5">
             <AmazonNote />
             <PackCredit many />
           </div>
+        </div>
+      </section>
+
+      <section className="wrap mt-16 sm:mt-24" aria-labelledby="brands">
+        <h2 id="brands" className="text-title">
+          How the brands compare
+        </h2>
+        <p className="prose-width mt-3">
+          What 10 grams of protein cost at the makers' own prices. Typical is the middle one of all whose price we know, {Math.min(...counts)} to {Math.max(...counts)} products of each kind.
+        </p>
+        <BrandBars kinds={kinds} best={new Set(buys.map((b) => b.item.id))} className="mt-7" />
+        <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4">
+          <p className="max-w-xl">Gold Standard, Dymatize, Premier and Fairlife are missing here, because we have no price from their makers. We can still tell you what to pay.</p>
+          <Link href="/deals" className="btn btn-plain">
+            Deal prices for {dealCount} products
+          </Link>
         </div>
       </section>
 
@@ -100,9 +137,9 @@ export default async function HomePage() {
 
       <section className="wrap mt-16 sm:mt-24" aria-labelledby="aisles">
         <h2 id="aisles" className="text-title">
-          By aisle
+          More aisles
         </h2>
-        <Aisles shop={shop} className="mt-6" />
+        <Aisles shop={shop} skip={kinds.map(({ kind }) => kind.slug)} className="mt-6 lg:grid-cols-5" />
       </section>
 
       <section className="wrap mt-16 sm:mt-24" aria-labelledby="check">

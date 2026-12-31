@@ -1,13 +1,13 @@
 import type { ReactElement } from "react";
 import { articleBySlug } from "@/articles";
+import { bestBuys } from "@/lib/catalog/bestBuys";
 import { categoryOf } from "@/lib/catalog/categories";
 import { pairBySlug, pairItems } from "@/lib/catalog/compare";
-import { dealLines, ON_PICTURE } from "@/lib/catalog/deals";
 import { listBySlug, rankList } from "@/lib/catalog/lists";
 import type { Priced } from "@/lib/catalog/prices";
 import { averagesOf, getShop, weekOf, type Shop } from "@/lib/catalog/shop";
 import { packSize, payAtMost, priceText, rowOf, rowsOf, shortName } from "@/lib/catalog/words";
-import { grams, unitPrice, whole, wholeDollars } from "@/lib/format";
+import { grams, unitPrice, whole } from "@/lib/format";
 import { BESIDE, BESIDE_TITLE, draw, HALF, ListCard, loadPhoto, PairCard, PIN, POST, Poster, posterCut, ProductCard, TitleCard, type Row } from "@/lib/og";
 import { AISLE_PHOTO, foodPhoto, GUIDE_PHOTO, LIST_PHOTO, PAGE_PHOTO, type Photo } from "@/lib/photos";
 import { pinById } from "@/lib/pins";
@@ -98,8 +98,8 @@ const TITLES: Record<string, string> = {
 
 function page(name: string, shop: Shop) {
   if (name === "home") {
-    const rows = ON_PICTURE.flatMap(([id, words]) => dealLines(shop, [id]).map(({ deal }) => ({ name: words, value: wholeDollars(deal) })));
-    return listCard("What to pay for protein powder, bars and shakes", "at this price or less it is a deal", rows, PAGE_PHOTO.home);
+    const rows = bestBuys(shop).sort((a, b) => a.item.price!.per10 - b.item.price!.per10).flatMap(({ item }) => rowOf(item));
+    return listCard("The most protein for your money", "the cheapest of each kind, for 10 grams of protein", rows, PAGE_PHOTO.home);
   }
   if (name === "this-week") {
     const { running, lines } = weekOf(shop);

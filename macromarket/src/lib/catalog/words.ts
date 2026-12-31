@@ -7,7 +7,7 @@ import type { Price, Priced } from "./prices";
 import { fullName, kcalPer10 } from "./products";
 import type { Shop } from "./shop";
 import type { Product } from "./types";
-import { judge, type Level } from "./yardstick";
+import { judge, typical, type Level } from "./yardstick";
 
 /** How prices and products are put into words, the same way on every page. */
 
@@ -63,6 +63,17 @@ export function priceNote(price: Price, item: Priced): string {
 export const priceText = (price: Price, item: Priced) =>
   price.kind === "maker" ? `${dollars(price.cents)}, ${priceNote(price, item)}` : `${perUnit(price.cents, bought(price, item))}, ${collected(price)}`;
 
+/**
+ * What a food costs now and, when it is on sale, what it costs otherwise: "$2.23 a pound in this
+ * week's ads, usually $4.02". An ad within five percent of the usual price is no sale.
+ */
+export function priceNow(item: Priced): string | null {
+  const { ad, price } = item;
+  if (!ad) return price && priceText(price, item);
+  const usual = price?.kind === "average" && ad.cents < price.cents * 0.95 ? `, usually ${unitPrice(price.cents)}` : "";
+  return `${perUnit(ad.cents, bought(ad, item))} in ${collected(ad)}${usual}`;
+}
+
 /** One line on where a price comes from and how old it is. */
 export function priceSource(price: Price): string {
   if (price.kind === "maker") return `list price in the maker's own shop, checked ${shortDay(price.date)}`;
@@ -78,6 +89,24 @@ export function levelOf(item: Priced, shop: Shop): Level | null {
   const y = shop.yardsticks[item.category];
   return y && item.price?.kind === "maker" ? judge(item.price.per10, y) : null;
 }
+
+/** The price of its protein beside the middle one of its kind, in percent: -39 is 39% cheaper. */
+export function besideTypical(item: Priced, shop: Shop): number | null {
+  const y = shop.yardsticks[item.category];
+  return y && item.price?.kind === "maker" ? Math.round((item.price.per10 / typical(y) - 1) * 100) : null;
+}
+
+/** "39% cheaper than a typical protein bar", for the same amount of protein. */
+export function besideText(item: Priced, shop: Shop): string | null {
+  const percent = besideTypical(item, shop);
+  if (percent == null) return null;
+  const one = `a typical ${CATEGORY[item.category].typical}`;
+  if (Math.abs(percent) < 3) return `about the price of ${one}`;
+  return `${Math.abs(percent)}% ${percent < 0 ? "cheaper" : "more expensive"} than ${one}`;
+}
+
+/** "None of the other 21 is", "1 of the 22 is", "3 of the 22 are" */
+export const countOf = (n: number, all: string) => `${n || "None"} of the ${all} ${n > 1 ? "are" : "is"}`;
 
 /**
  * The most a pack should cost, in cents: the deal price where a club sells this kind (`store` names
@@ -133,7 +162,7 @@ export function describe(item: Priced, shop: Shop): string {
   if (price) {
     const y = shop.yardsticks[item.category];
     const place = y
-      ? ` ${y.prices.filter((p) => p < price.per10 - 0.05).length} of the ${y.prices.length} list prices we track for ${CATEGORY[item.category].name.toLowerCase()} are lower.`
+      ? ` ${countOf(y.prices.filter((p) => p < price.per10 - 0.05).length, `${y.prices.length} list prices we track for ${CATEGORY[item.category].name.toLowerCase()}`)} lower.`
       : "";
     return `10 grams of protein from ${name} cost ${unitPrice(price.per10)} at the maker's list price of ${dollars(price.cents)}.${place} ${label}`;
   }

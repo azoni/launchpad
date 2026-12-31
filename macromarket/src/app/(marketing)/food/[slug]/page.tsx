@@ -17,14 +17,14 @@ import { ViewBeacon } from "@/components/ViewBeacon";
 import { amazonLink, orderText } from "@/lib/catalog/order";
 import { cardsOf } from "@/lib/catalog/cards";
 import { CATEGORY } from "@/lib/catalog/categories";
-import { dealPrice } from "@/lib/catalog/clubs";
+import { dealOf } from "@/lib/catalog/clubs";
 import { compareSlug, pairItems, pairsWith } from "@/lib/catalog/compare";
 import { placesOf } from "@/lib/catalog/lists";
 import type { Priced } from "@/lib/catalog/prices";
 import { fullName, kcalPer10, PRODUCTS, proteinShare } from "@/lib/catalog/products";
 import { rowOf } from "@/lib/catalog/rows";
 import { anchors, getShop, isPlainFood, type Shop } from "@/lib/catalog/shop";
-import { describe, levelOf, leanness, makerLink, packSize, payAtMost, perUnit, priceNote, priceSource, shortName, spoken } from "@/lib/catalog/words";
+import { besideText, countOf, describe, levelOf, leanness, makerLink, packSize, payAtMost, perUnit, priceNote, priceSource, shortName, spoken } from "@/lib/catalog/words";
 import { dollars, grams, shortDay, unbroken, unitPrice, whole, wholeDollars } from "@/lib/format";
 import { USDA, usdaUrl } from "@/lib/market/usda";
 import { FOOD_OF_PRODUCT } from "@/lib/market/foods";
@@ -74,11 +74,14 @@ function BigPrice({ item, shop }: { item: Priced; shop: Shop }) {
       </p>
       {price ? (
         <>
-          <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1">
-            <span>
-              <b>{unitPrice(price.cents)}</b> {priceNote(price, item).replace(/, US average$/, "")}
-            </span>
-            {level && <Verdict level={level} />}
+          {level && (
+            <p className="mt-1.5 flex flex-wrap items-center gap-x-2.5 text-[1.1rem]">
+              <Verdict level={level} className="text-[1.1rem]" />
+              <span>{besideText(item, shop)}</span>
+            </p>
+          )}
+          <p className="mt-1.5">
+            <b>{unitPrice(price.cents)}</b> {priceNote(price, item).replace(/, US average$/, "")}
           </p>
           <p className="mt-1 text-[0.95rem] text-ink-soft first-letter:uppercase">
             {price.kind === "maker" ? `checked ${shortDay(price.date)} in the maker's own shop` : priceSource(price)}.
@@ -122,6 +125,7 @@ export default async function FoodPage({ params }: Props) {
   const cards = cardsOf(others, 4);
   const photo = foodPhoto(item.id);
   const pack = packPhoto(item.id);
+  const deal = !item.gone && amazon && price?.kind === "maker" ? dealOf(item) : null;
   const scale = peers.length >= 5 ? scaleOf(Math.max(...peers.map((i) => i.price!.per10), price?.per10 ?? 0)) : null;
   const pairs = pairsWith(item.id).flatMap((p) => {
     const both = pairItems(shop, p);
@@ -188,13 +192,14 @@ export default async function FoodPage({ params }: Props) {
                 {item.soldAt && <p className="font-semibold">Sold at {item.soldAt}. Resellers elsewhere ask much more.</p>}
               </div>
             )}
-            {!item.gone && amazon && price?.kind === "maker" && dealPrice(item) && (
-              <p className="mt-3">
+            {deal && (
+              <p className="prose-width mt-3">
                 On Amazon it is a{" "}
                 <Link href="/deals" className="link">
                   deal
                 </Link>{" "}
-                at <b>{wholeDollars(dealPrice(item)!)}</b> or less.
+                at <b>{wholeDollars(deal.cents)}</b> or less
+                {deal.store ? `: that is what as much protein costs at ${deal.store} on an ordinary day.` : ", a tenth below the maker's price."}
               </p>
             )}
             {!item.gone && amazon && (
@@ -300,7 +305,7 @@ export default async function FoodPage({ params }: Props) {
               </h2>
               <p className="prose-width mt-3">
                 {price
-                  ? `${peers.filter((i) => i.price!.per10 < price.per10 && i.id !== item.id).length} of the other ${peers.length - 1} are cheaper per gram of protein.`
+                  ? `${countOf(peers.filter((i) => i.price!.per10 < price.per10 && i.id !== item.id).length, `other ${peers.length - 1}`)} cheaper per gram of protein.`
                   : `${peers.length} products in this aisle have a price. This one is not among them.`}{" "}
                 {price?.kind !== "average" &&
                   `The ${whole(item.total)} grams of protein in this pack would cost ${dollars((breast.price!.per10 * item.total) / 10)} as chicken breast at the US average price.`}

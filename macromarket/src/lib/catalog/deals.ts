@@ -63,24 +63,6 @@ export const KNOWN: { kind: CategorySlug; ids: string[] }[] = [
   },
 ];
 
-/** Well known, of every kind, and with a photo of the package that looks good on its own: these open the front page. */
-export const BEST_KNOWN = [
-  "optimum-nutrition-gold-standard-whey",
-  "pure-protein-bars-chocolate-deluxe-12pack",
-  "dymatize-iso-100-whey-isolate-5lb",
-  "muscle-milk-genuine-25g-12pack",
-  "orgain-organic-plant-protein",
-  "isopure-zero-carb-whey-3lb",
-];
-
-/** Four of them in the few words that fit on the picture beside a link to the front page. */
-export const ON_PICTURE: [id: string, words: string][] = [
-  ["pure-protein-bars-chocolate-deluxe-12pack", "Pure Protein bars, 12-pack"],
-  ["muscle-milk-genuine-25g-12pack", "Muscle Milk shakes, 12-pack"],
-  ["orgain-organic-plant-protein", "Orgain plant powder, 2 lb"],
-  ["optimum-nutrition-gold-standard-whey", "Gold Standard whey, 5 lb"],
-];
-
 /** Everyday fresh food that Amazon and Whole Foods both sell, for the front page. */
 export const FRESH_KNOWN = [
   "large-eggs-dozen",
