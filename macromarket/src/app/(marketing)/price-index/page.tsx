@@ -1,203 +1,288 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import { JsonLd } from "@/components/JsonLd";
-import { getAllItems } from "@/lib/catalog";
-import { CATEGORY_BY_SLUG } from "@/lib/catalog/categories";
-import { buildPriceIndex } from "@/lib/catalog/priceIndex";
-import { formatPer10g } from "@/lib/format";
-import { breadcrumbJsonLd } from "@/lib/seo";
-import { APP_NAME, APP_URL } from "@/lib/utils";
+import { LineChart } from "@/components/price/LineChart";
+import { Crumbs } from "@/components/site/Crumbs";
+import { Questions } from "@/components/site/Questions";
+import { BASKET, basketOf, change, per10Series, summary } from "@/lib/catalog/basket";
+import { CATEGORIES } from "@/lib/catalog/categories";
+import { historyOf } from "@/lib/catalog/history";
+import { perOne } from "@/lib/catalog/prices";
+import { getShop, itemOfFood } from "@/lib/catalog/shop";
+import { quantile } from "@/lib/catalog/yardstick";
+import { dollars, monthName, unitPrice } from "@/lib/format";
+import { FOOD_BY_ID, FOODS } from "@/lib/market/foods";
+import { pageMeta, publisher, type Question } from "@/lib/seo";
+import { absolute } from "@/lib/site";
 
-export const revalidate = 21600;
+export const revalidate = 3600;
 
-export const metadata: Metadata = {
-  title: "The Protein Price Index — Cost of Protein by Category",
-  description:
-    "Original data: the median cost per gram of protein across hundreds of foods and supplements, broken down by category, updated with live prices.",
-  alternates: { canonical: `${APP_URL}/price-index` },
-  openGraph: {
-    title: "The Protein Price Index",
-    description:
-      "The median cost per gram of protein across hundreds of foods and supplements, by category.",
-  },
-};
+/** "4% more", "12% less", "the same" */
+const moved = (p: number | null) => (p == null ? "no figure" : p === 0 ? "the same" : `${Math.abs(p)}% ${p > 0 ? "more" : "less"}`);
+
+async function getIndex() {
+  const shop = await getShop();
+  const { bls } = shop.market;
+  const basket = basketOf(bls);
+  const foods = FOODS.flatMap((food) => {
+    const series = per10Series(food, bls);
+    return series ? [{ food, item: itemOfFood(shop, food), ...summary(series) }] : [];
+  }).sort((a, b) => a.now.cents! - b.now.cents!);
+  return { shop, bls, basket, total: summary(basket), foods };
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { total, bls } = await getIndex();
+  return pageMeta({
+    title: `Protein price index, ${monthName(bls.latest)}`,
+    description: `10 grams of protein from ten ordinary foods cost ${unitPrice(total.now.cents!)} in ${monthName(bls.latest)}, ${moved(change(total.now.cents, total.yearAgo.cents))} than a year before. 20 foods, monthly since 2017, free to download.`,
+    path: "/price-index",
+    card: "page/price-index",
+  });
+}
 
 export default async function PriceIndexPage() {
-  const items = await getAllItems();
-  const idx = buildPriceIndex(items);
-  const asOf = new Date(idx.generatedAt).toLocaleDateString("en-US", {
-    month: "long",
-    year: "numeric",
-  });
+  const { shop, bls, basket, total, foods } = await getIndex();
+  const now = monthName(bls.latest);
+  const lines = historyOf(bls, [{ id: "ground-beef", name: "Ground beef" }, { id: "chicken-breast", name: "Chicken breast" }, { id: "eggs", name: "Eggs" }], { everyYears: 2 });
+  const [beef, chicken, eggs] = lines.lines.map((l) => l.values);
+  const known = eggs.flatMap((e, i) => (e == null || chicken[i] == null || beef[i] == null ? [] : [i]));
+  const monthsKnown = known.length;
+  const eggsFirst = known.filter((i) => eggs[i]! < chicken[i]! && eggs[i]! < beef[i]!).length;
+  const basketLine = historyOf(bls, [{ id: "chicken-breast" }], { everyYears: 1 });
+  const packaged = CATEGORIES.flatMap((c) => {
+    const y = shop.yardsticks[c.slug];
+    return y ? [{ c, middle: quantile(y.prices, 0.5), low: y.prices[0], count: y.prices.length }] : [];
+  }).sort((a, b) => a.middle - b.middle);
+  const cheapest = foods[0].food.grain ? foods.find((f) => !f.food.grain)! : foods[0];
+  const jump = [...foods].sort((a, b) => (change(b.now.cents, b.yearAgo.cents) ?? -99) - (change(a.now.cents, a.yearAgo.cents) ?? -99));
+  const up = jump[0];
+  const down = jump.at(-1)!;
 
-  // Dataset JSON-LD — signals to search engines this is citable original data.
-  const datasetLd = {
-    "@context": "https://schema.org",
-    "@type": "Dataset",
-    name: "MacroMarket Protein Price Index",
-    description: `Median cost per gram of protein across ${idx.pricedItems} foods and supplements, by category, as of ${asOf}.`,
-    url: `${APP_URL}/price-index`,
-    creator: { "@type": "Organization", name: APP_NAME, url: APP_URL },
-    dateModified: idx.generatedAt.slice(0, 10),
-    variableMeasured: "Cost per gram of protein (USD)",
-    keywords: [
-      "protein price",
-      "cost per gram of protein",
-      "protein value",
-      "cheapest protein",
-    ],
-  };
+  const questions: Question[] = [
+    {
+      q: "What does protein cost in the US?",
+      a: `${unitPrice(total.now.cents!)} for 10 grams in ${now}, as the average of ten ordinary foods from beans to ground beef. The cheapest of them, ${cheapest.food.name.toLowerCase()}, costs ${unitPrice(cheapest.now.cents!)}.`,
+    },
+    {
+      q: "Has protein become more expensive?",
+      a: `The basket costs ${moved(change(total.now.cents, total.yearAgo.cents))} than a year before and ${moved(change(total.now.cents, total.start.cents))} than in ${monthName(total.start.month)}. Its highest price was ${unitPrice(total.high.cents!)} in ${monthName(total.high.month)}.`,
+    },
+    {
+      q: "Which protein foods rose the most?",
+      a: `Within a year ${up.food.name.toLowerCase()} rose the most (${moved(change(up.now.cents, up.yearAgo.cents))} than before), ${down.food.name.toLowerCase()} fell the most (${moved(change(down.now.cents, down.yearAgo.cents))}).`,
+    },
+    {
+      q: "May I use these figures?",
+      a: "Yes, in articles, videos and classrooms, free of charge. Please name MacroMarket and link to this page. The prices themselves are published by the Bureau of Labor Statistics and are in the public domain.",
+    },
+  ];
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8">
-      <JsonLd
-        data={breadcrumbJsonLd([
-          { name: "Rankings", path: "/" },
-          { name: "Protein Price Index", path: "/price-index" },
-        ])}
-      />
-      <JsonLd data={datasetLd} />
-
-      <nav className="mb-4 text-sm text-muted-foreground">
-        <Link href="/" className="hover:text-primary">
-          Rankings
-        </Link>{" "}
-        / <span className="text-ink">Protein Price Index</span>
-      </nav>
-
-      <h1 className="font-heading text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
-        The Protein Price Index
-      </h1>
-      <p className="mt-3 max-w-3xl text-[15px] leading-relaxed text-muted-foreground">
-        How much does protein actually cost? We track {idx.pricedItems} foods and
-        supplements and rank them by cost per gram of protein. As of {asOf}, the{" "}
-        <strong className="text-ink">
-          median across the whole catalog is {formatPer10g(idx.medianCentsPerGram)}{" "}
-          per 10 g of protein
-        </strong>
-        {" "}— but it ranges from pennies for dry beans and eggs to well over a
-        dollar for premium bars and jerky. Here&apos;s the breakdown by category.
-      </p>
-
-      {/* Headline stat tiles */}
-      <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {[
-          ["Foods tracked", String(idx.pricedItems)],
-          ["Median /10g", formatPer10g(idx.medianCentsPerGram)],
-          ["Cheapest /10g", formatPer10g(idx.cheapest[0]?.cheapestCentsPerGram ?? 0)],
-          ["Categories", String(idx.cheapest.length)],
-        ].map(([label, value]) => (
-          <div key={label} className="price-tag-card p-4">
-            <div className="text-xs font-semibold text-muted-foreground">
-              {label}
-            </div>
-            <div className="tabular mt-1 text-2xl font-bold text-ink">{value}</div>
-          </div>
-        ))}
+    <div className="wrap">
+      <Crumbs trail={[{ name: "Price index", path: "/price-index" }]} />
+      <h1 className="mt-2 text-title">The protein price index</h1>
+      <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_1.7fr] lg:gap-14">
+        <div>
+          <p className="flex items-center gap-4">
+            <span className="figure rounded-tag bg-price px-4 pt-4 pb-3 text-[4.2rem]">{unitPrice(total.now.cents!)}</span>
+            <span className="leading-snug">
+              for 10 grams of protein,
+              <br />
+              average of ten foods, {now}
+            </span>
+          </p>
+          <p className="mt-5">
+            That is {moved(change(total.now.cents, total.yearAgo.cents))} than a year before and {moved(change(total.now.cents, total.start.cents))} than in {monthName(total.start.month)} (
+            {unitPrice(total.start.cents!)}). The most expensive month was {monthName(total.high.month)} with {unitPrice(total.high.cents!)}.
+          </p>
+          <p className="mt-4 text-[0.95rem] text-ink-soft">
+            The basket: {BASKET.map((id) => FOOD_BY_ID[id].name.split(",")[0].toLowerCase()).join(", ")}. Each counts once. Prices are US averages from stores, collected every month by the
+            Bureau of Labor Statistics.
+          </p>
+        </div>
+        <LineChart
+          steps={basketLine.steps}
+          years={basketLine.years}
+          series={[{ name: "Basket", values: basket.values.map((v) => (v == null ? null : Math.round(v * 10) / 10)) }]}
+          label={`Average price of 10 grams of protein from ten foods, ${unitPrice(total.start.cents!)} in ${monthName(total.start.month)}, ${unitPrice(total.now.cents!)} in ${now}`}
+        />
       </div>
 
-      {/* By-category table */}
-      <section className="mt-8">
-        <h2 className="mb-2 font-heading text-xl font-bold text-ink">
-          Median protein price by category
-        </h2>
-        <div className="overflow-x-auto rounded-xl border border-line bg-white">
-          <table className="w-full min-w-[34rem] text-sm">
-            <thead className="border-b border-line text-left text-xs text-muted-foreground">
+      <div className="stack mt-20">
+        <section aria-labelledby="foods">
+          <h2 id="foods" className="text-head">
+            Twenty foods in {now}
+          </h2>
+          <table className="ptable mt-5">
+            <caption className="sr-only">US average prices per 10 grams of protein, cheapest first</caption>
+            <thead>
               <tr>
-                <th className="px-3 py-2 font-semibold">Category</th>
-                <th className="px-3 py-2 text-right font-semibold">Items</th>
-                <th className="px-3 py-2 text-right font-semibold">Median /10g</th>
-                <th className="px-3 py-2 text-right font-semibold">Cheapest /10g</th>
-                <th className="px-3 py-2 font-semibold">Best value pick</th>
+                <th scope="col">Food</th>
+                <th scope="col" className="max-sm:hidden">
+                  Price
+                </th>
+                <th scope="col" className="max-md:hidden">
+                  Against last year
+                </th>
+                <th scope="col" className="max-lg:hidden">
+                  Against {foods[0].start.month.slice(0, 4)}
+                </th>
+                <th scope="col" className="max-lg:hidden">
+                  Highest so far
+                </th>
+                <th scope="col" className="ptable-unit">
+                  10 g of protein
+                </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border">
-              {idx.cheapest.map((r) => (
-                <tr key={r.category}>
-                  <td className="px-3 py-2">
-                    <Link
-                      href={`/category/${r.category}`}
-                      className="font-semibold text-ink hover:text-primary"
-                    >
-                      {CATEGORY_BY_SLUG[r.category].short}
+            <tbody>
+              {foods.map((f) => (
+                <tr key={f.food.id}>
+                  <th scope="row">
+                    <Link href={`/food/${f.item.id}`} className="link font-bold">
+                      {f.food.name}
                     </Link>
+                    <span className="block text-[0.9rem] text-ink-soft md:hidden">{moved(change(f.now.cents, f.yearAgo.cents))} than last year</span>
+                  </th>
+                  <td className="max-sm:hidden">
+                    {dollars(perOne(f.item.price!))} <span className="text-ink-soft">{f.food.unit}</span>
                   </td>
-                  <td className="tabular px-3 py-2 text-right text-muted-foreground">
-                    {r.count}
+                  <td className="max-md:hidden">{moved(change(f.now.cents, f.yearAgo.cents))}</td>
+                  <td className="max-lg:hidden">{f.start.month === "2017-01" ? moved(change(f.now.cents, f.start.cents)) : <span className="text-ink-soft">since {f.start.month.slice(0, 4)}</span>}</td>
+                  <td className="max-lg:hidden">
+                    {unitPrice(f.high.cents!)} <span className="text-ink-soft">in {monthName(f.high.month)}</span>
                   </td>
-                  <td className="tabular px-3 py-2 text-right font-semibold text-ink">
-                    {formatPer10g(r.medianCentsPerGram)}
-                  </td>
-                  <td className="tabular px-3 py-2 text-right text-[color:var(--color-leaf-deep)]">
-                    {formatPer10g(r.cheapestCentsPerGram)}
-                  </td>
-                  <td className="px-3 py-2">
-                    <Link
-                      href={`/food/${r.cheapest.id}`}
-                      className="text-primary hover:underline"
-                    >
-                      {r.cheapest.name}
-                    </Link>
+                  <td className="ptable-unit">
+                    <span className="figure text-[1.6rem] sm:text-[1.9rem]">{unitPrice(f.now.cents!)}</span>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
-        </div>
-      </section>
+          <p className="prose-width mt-3 text-[0.95rem] text-ink-soft">
+            Flour, bread, pasta and rice are cheap per gram of protein, but most of what you eat with them is starch. That is why they are listed here and left out of the rankings.
+          </p>
+        </section>
 
-      {/* Top value overall */}
-      <section className="mt-8">
-        <h2 className="mb-2 font-heading text-xl font-bold text-ink">
-          The 15 best protein values overall
-        </h2>
-        <ol className="divide-y divide-border rounded-xl border border-line bg-white">
-          {idx.topValue.map((t, i) => (
-            <li
-              key={t.id}
-              className="flex items-center justify-between gap-3 px-4 py-2.5"
-            >
-              <span className="flex min-w-0 items-center gap-3">
-                <span className="tabular w-6 shrink-0 text-sm font-bold text-muted-foreground">
-                  {i + 1}
-                </span>
-                <Link
-                  href={`/food/${t.id}`}
-                  className="truncate font-semibold text-ink hover:text-primary"
-                >
-                  {t.name}
-                </Link>
-              </span>
-              <span className="tabular shrink-0 rounded-full bg-secondary px-2.5 py-0.5 text-sm font-bold text-[color:var(--color-leaf-deep)]">
-                {formatPer10g(t.centsPerGram)}
-              </span>
-            </li>
-          ))}
-        </ol>
-      </section>
+        <section aria-labelledby="race" className="grid gap-8 lg:grid-cols-[1fr_1.7fr] lg:gap-14">
+          <div>
+            <h2 id="race" className="text-head">
+              Beef, chicken, eggs
+            </h2>
+            <p className="mt-3">
+              Eggs were the cheapest of the three in {eggsFirst} of {monthsKnown} months. When bird flu reached the hens they passed even ground beef, in January 2023 and again in early
+              2025, and then came back down. Beef only knew one direction: from {unitPrice(foods.find((f) => f.food.id === "ground-beef")!.start.cents!)} in 2017 to{" "}
+              {unitPrice(foods.find((f) => f.food.id === "ground-beef")!.now.cents!)} now.
+            </p>
+          </div>
+          <LineChart
+            steps={lines.steps}
+            years={lines.years}
+            series={lines.lines}
+            label={`Price of 10 grams of protein from ground beef, chicken breast and eggs, ${lines.steps[0]} to ${lines.steps.at(-1)}`}
+          />
+        </section>
 
-      {/* Methodology (GEO — clear, quotable) */}
-      <section className="mt-10 rounded-xl border border-line bg-white p-6">
-        <h2 className="font-heading text-lg font-bold text-ink">Methodology</h2>
-        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted-foreground">
-          For every product we take its current price and divide by the total grams
-          of protein in the package, giving a cost per gram of protein that we
-          display as a price per 10 g. The category figures above are medians (the
-          middle value), which resist distortion from a single unusually cheap or
-          expensive item. Prices come from live Amazon data where available and
-          curated estimates otherwise; protein figures come from manufacturer
-          nutrition labels and USDA FoodData Central. Data updates continuously — cite
-          it as &ldquo;{APP_NAME} Protein Price Index, {asOf}.&rdquo;
-        </p>
-        <p className="mt-4 text-sm text-muted-foreground">
-          Explore the underlying data:{" "}
-          <Link href="/" className="font-semibold text-primary">
-            full leaderboard <ArrowRight className="inline size-3" />
-          </Link>
-        </p>
-      </section>
+        <section aria-labelledby="packaged" className="grid gap-6 lg:grid-cols-[1fr_1.7fr] lg:gap-14">
+          <div>
+            <h2 id="packaged" className="text-head">
+              And from a package
+            </h2>
+            <p className="mt-3">
+              Makers' own list prices, the middle one of each aisle. We started to collect them in December 2026, so their history begins now.
+            </p>
+          </div>
+          <table className="ptable self-start">
+            <caption className="sr-only">Middle list price per 10 grams of protein by aisle</caption>
+            <thead>
+              <tr>
+                <th scope="col">Aisle</th>
+                <th scope="col">Cheapest</th>
+                <th scope="col">Against the basket</th>
+                <th scope="col" className="ptable-unit">
+                  Middle price
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {packaged.map(({ c, middle, low, count }) => (
+                <tr key={c.slug}>
+                  <th scope="row">
+                    <Link href={`/category/${c.slug}`} className="link font-bold">
+                      {c.short}
+                    </Link>
+                    <span className="block text-[0.9rem] text-ink-soft">{count} prices</span>
+                  </th>
+                  <td>{unitPrice(low)}</td>
+                  <td>{(middle / total.now.cents!).toFixed(1)} times</td>
+                  <td className="ptable-unit">
+                    <span className="figure text-[1.6rem] sm:text-[1.9rem]">{unitPrice(middle)}</span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+
+        <section aria-labelledby="data" className="grid gap-6 lg:grid-cols-[1fr_1.7fr] lg:gap-14">
+          <h2 id="data" className="text-head">
+            Take the data
+          </h2>
+          <div className="prose-width">
+            <p>
+              Every month since January 2017 for all twenty foods, with the price, the protein and the series number. Free to use: please name MacroMarket and link here.
+            </p>
+            <p className="mt-5 flex flex-wrap gap-3">
+              <a href="/price-index/data.csv" className="btn btn-solid" download>
+                Price index (CSV)
+              </a>
+              <a href="/price-index/ads.csv" className="btn btn-plain" download>
+                Supermarket ads (CSV)
+              </a>
+            </p>
+            <p className="mt-5 text-[0.95rem] text-ink-soft">
+              Prices:{" "}
+              <a href="https://www.bls.gov/cpi/factsheets/average-prices.htm" rel="noopener" className="link">
+                Average Price Data
+              </a>{" "}
+              of the Bureau of Labor Statistics. Protein: USDA FoodData Central, for the food as it is bought, without bone and shell. October 2025 is missing because of the government
+              shutdown.{" "}
+              <Link href="/about" className="link">
+                How we work it out
+              </Link>
+              .
+            </p>
+          </div>
+        </section>
+
+        <Questions items={questions} />
+      </div>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "Dataset",
+          name: "Protein price index",
+          description:
+            "Monthly US average grocery prices converted to the price of 10 grams of protein for twenty foods, and the average of a ten-food basket, from January 2017 on. Prices: Bureau of Labor Statistics. Protein: USDA FoodData Central.",
+          url: absolute("/price-index"),
+          keywords: ["protein price", "cost per gram of protein", "grocery prices", "food prices", "United States"],
+          license: "https://creativecommons.org/licenses/by/4.0/",
+          isAccessibleForFree: true,
+          creator: publisher,
+          temporalCoverage: `2017-01/${bls.latest}`,
+          spatialCoverage: "United States",
+          dateModified: bls.fetchedAt,
+          variableMeasured: [
+            { "@type": "PropertyValue", name: "Price of 10 grams of protein", unitText: "USD" },
+            { "@type": "PropertyValue", name: "Average retail price", unitText: "USD" },
+          ],
+          distribution: [
+            { "@type": "DataDownload", encodingFormat: "text/csv", contentUrl: absolute("/price-index/data.csv") },
+            { "@type": "DataDownload", encodingFormat: "text/csv", contentUrl: absolute("/price-index/ads.csv") },
+          ],
+        }}
+      />
     </div>
   );
 }

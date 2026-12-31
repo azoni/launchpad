@@ -1,0 +1,31 @@
+import type { ReactNode } from "react";
+import type { PackProps } from "@/components/pack/Pack";
+import type { Shop } from "@/lib/catalog/shop";
+import type { Source } from "@/lib/nutrition";
+
+export type { Source };
+
+/**
+ * A guide. The text lives in the repository, so every change to it can be traced; figures that
+ * move are read from the shop when the page is built.
+ */
+export interface Article {
+  slug: string;
+  /** the headline, usually the question people type */
+  title: string;
+  /** for search results and previews, up to 160 characters */
+  description: string;
+  /** under the headline: the answer itself, in two or three sentences */
+  lead: (shop: Shop) => string;
+  published: string;
+  /** the day the text was last checked, not the day a price moved */
+  updated: string;
+  /** drawn beside the headline, and on the picture for sharing */
+  packs: PackProps[];
+  /** a photo in public/photos that stands on the picture for sharing instead */
+  photo?: string;
+  sources: Source[];
+  /** guides to read next, by slug */
+  more: string[];
+  Body: (props: { shop: Shop }) => ReactNode;
+}

@@ -1,11 +1,4 @@
-/**
- * MacroMarket catalog types.
- *
- * A seed item is static, human-curated, committed to git. It always carries a
- * baseline price (curated "as of" a date) so the site works even while the
- * live Amazon Creators API is unavailable. When live pricing IS available it
- * overrides the baseline automatically — see lib/catalog/pricing.ts.
- */
+import type { PackProps } from "@/components/pack/Pack";
 
 export type ProteinForm =
   | "powder"
@@ -46,92 +39,33 @@ export type CategorySlug =
   | "tofu-tempeh-soy"
   | "seafood-whole";
 
-/** Where the baseline price came from. Live Amazon data upgrades this at runtime. */
-export type PriceSource =
-  | "amazon-est" // curated estimate of an Amazon listing price
-  | "grocery-est" // curated typical grocery price for a whole food
-  | "usda-ers"; // USDA Economic Research Service national average
-
-/** Static, curated, committed to git. */
-export interface CatalogSeedItem {
-  /** stable slug; used in URLs */
+/** What the label says about a product. Prices are kept apart, in lib/market. */
+export interface Product {
+  /** stable; used in addresses */
   id: string;
   name: string;
   brand: string | null;
   category: CategorySlug;
   form: ProteinForm;
-  /** local (/img/...) or remote fallback image */
-  imageUrl: string;
-  imageAlt: string;
-
-  /** Amazon ASIN — enables the buy link and live-price upgrade. null for pure whole foods. */
+  /** checked against the product's title on Amazon; null = we link to a search */
   asin: string | null;
-  /** USDA FoodData Central id (nutrient #203 = protein) for provenance. */
-  fdcId: number | null;
-
-  servingSizeLabel: string; // "1 scoop (32 g)", "3 oz drained"
-  servingSizeGrams: number | null;
-  proteinPerServing_g: number;
-  calories: number;
-  /** 1 for single unit, 12 for a 12-pack case, etc. */
-  packCount: number;
-  /** pack-total servings (packCount-aware) */
-  servingsPerContainer: number;
-
-  dietTags: DietTag[];
-
-  /** Baseline price in US cents. Always present. */
-  priceCents: number;
-  /** ISO-ish month the baseline price was captured, e.g. "2026-07". */
-  priceAsOf: string;
-  priceSource: PriceSource;
-
-  /** 1–2 sentence editorial note; feeds GEO intro + JSON-LD description. */
-  editorialBlurb: string;
-}
-
-/** Live-fetched pricing from the Amazon Creators API (ephemeral, cached). */
-export interface LivePricing {
-  priceCents: number | null;
-  listPriceCents: number | null;
-  savingsPercent: number | null;
-  inStock: boolean;
-  rating: number | null;
-  reviewCount: number | null;
-  imageUrl: string | null;
-  fetchedAt: number; // epoch ms
-}
-
-export interface CatalogMetrics {
-  totalProteinG: number;
-  /** headline metric; null when no usable price */
-  costPerGramProteinCents: number | null;
-  /** shopper-friendly: cost of a 20 g "dose" of protein */
-  proteinDosePriceCents: number | null;
-  pricePerServingCents: number | null;
-  /** g protein per 100 kcal — "leanness" */
-  proteinDensity: number;
-}
-
-/** What pages render: seed + resolved live + derived metrics. */
-export interface CatalogItem extends CatalogSeedItem {
-  live: LivePricing | null;
-  /** resolved price actually used (live if fresh, else baseline) */
-  effectivePriceCents: number | null;
-  priceIsLive: boolean;
-  /** true when the resolved price is a curated estimate, not a live quote */
-  priceIsEstimate: boolean;
-  inStock: boolean;
-  rating: number | null;
-  reviewCount: number | null;
-  savingsPercent: number | null;
-  /**
-   * True when a live price was fetched but rejected for being implausibly far from
-   * the curated baseline (usually the resolved ASIN is a different pack size), so
-   * the baseline is shown instead. Surfaced in the /stats review view.
-   */
-  priceSuspect: boolean;
-  /** affiliate buy URL (tag=macromarket-20) */
-  buyUrl: string;
-  metrics: CatalogMetrics;
+  serving: string;
+  servingGrams: number | null;
+  /** grams of protein in one serving */
+  protein: number;
+  /** null when the maker does not publish it */
+  kcal: number | null;
+  /** servings in the whole pack */
+  servings: number;
+  diet: DietTag[];
+  /** the drawing on our shelf */
+  pack: PackProps;
+  /** something worth knowing, written by hand */
+  note?: string;
+  /** a store brand: cheap in its own store, and only there */
+  soldAt?: string;
+  /** no longer made, in one sentence; the page stays, the rankings leave it out */
+  gone?: string;
+  /** the product to look at instead */
+  see?: string;
 }

@@ -1,41 +1,72 @@
-import type { Metadata } from "next";
-import { APP_URL } from "@/lib/utils";
+import Link from "next/link";
+import { Plain } from "@/components/site/Plain";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Terms of Use",
-  description: "Terms of use for MacroMarket.",
-  alternates: { canonical: `${APP_URL}/terms` },
-};
+export const metadata = pageMeta({
+  title: "Terms of use",
+  description: "What you can rely on when you use MacroMarket, what you cannot, and how you may use the data.",
+  path: "/terms",
+});
 
 export default function TermsPage() {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8">
-      <h1 className="font-heading text-3xl font-extrabold tracking-tight text-ink">
-        Terms of use
-      </h1>
-      <div className="mt-6 space-y-4 leading-relaxed text-muted-foreground">
-        <p>
-          MacroMarket is provided for general informational purposes only. The
-          rankings, prices, nutrition figures, and AI coach responses are offered
-          &ldquo;as is&rdquo; without warranty of any kind.
-        </p>
-        <p>
-          <strong className="text-ink">Not medical advice.</strong> Nothing on
-          MacroMarket is medical, nutritional, or dietary advice. Consult a
-          qualified professional before making significant changes to your diet,
-          especially if you have a health condition.
-        </p>
-        <p>
-          <strong className="text-ink">Prices and availability.</strong> Prices are
-          curated estimates and change frequently. The price and availability you
-          see on Amazon at the time of purchase govern. We are not responsible for
-          pricing errors or third-party product claims.
-        </p>
-        <p>
-          By using MacroMarket you agree to these terms. We may update them from
-          time to time.
-        </p>
-      </div>
-    </div>
+    <Plain
+      title="Terms of use"
+      path="/terms"
+      lead={<p>MacroMarket is free. By using it you agree to what stands here.</p>}
+      parts={[
+        {
+          title: "Prices",
+          text: (
+            <>
+              <p>
+                Our prices are averages, advertised prices and makers' list prices from the day they were checked. They are not offers. What you pay is the price the seller shows when you
+                buy.
+              </p>
+              <p>We work with care, but we give no guarantee that every price, label or calculation is right, and we are not liable for a purchase made because of one.</p>
+            </>
+          ),
+        },
+        {
+          title: "Not medical advice",
+          text: (
+            <p>
+              Nothing here is medical or dietary advice, and that includes the protein calculator and the shopping helper. If you have an illness, are pregnant or take medicine, ask a
+              doctor or a registered dietitian before you change what you eat.
+            </p>
+          ),
+        },
+        {
+          title: "The shopping helper",
+          text: <p>A computer program writes its answers. It can be wrong. Check the label and the price before you buy.</p>,
+        },
+        {
+          title: "Names and pictures",
+          text: (
+            <p>
+              Brand and product names belong to their owners. We use them to say which product a number is about; none of these companies is connected to MacroMarket. The pictures of
+              products are our own drawings.
+            </p>
+          ),
+        },
+        {
+          title: "Using our data",
+          text: (
+            <p>
+              You may use the numbers from the{" "}
+              <Link href="/price-index" className="link">
+                price index
+              </Link>{" "}
+              under the license{" "}
+              <a href="https://creativecommons.org/licenses/by/4.0/" rel="license noopener" className="link">
+                CC BY 4.0
+              </a>
+              : name MacroMarket and link to it.
+            </p>
+          ),
+        },
+        { title: "Changes", text: <p>We may change these terms. The version on this page is the one that applies.</p> },
+      ]}
+    />
   );
 }

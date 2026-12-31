@@ -1,9 +1,10 @@
-/** Renders a JSON-LD structured-data script. Pass a schema.org object. */
-export function JsonLd({ data }: { data: Record<string, unknown> }) {
+/** One or more schema.org objects for search engines and AI assistants. */
+export function JsonLd({ data }: { data: Record<string, unknown> | Record<string, unknown>[] }) {
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
+      // "<" is written as an escape so no text can close the script
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }}
     />
   );
 }

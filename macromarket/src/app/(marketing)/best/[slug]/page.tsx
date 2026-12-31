@@ -1,138 +1,160 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight } from "lucide-react";
-import { ProductCard } from "@/components/ProductCard";
 import { JsonLd } from "@/components/JsonLd";
-import { getCollectionItems } from "@/lib/catalog";
-import {
-  COLLECTIONS,
-  COLLECTION_BY_SLUG,
-} from "@/lib/catalog/collections";
-import {
-  breadcrumbJsonLd,
-  faqJsonLd,
-  itemListJsonLd,
-} from "@/lib/seo";
-import { APP_URL } from "@/lib/utils";
+import { ProductTable } from "@/components/product/ProductTable";
+import { Shelf } from "@/components/shelf/Shelf";
+import { Crumbs } from "@/components/site/Crumbs";
+import { Questions } from "@/components/site/Questions";
+import { listBySlug, LISTS, rankList, type BestList } from "@/lib/catalog/lists";
+import { perOne, type Priced } from "@/lib/catalog/prices";
+import { kcalPer10 } from "@/lib/catalog/products";
+import { rowOf } from "@/lib/catalog/rows";
+import { anchors, getShop, isPlainFood, type Shop } from "@/lib/catalog/shop";
+import { capital, perUnit, said, shelfOf, shortName } from "@/lib/catalog/words";
+import { dollars, unitPrice } from "@/lib/format";
+import { listJsonLd, pageMeta, type Question } from "@/lib/seo";
 
-export const revalidate = 21600;
+export const revalidate = 3600;
+export const dynamicParams = false;
 
-export function generateStaticParams() {
-  return COLLECTIONS.map((c) => ({ slug: c.slug }));
-}
+/** Long enough to be useful, short enough to read. The rest is on the products page. */
+const LONGEST = 50;
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}): Promise<Metadata> {
+export const generateStaticParams = () => LISTS.map(({ slug }) => ({ slug }));
+
+type Props = { params: Promise<{ slug: string }> };
+
+/** "Eggs at 31¢ (31 grams for a dollar)" or for the lean lists the calories */
+const score = (list: BestList, i: Priced) => (list.sort ? `${Math.round(kcalPer10(i)!)} calories` : unitPrice(i.price!.per10));
+
+const priceOf = (i: Priced) => (i.price!.food ? perUnit(perOne(i.price!), i.price!.food.unit) : `${dollars(i.price!.cents)} at the maker's list price`);
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const c = COLLECTION_BY_SLUG[slug];
-  if (!c) return {};
-  return {
-    title: c.title,
-    description: c.description,
-    alternates: { canonical: `${APP_URL}/best/${slug}` },
-    openGraph: { title: c.title, description: c.description },
-  };
-}
-
-export default async function BestPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
-  const { slug } = await params;
-  const c = COLLECTION_BY_SLUG[slug];
-  if (!c) notFound();
-
-  const items = await getCollectionItems(c.filter, {
-    sort: slug === "high-protein-low-calorie" ? "density" : "value",
-    limit: c.limit,
+  const list = listBySlug(slug);
+  if (!list) return {};
+  const ranked = rankList(list, await getShop());
+  const [a, b] = ranked;
+  const text = `${capital(said(a))} (${score(list, a)}) before ${said(b)} (${score(list, b)}). ${ranked.length} products ranked by one printed rule, with labels and current prices.`;
+  return pageMeta({
+    title: list.question,
+    description: text.length <= 165 ? text : `${ranked.length} products ranked by one printed rule: ${list.title.toLowerCase()}, with labels, calories and current prices.`,
+    path: `/best/${list.slug}`,
+    card: `best/${list.slug}`,
   });
+}
 
-  const otherCollections = COLLECTIONS.filter((x) => x.slug !== slug).slice(0, 6);
+function questionsFor(list: BestList, ranked: Priced[], shop: Shop): Question[] {
+  const [a, b, c] = ranked;
+  const { breast, eggs } = anchors(shop);
+  if (list.sort) {
+    return [
+      { q: list.question, a: `${shortName(a)}, ${shortName(b)} and ${shortName(c)}: ${score(list, a)}, ${score(list, b)} and ${score(list, c)} come with 10 grams of protein. Pure protein has 40.` },
+      { q: "How is it worked out?", a: "Calories in a serving divided by the grams of protein in it, times ten. Both figures are on every nutrition label." },
+    ];
+  }
+  const brand = ranked.find((i) => i.price!.kind === "maker");
+  return [
+    {
+      q: list.question,
+      a: `${capital(said(a))}: ${unitPrice(a.price!.per10)} for 10 grams of protein (${priceOf(a)}). Then ${said(b)} at ${unitPrice(b.price!.per10)} and ${said(c)} at ${unitPrice(c.price!.per10)}.`,
+    },
+    {
+      q: "How much protein does a dollar buy?",
+      a: `${Math.round(1000 / a.price!.per10)} grams from ${said(a)}. For comparison: ${Math.round(1000 / eggs.price!.per10)} grams from eggs and ${Math.round(1000 / breast.price!.per10)} from boneless chicken breast at the US average price.`,
+    },
+    ...(brand
+      ? [
+          {
+            q: "Why do some brands not appear?",
+            a: "We rank by prices we can show the source for: the US average for groceries and the maker's own web shop for packaged products. A brand that sells only through stores and Amazon has no list price, so it is not ranked. The price checker still tells you whether its price is a good one.",
+          },
+        ]
+      : []),
+  ];
+}
+
+export default async function BestListPage({ params }: Props) {
+  const { slug } = await params;
+  const list = listBySlug(slug);
+  if (!list) notFound();
+  const shop = await getShop();
+  const ranked = rankList(list, shop);
+  const shown = ranked.slice(0, LONGEST);
+  const [a, b, c] = ranked;
+  const groceries = shown.some((i) => isPlainFood(i.id));
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8">
-      <JsonLd
-        data={breadcrumbJsonLd([
-          { name: "Rankings", path: "/" },
-          { name: c.title, path: `/best/${slug}` },
-        ])}
-      />
-      <JsonLd data={itemListJsonLd(items, c.title)} />
-      <JsonLd data={faqJsonLd(c.faqs)} />
-
-      <nav className="mb-4 text-sm text-muted-foreground">
-        <Link href="/" className="hover:text-primary">
-          Rankings
-        </Link>{" "}
-        / <span className="text-ink">Best of</span>
-      </nav>
-
-      <h1 className="max-w-3xl font-heading text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
-        {c.title}
-      </h1>
-      <p className="mt-3 max-w-3xl text-[15px] leading-relaxed text-muted-foreground">
-        {c.intro}
-      </p>
-
-      {items.length === 0 ? (
-        <p className="mt-8 rounded-lg border border-dashed border-line p-8 text-center text-muted-foreground">
-          No matching items right now.{" "}
-          <Link href="/" className="font-semibold text-primary">
-            Browse the full ranking
-          </Link>
-          .
+    <>
+      <div className="wrap">
+        <Crumbs
+          trail={[
+            { name: "Best lists", path: "/best" },
+            { name: list.title, path: `/best/${list.slug}` },
+          ]}
+        />
+        <h1 className="mt-2 text-title">{list.question}</h1>
+        <p className="prose-width mt-4 text-[1.15rem]">
+          {list.sort
+            ? `${shortName(a)}: only ${score(list, a)} come with 10 grams of protein. ${shortName(b)} and ${shortName(c)} follow with ${score(list, b)} and ${score(list, c)}.`
+            : `${capital(said(a))}: ${unitPrice(a.price!.per10)} for 10 grams of protein, ${priceOf(a)}. Next come ${said(b)} at ${unitPrice(b.price!.per10)} and ${said(c)} at ${unitPrice(c.price!.per10)}.`}
         </p>
-      ) : (
-        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-          {items.map((it, i) => (
-            <ProductCard key={it.id} item={it} rank={i + 1} source="collection" />
-          ))}
+        <p className="prose-width mt-3">{list.intro(shop)}</p>
+      </div>
+
+      {shelfOf(ranked, 7).length >= 5 && !list.sort && (
+        <div className="mt-6">
+          <Shelf items={shelfOf(ranked, 7)} label={`The first seven: ${list.title}`} />
         </div>
       )}
 
-      {/* FAQ (mirrors FAQPage JSON-LD) */}
-      <section className="mt-12">
-        <h2 className="font-heading text-xl font-bold text-ink">
-          Frequently asked
-        </h2>
-        <dl className="mt-3 divide-y divide-border rounded-xl border border-line bg-white">
-          {c.faqs.map((f) => (
-            <div key={f.q} className="p-4">
-              <dt className="font-semibold text-ink">{f.q}</dt>
-              <dd className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                {f.a}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      </section>
-
-      {/* More lists — internal-link hub */}
-      <section className="mt-12">
-        <h2 className="font-heading text-xl font-bold text-ink">More lists</h2>
-        <div className="mt-3 flex flex-wrap gap-2">
-          {otherCollections.map((x) => (
-            <Link
-              key={x.slug}
-              href={`/best/${x.slug}`}
-              className="rounded-full border border-line bg-white px-3 py-1.5 text-sm font-semibold text-ink transition-colors hover:bg-secondary"
-            >
-              {x.title}
+      <div className="wrap stack mt-14">
+        <section aria-labelledby="list">
+          <h2 id="list" className="text-head">
+            {list.title}
+          </h2>
+          <p className="prose-width mt-3">
+            <b>The rule:</b> {list.rule}
+          </p>
+          <ProductTable rows={shown.map((i) => rowOf(i, shop))} caption={list.title} numbered className="mt-5" />
+          {ranked.length > shown.length && (
+            <p className="mt-4">
+              {ranked.length - shown.length} more follow.{" "}
+              <Link href="/products" className="link">
+                See all products
+              </Link>
+              .
+            </p>
+          )}
+          <p className="prose-width mt-4 text-[0.95rem] text-ink-soft">
+            {groceries && "Groceries carry the US average price in stores. "}
+            Packaged products carry the list price in the maker's own shop; stores and Amazon may sell them for less.{" "}
+            <Link href="/about" className="link">
+              How we work it out
             </Link>
-          ))}
-        </div>
-        <p className="mt-6 text-sm text-muted-foreground">
-          Or see the{" "}
-          <Link href="/" className="font-semibold text-primary">
-            full protein value leaderboard <ArrowRight className="inline size-3" />
-          </Link>
-        </p>
-      </section>
-    </div>
+            .
+          </p>
+        </section>
+
+        <Questions items={questionsFor(list, ranked, shop)} />
+
+        <section aria-labelledby="others">
+          <h2 id="others" className="text-head">
+            Other questions, other lists
+          </h2>
+          <ul className="mt-4 grid gap-x-12 sm:grid-cols-2">
+            {LISTS.filter((l) => l.slug !== list.slug).map((l) => (
+              <li key={l.slug} className="border-t-[1.5px] border-black">
+                <Link href={`/best/${l.slug}`} className="flex min-h-13 items-center font-bold underline-offset-4 hover:underline hover:decoration-price hover:decoration-4">
+                  {l.question}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+      <JsonLd data={listJsonLd(list.title, shown.map((i) => ({ name: shortName(i), path: `/food/${i.id}` })))} />
+    </>
   );
 }

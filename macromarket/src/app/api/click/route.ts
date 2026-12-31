@@ -1,29 +1,29 @@
+import { FieldValue } from "firebase-admin/firestore";
+import type { ClickSource } from "@/components/BuyButton";
+import { PRODUCT_BY_ID } from "@/lib/catalog/products";
 import { getAdminDb } from "@/lib/firebase/admin";
 import { COLLECTIONS } from "@/lib/firebase/collections";
-import { FieldValue } from "firebase-admin/firestore";
+import { A_DAY, allow, visitorOf } from "@/lib/rateLimit";
+import { within } from "@/lib/within";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/** Logs an affiliate click (Firestore when configured; always 204). Fire-and-forget from the client. */
+const SOURCES: ClickSource[] = ["detail", "category", "compare", "collection", "deals", "products", "guide", "coach"];
+
+/** Counts a click on a link to Amazon: which product and from which kind of page, nothing about the visitor. */
 export async function POST(req: Request) {
   try {
-    const { slug, asin, source } = (await req.json()) as {
-      slug?: string;
-      asin?: string | null;
-      source?: string;
-    };
+    const { slug, source } = (await req.json()) as { slug?: unknown; source?: unknown };
+    const product = typeof slug === "string" ? PRODUCT_BY_ID.get(slug) : undefined;
+    const from = SOURCES.find((s) => s === source);
     const db = getAdminDb();
-    if (db && slug) {
-      await db.collection(COLLECTIONS.affiliateClicks).add({
-        slug,
-        asin: asin ?? null,
-        source: source ?? "unknown",
-        ts: FieldValue.serverTimestamp(),
-      });
+    const visitor = visitorOf(req);
+    if (db && product && from && allow(`click:${visitor}`, 20) && allow(`click-day:${visitor}`, 200, A_DAY)) {
+      await within(3_000, db.collection(COLLECTIONS.affiliateClicks).add({ slug: product.id, asin: product.asin, source: from, ts: FieldValue.serverTimestamp() }));
     }
   } catch {
-    /* never fail a click */
+    /* counting must never get in the way of a click */
   }
   return new Response(null, { status: 204 });
 }

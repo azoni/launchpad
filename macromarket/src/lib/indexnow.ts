@@ -1,39 +1,28 @@
-/**
- * IndexNow — instantly tell Bing, DuckDuckGo, Yandex (and, increasingly, Google's
- * ecosystem) that a URL changed so it gets recrawled in minutes instead of days.
- *
- * The key is published at /<INDEXNOW_KEY>.txt (in public/) which proves we own the
- * host. Fire-and-forget: submission never blocks or fails the caller.
- */
-import { APP_URL } from "@/lib/utils";
+import { absolute, SITE } from "@/lib/site";
 
+/**
+ * Tells Bing, DuckDuckGo, Yandex and others that pages changed, so that they look again soon. The
+ * key stands in public/ under its own name, which proves that the site is ours.
+ */
 export const INDEXNOW_KEY = "a7f3c9e14b8d42f6a0e5c7b91d6f8203";
 
-/** Submit up to 10,000 URLs (absolute or site-relative) to IndexNow. */
-export async function submitToIndexNow(urls: string[]): Promise<void> {
-  if (urls.length === 0) return;
-  let host: string;
+/** Never fails the caller. Returns whether the list was accepted. */
+export async function submitToIndexNow(paths: string[]): Promise<boolean> {
+  if (!paths.length) return false;
   try {
-    host = new URL(APP_URL).host;
-  } catch {
-    return;
-  }
-  const urlList = urls
-    .map((u) => (u.startsWith("http") ? u : `${APP_URL}${u}`))
-    .slice(0, 10_000);
-
-  try {
-    await fetch("https://api.indexnow.org/indexnow", {
+    const response = await fetch("https://api.indexnow.org/indexnow", {
       method: "POST",
       headers: { "Content-Type": "application/json; charset=utf-8" },
       body: JSON.stringify({
-        host,
+        host: new URL(SITE.url).host,
         key: INDEXNOW_KEY,
-        keyLocation: `${APP_URL}/${INDEXNOW_KEY}.txt`,
-        urlList,
+        keyLocation: absolute(`/${INDEXNOW_KEY}.txt`),
+        urlList: [...new Set(paths)].slice(0, 10_000).map(absolute),
       }),
+      signal: AbortSignal.timeout(5_000),
     });
+    return response.ok;
   } catch {
-    /* never let SEO pinging affect the request */
+    return false;
   }
 }

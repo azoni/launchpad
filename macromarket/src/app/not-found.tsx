@@ -1,34 +1,56 @@
+import type { Metadata } from "next";
 import Link from "next/link";
-import { SiteLogo } from "@/components/SiteLogo";
+import { Pack } from "@/components/pack/Pack";
+import { Footer } from "@/components/site/Footer";
+import { Header } from "@/components/site/Header";
 
+const WAYS = [
+  { href: "/this-week", label: "This week's supermarket ads" },
+  { href: "/products", label: "All products" },
+  { href: "/checker", label: "Price checker" },
+  { href: "/blog", label: "Guides" },
+];
+
+export const metadata: Metadata = { title: "Page not found", robots: { index: false } };
+
+/** An empty place on the shelf. */
 export default function NotFound() {
   return (
-    <div className="flex min-h-screen flex-col">
-      <header className="border-b border-line bg-paper px-4 py-4">
-        <div className="mx-auto max-w-6xl">
-          <SiteLogo />
+    <>
+      <Header />
+      <main id="main" className="flex-1">
+        <div className="wrap pt-12">
+          <h1 className="text-title">This page is not on the shelf</h1>
+          <p className="prose-width mt-4 text-[1.15rem]">The address is wrong, or the page has moved. These are the ways back:</p>
+          <ul className="mt-5 flex flex-wrap gap-3">
+            {WAYS.map((w) => (
+              <li key={w.href}>
+                <Link href={w.href} className="btn btn-plain">
+                  {w.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
-      </header>
-      <main className="flex flex-1 flex-col items-center justify-center px-4 text-center">
-        <div className="price-tag-card max-w-md p-10">
-          <div className="font-heading text-6xl font-extrabold text-primary">
-            404
+        <div className="mt-16" aria-hidden="true">
+          <div className="wrap grid grid-cols-3 items-end gap-6">
+            <Pack kind="eggs" color="sky" label="Eggs" className="mx-auto w-full max-w-40" />
+            <span />
+            <Pack kind="tub" color="blue" label="Whey" className="mx-auto w-full max-w-32" />
           </div>
-          <p className="mt-3 font-semibold text-ink">
-            That page is off the shelf.
-          </p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            The food or page you&apos;re looking for isn&apos;t here — but the
-            leaderboard is.
-          </p>
-          <Link
-            href="/"
-            className="btn-tag mt-6 inline-flex bg-primary px-5 py-2.5 text-primary-foreground"
-          >
-            Back to the rankings
-          </Link>
+          <div className="bg-black py-3">
+            <div className="wrap grid grid-cols-3 gap-6">
+              <span />
+              <span className="mx-auto grid w-full max-w-44 grid-cols-2 overflow-hidden rounded-tag bg-white">
+                <span className="figure bg-price p-2 text-[2.2rem]">404</span>
+                <span className="self-center p-2 text-[0.8rem] leading-tight font-semibold">nothing here</span>
+              </span>
+              <span />
+            </div>
+          </div>
         </div>
       </main>
-    </div>
+      <Footer />
+    </>
   );
 }

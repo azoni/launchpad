@@ -1,203 +1,642 @@
 @import "tailwindcss";
-@import "tw-animate-css";
-
-@custom-variant dark (&:is(.dark *));
 
 /* ------------------------------------------------------------------ *
- * MacroMarket — warm, editorial, considered. Inspired by the Old Ways
- * Today design language: paper backgrounds, a brown text scale, a fresh
- * leaf green for the value metric, terracotta CTAs, gold for deals, and
- * soft layered shadows. Fraunces (display) + DM Sans (body).
+ * MacroMarket looks like the shelf it is about.
+ *
+ * White store, black shelf rails, and price tags with an orange unit-price
+ * block, the way US supermarkets print them. Orange means "price" and is
+ * used for nothing else. Green and red appear only in a verdict, always with
+ * words. Colour otherwise comes from the drawn packages.
+ *
+ * Type: Archivo at its narrowest (62 %) for headlines and prices, because
+ * that is how shelf tags are set; Public Sans for reading.
  * ------------------------------------------------------------------ */
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-body);
-  --font-body: var(--font-body);
-  --font-display: var(--font-display);
-  --font-heading: var(--font-display);
-
-  /* semantic (shadcn-style) so existing ui/* components restyle for free */
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-
-  /* named brand tokens */
-  --color-paper: #faf7f1;
-  --color-surface: #ffffff;
-  --color-ink: #2c2418;
-  --color-ink-soft: #5c4d3c;
-  --color-line: #ebe4d7;
-  --color-line-strong: #ddd2bf;
-  --color-leaf: #567b45;
-  --color-leaf-deep: #3f5f31;
-  --color-leaf-soft: #edf3e7;
-  --color-clay: #c26a45;
-  --color-clay-deep: #ad5a37;
-  --color-clay-soft: #f9ece4;
-  --color-gold: #c2912f;
-  --color-gold-soft: #faf1dc;
-  --color-berry: #b1402c;
-
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 22px;
-
-  --shadow-card: 0 2px 12px rgba(44, 36, 24, 0.05), 0 0 0 1px rgba(44, 36, 24, 0.045);
-  --shadow-card-hover: 0 12px 34px rgba(44, 36, 24, 0.1), 0 0 0 1px rgba(44, 36, 24, 0.05);
+/* Stand-ins until the typefaces have loaded, as wide as these are: see fonts.ts.
+   Arial for computers and iPhones, Roboto for Android. The widths are measured on
+   the headlines and paragraphs of this site. */
+@font-face {
+  font-family: "Tag Arial";
+  src: local("Arial Bold"), local("Arial-BoldMT");
+  font-weight: 100 900;
+  size-adjust: 70.2%;
+  ascent-override: 125%;
+  descent-override: 30%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Tag Roboto";
+  src: local("Roboto Bold"), local("Roboto-Bold"), local("Roboto"), local("Roboto-Regular");
+  font-weight: 100 900;
+  size-adjust: 74.8%;
+  ascent-override: 117.4%;
+  descent-override: 28%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Read Arial";
+  src: local("Arial"), local("ArialMT");
+  font-weight: 100 550;
+  size-adjust: 103.6%;
+  ascent-override: 91.7%;
+  descent-override: 21.7%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Read Arial";
+  src: local("Arial Bold"), local("Arial-BoldMT");
+  font-weight: 551 900;
+  size-adjust: 99.2%;
+  ascent-override: 95.8%;
+  descent-override: 22.7%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Read Roboto";
+  src: local("Roboto"), local("Roboto-Regular");
+  font-weight: 100 550;
+  size-adjust: 104.1%;
+  ascent-override: 91.3%;
+  descent-override: 21.6%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Read Roboto";
+  src: local("Roboto Bold"), local("Roboto-Bold"), local("Roboto");
+  font-weight: 551 900;
+  size-adjust: 105.7%;
+  ascent-override: 89.9%;
+  descent-override: 21.3%;
+  line-gap-override: 0%;
 }
 
-:root {
-  --background: #faf7f1;
-  --foreground: #2c2418;
-  --card: #ffffff;
-  --card-foreground: #2c2418;
-  --popover: #ffffff;
-  --popover-foreground: #2c2418;
+@theme {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-black: #000000;
+  --color-ink: #000000;
+  --color-ink-soft: #454c53;
+  --color-steel: #eceef0;
+  --color-steel-deep: #cfd5da;
+  --color-price: #ffa61a;
+  --color-price-deep: #f08c00;
+  --color-price-soft: #fff1d9;
+  --color-good: #0a7538;
+  --color-good-soft: #dcf2e4;
+  --color-high: #bd2318;
+  --color-high-soft: #fbe2df;
 
-  --primary: #567b45; /* leaf green — the value/protein accent */
-  --primary-foreground: #ffffff;
+  --font-tag: var(--font-archivo);
+  --font-sans: var(--font-public);
 
-  --secondary: #edf3e7; /* soft leaf */
-  --secondary-foreground: #3f5f31;
+  --radius-*: initial;
+  --radius-tag: 4px;
+  --radius-panel: 10px;
 
-  --muted: #f2ece1; /* warm sand */
-  --muted-foreground: #8b7b65; /* brown-400 */
-
-  --accent: #faf1dc; /* soft gold (deals) */
-  --accent-foreground: #8a6414;
-
-  --destructive: #b1402c;
-  --destructive-foreground: #ffffff;
-
-  --border: #ebe4d7;
-  --input: #ebe4d7;
-  --ring: #567b45;
+  --text-hero: clamp(3.1rem, 1.35rem + 7.4vw, 7rem);
+  --text-hero--line-height: 0.9;
+  --text-title: clamp(2.5rem, 1.7rem + 3.6vw, 4.5rem);
+  --text-title--line-height: 1;
+  --text-head: clamp(1.9rem, 1.45rem + 1.9vw, 3rem);
+  --text-head--line-height: 1.04;
+  --text-sub: clamp(1.35rem, 1.2rem + 0.6vw, 1.75rem);
+  --text-sub--line-height: 1.05;
 }
 
 @layer base {
-  * {
-    @apply border-border;
+  html {
+    scroll-padding-top: 5rem;
+    -webkit-text-size-adjust: 100%;
   }
   body {
-    @apply bg-background text-foreground;
-    font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+    background: #fff;
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.55;
     -webkit-font-smoothing: antialiased;
   }
-  h1, h2, h3, h4 {
-    font-family: var(--font-display), Georgia, "Times New Roman", serif;
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-tag);
+    font-weight: 850;
+    letter-spacing: -0.004em;
+    text-wrap: balance;
+  }
+  p,
+  li {
+    text-wrap: pretty;
+  }
+  button,
+  select,
+  input {
+    font: inherit;
+    color: inherit;
+  }
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 7px var(--color-price);
+    border-radius: 2px;
+  }
+  ::selection {
+    background: var(--color-price);
+    color: #000;
+  }
+}
+
+@layer components {
+  .wrap {
+    margin-inline: auto;
+    width: 100%;
+    max-width: 78rem;
+    padding-inline: 1.25rem;
+  }
+  /* text blocks stay readable; the shelves may use the full width */
+  .prose-width {
+    max-width: 44rem;
+  }
+
+  /* sections of a page, one below the other; wide tables scroll inside their section */
+  .stack {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4rem;
+  }
+
+  /* A price, set like a shelf tag. */
+  .figure {
+    font-family: var(--font-tag);
+    font-weight: 900;
+    font-feature-settings: "tnum" 1, "lnum" 1;
+    letter-spacing: -0.01em;
+    line-height: 0.86;
+  }
+
+  /* Links in text: the underline is a strip of tag. */
+  .link {
+    text-decoration-line: underline;
+    text-decoration-color: var(--color-price);
+    text-decoration-thickness: 0.16em;
+    text-underline-offset: 0.18em;
+  }
+  .link:hover {
+    background: var(--color-price);
+    text-decoration-color: #000;
+  }
+
+  .btn {
+    display: inline-flex;
+    min-height: 3rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: var(--radius-tag);
+    border: 2px solid #000;
+    padding: 0.55rem 1.15rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+  }
+  .btn-solid {
+    background: #000;
+    color: #fff;
+  }
+  .btn-solid:hover {
+    background: var(--color-price);
+    color: #000;
+  }
+  .btn-plain {
+    background: #fff;
+    color: #000;
+  }
+  .btn-plain:hover {
+    background: #000;
+    color: #fff;
+  }
+
+  .field {
+    min-height: 3.25rem;
+    width: 100%;
+    border: 2px solid #000;
+    border-radius: var(--radius-tag);
+    background: #fff;
+    padding: 0.5rem 0.75rem;
+    font-size: 1.125rem;
+  }
+
+  /* ---- The shelf: packages stand on a black rail, their tags sit in it. ---- */
+  .shelf {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(11.4rem, 1fr);
+    /* one row of packages, one rail: every tag gets the height of the tallest */
+    grid-template-rows: 1fr auto;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+    scrollbar-color: #000 var(--color-steel);
+  }
+  .shelf-item {
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+  .shelf-pack {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 0.5rem 0.9rem 0;
+  }
+  .shelf-rail {
+    background: #000;
+    min-width: 0;
+    padding: 0.55rem 0.3rem 0.8rem;
+  }
+  a.shelf-item:hover .tag-unit,
+  a:hover > .tag .tag-unit {
+    background: #ffbf57;
+  }
+
+  /* ---- The tag ---- */
+  .tag {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr auto;
+    height: 100%;
+    overflow: hidden;
+    border-radius: var(--radius-tag);
+    background: #fff;
+    color: #000;
+    text-align: left;
+  }
+  .tag-name {
+    grid-column: 1 / -1;
+    padding: 0.4rem 0.5rem 0.35rem;
+    font-size: 0.84rem;
+    font-weight: 650;
+    line-height: 1.18;
+  }
+  .tag-unit {
+    background: var(--color-price);
+    padding: 0.45rem 0.5rem 0.5rem;
+  }
+  .tag-pack {
+    padding: 0.45rem 0.5rem 0.5rem;
+    border-top: 1.5px solid #000;
+  }
+  .tag-figure {
+    font-family: var(--font-tag);
+    font-weight: 900;
+    font-size: 1.9rem;
+    line-height: 0.9;
+    letter-spacing: -0.01em;
+    font-feature-settings: "tnum" 1, "lnum" 1;
+  }
+  .tag-note {
+    display: block;
+    margin-top: 0.2rem;
+    font-size: 0.72rem;
+    font-weight: 550;
+    line-height: 1.15;
+  }
+
+  /* ---- Header rail and footer ---- */
+  .rail-link {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    border-radius: var(--radius-tag);
+    padding: 0 0.85rem;
+    font-weight: 650;
+  }
+  .rail-link:hover {
+    background: #333;
+  }
+  .rail-here,
+  .rail-here:hover {
+    background: #fff;
+    color: #000;
+  }
+  .foot-link {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    text-underline-offset: 0.2em;
+  }
+  .foot-link:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+  }
+
+  /* ---- A barcode of prices ---- */
+  .strip {
+    position: relative;
+    height: 3.25rem;
+    background: var(--color-steel);
+  }
+  .strip-line {
+    position: absolute;
+    inset-block: 0;
+    width: 3px;
+    margin-left: -1.5px;
+    background: #000;
+  }
+  /* easier to hit than three pixels */
+  .strip-line::before {
+    content: "";
+    position: absolute;
+    inset: 0 -4px;
+  }
+  .strip-on {
+    z-index: 2;
+    width: 9px;
+    margin-left: -4.5px;
+    background: var(--color-price);
+    outline: 2px solid #000;
+  }
+  .strip-line:hover {
+    z-index: 3;
+    background: var(--color-price);
+    outline: 1.5px solid #000;
+  }
+  .strip-line:hover::after {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: -6px;
+    width: max-content;
+    max-width: min(19rem, 70vw);
+    border-radius: var(--radius-tag);
+    background: #000;
+    padding: 0.4rem 0.6rem;
+    color: #fff;
+    font-size: 0.9rem;
     font-weight: 600;
-    letter-spacing: -0.01em;
-    color: var(--color-ink);
+    line-height: 1.3;
+    pointer-events: none;
   }
-  /* tabular figures for prices / metrics */
-  .tabular {
+  .strip-left:hover::after {
+    left: auto;
+    right: -6px;
+  }
+
+  /* ---- Signs over the aisles ---- */
+  .sign {
+    display: flex;
+    height: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    border-radius: var(--radius-tag);
+    background: #000;
+    padding: 0.65rem 0.65rem 0.65rem 1rem;
+    color: #fff;
+  }
+  .sign:hover {
+    background: #2b2b2b;
+  }
+
+  /* ---- A slider and the plus and minus buttons of the calculator ---- */
+  .slider {
+    width: 100%;
+    height: 2.75rem;
+    appearance: none;
+    background: linear-gradient(#000, #000) center / 100% 6px no-repeat;
+    cursor: pointer;
+  }
+  .slider::-webkit-slider-thumb {
+    appearance: none;
+    width: 2rem;
+    height: 2.4rem;
+    border: 3px solid #000;
+    border-radius: var(--radius-tag);
+    background: #fff;
+  }
+  .slider::-moz-range-thumb {
+    box-sizing: border-box;
+    width: 2rem;
+    height: 2.4rem;
+    border: 3px solid #000;
+    border-radius: var(--radius-tag);
+    background: #fff;
+  }
+  .step {
+    display: grid;
+    width: 2.75rem;
+    height: 2.75rem;
+    place-items: center;
+    border-radius: var(--radius-tag);
+  }
+  .step:hover:not(:disabled) {
+    background: #000;
+    color: #fff;
+  }
+
+  /* ---- A receipt, torn off at the bottom ---- */
+  .receipt {
+    --tooth: 0.7rem;
+    mask:
+      conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom center / var(--tooth) calc(var(--tooth) / 2) repeat-x,
+      linear-gradient(#000 0 0) top / 100% calc(100% - var(--tooth) / 2 + 0.5px) no-repeat;
+  }
+
+  /* ---- Digits that roll into place (the price checker) ---- */
+  .rolling {
+    display: inline-flex;
+    height: 0.86em;
+    overflow: hidden;
+    line-height: 0.86em;
+  }
+  .roll {
+    display: inline-block;
+    height: 0.86em;
+  }
+  .roll > span {
+    display: block;
+    transform: translateY(calc(var(--d) * -10%));
+  }
+  .roll > span::before {
+    content: "0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9";
+    display: block;
+    white-space: pre;
+  }
+
+  /* ---- Tables: a black rail on top, prices in an orange column ---- */
+  .ptable {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
     font-variant-numeric: tabular-nums;
-    font-feature-settings: "tnum" 1;
-    letter-spacing: -0.01em;
+  }
+  .ptable thead th {
+    background: #000;
+    padding: 0.6rem 0.75rem;
+    color: #fff;
+    font-size: 0.95rem;
+    font-weight: 650;
+    line-height: 1.2;
+    vertical-align: bottom;
+  }
+  .ptable tbody tr {
+    border-bottom: 1.5px solid #000;
+  }
+  .ptable tbody th,
+  .ptable tbody td {
+    padding: 0.7rem 0.75rem;
+    line-height: 1.35;
+    vertical-align: middle;
+  }
+  .ptable tbody th {
+    position: relative;
+    font-weight: 400;
+  }
+  /* the whole name cell can be tapped, not only its words; links in the note stay on top */
+  .ptable tbody th .link.font-bold::after,
+  .ptable tbody th > .font-bold > .link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .ptable tbody th .btn,
+  .ptable tbody th .text-ink-soft a {
+    position: relative;
+    z-index: 1;
+  }
+  .ptable thead th:first-child {
+    border-radius: var(--radius-tag) 0 0 0;
+  }
+  .ptable thead th:last-child {
+    border-radius: 0 var(--radius-tag) 0 0;
+  }
+  .ptable tbody .ptable-unit {
+    width: 6.5rem;
+    background: var(--color-price);
+  }
+  .ptable tbody .ptable-none {
+    background: var(--color-price-soft);
+  }
+  .ptable tbody tr:hover {
+    background: var(--color-steel);
+  }
+  @media (max-width: 40rem) {
+    .ptable thead th,
+    .ptable tbody th,
+    .ptable tbody td {
+      padding-inline: 0.6rem;
+    }
+    .ptable tbody th {
+      padding-left: 0;
+    }
+    .ptable tbody .ptable-unit {
+      width: 4.9rem;
+    }
+  }
+  /* small phones: a table with four columns still fits */
+  @media (max-width: 24.5rem) {
+    .ptable thead th,
+    .ptable tbody th,
+    .ptable tbody td {
+      padding-inline: 0.4rem;
+    }
+    .ptable tbody th {
+      padding-left: 0;
+    }
+    .ptable thead th {
+      font-size: 0.88rem;
+    }
+  }
+  /* the narrowest phones, and a page enlarged to 400 percent on a laptop */
+  @media (max-width: 22.4rem) {
+    .ptable {
+      font-size: 0.92rem;
+    }
+    .ptable thead th,
+    .ptable tbody th,
+    .ptable tbody td {
+      padding-inline: 0.3rem;
+    }
+    .ptable tbody th {
+      padding-left: 0;
+    }
+    .ptable thead th {
+      font-size: 0.8rem;
+    }
+    .ptable tbody .ptable-unit {
+      width: 4rem;
+    }
+  }
+
+  /* ---- Guides: text stays narrow, tables may be wider ---- */
+  .article > *,
+  .article > section > * {
+    max-width: 44rem;
+  }
+  .article > section {
+    max-width: none;
+  }
+  .article .article-wide {
+    max-width: 50rem;
+    margin-block: 1.7rem;
+  }
+  .article > * + * {
+    margin-top: 1.1rem;
+  }
+  .article h2 {
+    margin-top: 2.6rem;
+    font-size: var(--text-head);
+    line-height: 1;
+  }
+  .article h3 {
+    margin-top: 1.9rem;
+    font-size: var(--text-sub);
+    line-height: 1.08;
+  }
+  .article > :first-child {
+    margin-top: 0;
+  }
+  .article ul,
+  .article ol {
+    padding-left: 1.3rem;
+  }
+  .article ul {
+    list-style: square;
+  }
+  .article ol {
+    list-style: decimal;
+  }
+  .article li + li {
+    margin-top: 0.45rem;
+  }
+  .article li::marker {
+    font-weight: 700;
   }
 }
 
-/* ---- Cards: soft, warm, photo-forward (redefines the old class name) ---- */
-.price-tag-card,
-.card-soft {
-  background: var(--card);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
-  transition: box-shadow 0.2s ease, transform 0.2s ease;
-}
-.price-tag-card:hover,
-.card-soft.is-interactive:hover {
-  box-shadow: var(--shadow-card-hover);
-  transform: translateY(-2px);
-}
-.price-tag-card::before {
-  content: none; /* remove the old punched-hole detail */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+  .btn,
+  .link,
+  .tag-unit {
+    transition: background-color 0.12s linear, color 0.12s linear;
+  }
+  .roll > span {
+    transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.25, 1);
+  }
 }
 
-/* ---- Buttons (redefines the old .btn-tag as a clean, soft button) ---- */
-.btn-tag,
-.btn-clay,
-.btn-soft {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  font-family: var(--font-body), sans-serif;
-  font-weight: 600;
-  border-radius: var(--radius-full, 9999px);
-  border: 1px solid transparent;
-  box-shadow: 0 1px 2px rgba(44, 36, 24, 0.06);
-  transition: background-color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+@media print {
+  .no-print {
+    display: none !important;
+  }
 }
-.btn-tag:hover,
-.btn-clay:hover,
-.btn-soft:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 14px rgba(44, 36, 24, 0.12);
-}
-.btn-tag:active,
-.btn-clay:active,
-.btn-soft:active {
-  transform: translateY(0);
-}
-/* primary CTA = terracotta */
-.btn-clay {
-  background: var(--color-clay);
-  color: #fff;
-}
-.btn-clay:hover {
-  background: var(--color-clay-deep);
-}
-/* soft neutral button */
-.btn-soft {
-  background: var(--color-surface);
-  color: var(--color-ink);
-  border-color: var(--color-line-strong);
-}
-.btn-soft:hover {
-  background: #fbf8f2;
-}
-
-/* ---- Pills / metric chips ---- */
-.pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  border-radius: 9999px;
-  font-weight: 600;
-  font-size: 0.75rem;
-  padding: 0.15rem 0.6rem;
-}
-
-/* focus ring, sage tint */
-.focus-ring:focus-visible,
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px rgba(86, 123, 69, 0.18);
-  border-color: var(--color-leaf);
-}
-
-@keyframes rise {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-.animate-rise { animation: rise 0.3s ease-out; }

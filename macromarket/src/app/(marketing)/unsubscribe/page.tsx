@@ -1,24 +1,13 @@
-import type { Metadata } from "next";
 import { UnsubscribeForm } from "./UnsubscribeForm";
 
-export const metadata: Metadata = {
-  title: "Unsubscribe",
-  robots: { index: false, follow: false },
-};
+export const metadata = { title: "Stop the e-mails", robots: { index: false, follow: false } };
 
 export default function UnsubscribePage() {
   return (
-    <div className="mx-auto max-w-md px-4 py-16">
-      <h1 className="font-heading text-2xl font-bold text-ink">
-        Unsubscribe from the deals digest
-      </h1>
-      <p className="mt-2 text-sm text-muted-foreground">
-        Enter your email and we&apos;ll stop sending the weekly protein deals
-        email. No hard feelings.
-      </p>
-      <div className="mt-5">
-        <UnsubscribeForm />
-      </div>
+    <div className="wrap pt-10">
+      <h1 className="text-title">Stop the e-mails</h1>
+      <p className="prose-width mt-4 mb-7 text-[1.15rem]">Type the address we write to, and we will not write to it again.</p>
+      <UnsubscribeForm />
     </div>
   );
 }

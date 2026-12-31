@@ -1,81 +1,54 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, DM_Sans } from "next/font/google";
 import Script from "next/script";
+import { JsonLd } from "@/components/JsonLd";
+import { cardUrl, siteJsonLd } from "@/lib/seo";
+import { SITE } from "@/lib/site";
+import { archivo, publicSans } from "./fonts";
 import { PostHogProvider } from "./PostHogProvider";
-import { APP_DESCRIPTION, APP_NAME, APP_TAGLINE, APP_URL } from "@/lib/utils";
 import "./globals.css";
 
-const display = Fraunces({
-  variable: "--font-display",
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  display: "swap",
-});
-
-const body = DM_Sans({
-  variable: "--font-body",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-});
+const CARD = { url: cardUrl("page/home"), width: 1200, height: 630, alt: SITE.title };
 
 export const metadata: Metadata = {
-  metadataBase: new URL(APP_URL),
-  title: {
-    default: `${APP_NAME} — ${APP_TAGLINE}`,
-    template: `%s — ${APP_NAME}`,
+  metadataBase: new URL(SITE.url),
+  title: { default: SITE.title, template: `%s | ${SITE.name}` },
+  description: SITE.description,
+  applicationName: SITE.name,
+  openGraph: { type: "website", siteName: SITE.name, title: SITE.title, description: SITE.description, url: "/", images: [CARD] },
+  twitter: { card: "summary_large_image", title: SITE.title, description: SITE.description, images: [CARD] },
+  robots: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
+  alternates: { types: { "application/rss+xml": [{ url: "/feed.xml", title: `${SITE.name}: guides and weekly prices` }] } },
+  verification: {
+    google: process.env.GOOGLE_SITE_VERIFICATION,
+    other: {
+      ...(process.env.BING_SITE_VERIFICATION ? { "msvalidate.01": process.env.BING_SITE_VERIFICATION } : {}),
+      ...(process.env.PINTEREST_SITE_VERIFICATION ? { "p:domain_verify": process.env.PINTEREST_SITE_VERIFICATION } : {}),
+    },
   },
-  description: APP_DESCRIPTION,
-  applicationName: APP_NAME,
-  openGraph: {
-    type: "website",
-    siteName: APP_NAME,
-    title: `${APP_NAME} — ${APP_TAGLINE}`,
-    description: APP_DESCRIPTION,
-    url: APP_URL,
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: `${APP_NAME} — ${APP_TAGLINE}`,
-    description: APP_DESCRIPTION,
-  },
-  robots: { index: true, follow: true },
 };
 
-export const viewport: Viewport = {
-  themeColor: "#faf7f1",
-  width: "device-width",
-  initialScale: 1,
-};
+export const viewport: Viewport = { themeColor: "#000000", width: "device-width", initialScale: 1 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{ children: React.ReactNode }>) {
+// one visit per browser session, counted on azoni.ai
+const VISIT_BEACON = `try{if(!sessionStorage.getItem('_av_lb')){sessionStorage.setItem('_av_lb','1');fetch('https://azoni.ai/.netlify/functions/log-visit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({source:'macromarket'})}).catch(function(){})}}catch(e){}`;
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const gaId = process.env.NEXT_PUBLIC_GA_ID;
   const adsenseId = process.env.NEXT_PUBLIC_ADSENSE_ID;
-
   return (
-    <html
-      lang="en"
-      className={`${display.variable} ${body.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col bg-background text-foreground">
-        {/* Portfolio traffic beacon — one visit/session to the shared leaderboard sink */}
-        <script dangerouslySetInnerHTML={{ __html: `try{if(!sessionStorage.getItem('_av_lb')){sessionStorage.setItem('_av_lb','1');fetch('https://azoni.ai/.netlify/functions/log-visit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({source:'macromarket'})}).catch(function(){})}}catch(e){}` }} />
+    <html lang="en-US" className={`${archivo.variable} ${publicSans.variable}`}>
+      <body className="flex min-h-dvh flex-col">
+        <script dangerouslySetInnerHTML={{ __html: VISIT_BEACON }} />
+        <JsonLd data={siteJsonLd} />
         <PostHogProvider>{children}</PostHogProvider>
-
         {gaId && (
           <>
-            <Script
-              src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}
-              strategy="afterInteractive"
-            />
+            <Script src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`} strategy="afterInteractive" />
             <Script id="gtag" strategy="afterInteractive">
               {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${gaId}');`}
             </Script>
           </>
         )}
-
         {adsenseId && (
           <Script
             src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsenseId}`}

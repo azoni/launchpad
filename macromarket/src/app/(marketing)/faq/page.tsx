@@ -1,59 +1,42 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { JsonLd } from "@/components/JsonLd";
-import { faqJsonLd } from "@/lib/seo";
-import { APP_URL } from "@/lib/utils";
+import { Crumbs } from "@/components/site/Crumbs";
+import { Questions } from "@/components/site/Questions";
+import { siteQuestions } from "@/lib/catalog/questions";
+import { getShop } from "@/lib/catalog/shop";
+import { faqJsonLd, pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Frequently Asked Questions",
+export const revalidate = 3600;
+
+export const metadata = pageMeta({
+  title: "Questions about protein and its price",
   description:
-    "Common questions about how MacroMarket ranks protein by cost per gram, where prices come from, and how much protein you need.",
-  alternates: { canonical: `${APP_URL}/faq` },
-};
+    "What is the cheapest protein right now? Is powder cheaper than chicken? How much protein do you need? Short answers, worked out from current US prices.",
+  path: "/faq",
+  card: "page/faq",
+});
 
-const FAQS = [
-  {
-    q: "How is cost per gram of protein calculated?",
-    a: "We divide a product's price by the total grams of protein in the whole package (servings per container × protein per serving). Lower is better value.",
-  },
-  {
-    q: "Are the prices live?",
-    a: "Prices are curated estimates captured on the date shown, meant for comparison. Always confirm the current price on Amazon before buying. When live Amazon pricing is enabled for our account, figures and deals update automatically.",
-  },
-  {
-    q: "Is whole food really cheaper than protein powder?",
-    a: "Usually, yes. Chicken breast, eggs, canned tuna, and dried lentils typically cost less per gram of protein than bars or ready-to-drink shakes, and are competitive with whey powder.",
-  },
-  {
-    q: "How much protein do I need per day?",
-    a: "A common guideline for active adults is about 0.7–1.0 g of protein per pound of body weight. Use our calculator to get a target and the cheapest foods to hit it. This is general guidance, not medical advice.",
-  },
-  {
-    q: "Do you make money from recommendations?",
-    a: "Yes — we earn an Amazon affiliate commission when you buy through our links, at no extra cost to you. It never affects the rankings, which are pure math on price per gram of protein.",
-  },
-];
+export default async function FaqPage() {
+  const shop = await getShop();
+  const { prices, protein, site } = siteQuestions(shop);
 
-export default function FaqPage() {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8">
-      <JsonLd data={faqJsonLd(FAQS)} />
-      <h1 className="font-heading text-3xl font-extrabold tracking-tight text-ink">
-        Frequently asked questions
-      </h1>
-      <div className="mt-6 flex flex-col gap-3">
-        {FAQS.map((f) => (
-          <div key={f.q} className="rounded-lg border border-line bg-white p-5">
-            <h2 className="font-heading text-lg font-bold text-ink">{f.q}</h2>
-            <p className="mt-1 text-muted-foreground">{f.a}</p>
-          </div>
-        ))}
-      </div>
-      <p className="mt-8 text-sm">
-        <Link href="/calculator" className="font-semibold text-primary">
-          Try the protein calculator →
+    <div className="wrap">
+      <Crumbs trail={[{ name: "Questions and answers", path: "/faq" }]} />
+      <h1 className="mt-2 text-title">Questions and answers</h1>
+      <p className="prose-width mt-4 text-[1.15rem]">
+        The numbers in the answers come from our price data and change with it. More on the method is on the page{" "}
+        <Link href="/about" className="link">
+          how we work out prices
         </Link>
+        .
       </p>
+      <div className="stack mt-12">
+        <Questions items={prices} title="Prices" id="prices" jsonLd={false} />
+        <Questions items={protein} title="Protein" id="protein" jsonLd={false} />
+        <Questions items={site} title="This site" id="site" jsonLd={false} />
+      </div>
+      <JsonLd data={faqJsonLd([...prices, ...protein, ...site])} />
     </div>
   );
 }

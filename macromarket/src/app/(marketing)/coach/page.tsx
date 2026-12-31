@@ -1,29 +1,36 @@
-import type { Metadata } from "next";
-import { CoachChat } from "@/components/CoachChat";
-import { APP_URL } from "@/lib/utils";
+import Link from "next/link";
+import { Crumbs } from "@/components/site/Crumbs";
+import { Helper } from "@/components/site/Helper";
+import { getShop } from "@/lib/catalog/shop";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "AI Protein Coach",
+export const revalidate = 3600;
+
+export const metadata = pageMeta({
+  title: "Ask the shopping helper",
   description:
-    "Chat with the MacroMarket protein coach — get the cheapest foods to hit your protein goal, grounded in real cost-per-gram data.",
-  alternates: { canonical: `${APP_URL}/coach` },
-};
+    "Say what you need: a budget, a diet, no fridge, a long drive. The helper searches our prices and answers with the cheapest protein that fits.",
+  path: "/coach",
+  card: "page/coach",
+});
 
-export default function CoachPage() {
+export default async function CoachPage() {
+  const { items } = await getShop();
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8">
-      <h1 className="font-heading text-3xl font-extrabold tracking-tight text-ink">
-        AI protein coach
-      </h1>
-      <p className="mt-3 max-w-2xl text-muted-foreground">
-        Ask for the best protein for any situation — snacks for backpacking,
-        office-friendly bites with no fridge, post-workout recovery, budget
-        bulking, road-trip fuel — and get real product picks with prices and buy
-        links, ranked by value.
+    <div className="wrap">
+      <Crumbs trail={[{ name: "Shopping helper", path: "/coach" }]} />
+      <h1 className="mt-2 text-title">Ask the shopping helper</h1>
+      <p className="prose-width mt-4 mb-8 text-[1.15rem]">
+        Say what you need: a budget, a diet, no fridge, a long drive. The helper looks through our {items.length} foods and products and answers with the cheapest protein that fits.
       </p>
-      <div className="mt-6">
-        <CoachChat />
-      </div>
+      <Helper />
+      <p className="prose-width mt-10 text-[0.95rem] text-ink-soft">
+        A computer program writes the answers and can be wrong, so check the label and the price. It gives no medical advice. What happens with your question is on the{" "}
+        <Link href="/privacy" className="link">
+          privacy page
+        </Link>
+        . If you would rather look yourself: <Link href="/products" className="link">all products</Link>, <Link href="/best" className="link">best lists</Link>.
+      </p>
     </div>
   );
 }

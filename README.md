@@ -14,7 +14,7 @@ A monorepo of independent web apps, each built and deployed from a single prompt
 | [crypto-tax-2025](./crypto-tax-2025/) | Personal 2025 crypto tax reconstruction with FIFO + review queue | [crypto-tax-2025.netlify.app](https://crypto-tax-2025.netlify.app) |
 | [pyroguard](./pyroguard/) | All-in-one ops platform for fire/life-safety inspection contractors (SedonaOffice replacement, ground-up rebuild) — playable "A Day in the Field" demo | [pyroguard-demo.netlify.app](https://pyroguard-demo.netlify.app) |
 | [daily](./dayrun/) | An opt-in calendar — sign in with Google, sync your calendar, track interviews & opportunities, toggle what the world sees | [dayrun-app.netlify.app](https://dayrun-app.netlify.app) |
-| [macromarket](./macromarket/) | Ranks foods, snacks & supplements by dollars per gram of protein — with a protein calculator, deals, and an AI coach | [macromarket-app.netlify.app](https://macromarket-app.netlify.app) |
+| [macromarket](./macromarket/) | The unit price of protein — what 10 grams cost in groceries, powders, bars & shakes, from official US prices, supermarket ads and makers' list prices | [macromarket-app.netlify.app](https://macromarket-app.netlify.app) |
 | [health](./health/) | Year-over-year recap of a personal Apple Health export — benchmark year, annual recaps, all-time records & activity breakdowns | [health-recap-azoni.netlify.app](https://health-recap-azoni.netlify.app) |
 | [varscout](./varscout/) | Funding-carry screener for Variational Omni perps — ranks 540+ markets by carry net of the tiered spread at your position size | [varscout.netlify.app](https://varscout.netlify.app) |
 

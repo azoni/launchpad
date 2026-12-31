@@ -83,7 +83,7 @@
   {
     "name": "MacroMarket",
     "slug": "macromarket",
-    "description": "Ranks 187 foods, snacks, and supplements by dollars per gram of protein. Includes a protein-goal calculator, a deals tab, and a Claude-powered protein coach that recommends the cheapest picks.",
+    "description": "Works out what 10 grams of protein cost in more than 400 groceries, powders, bars, and shakes, from official US prices, supermarket ads, and makers' list prices. Includes a price checker, a protein calculator, the best supermarket ads of the week, and a Claude-powered shopping helper.",
     "url": "https://macromarket-app.netlify.app",
     "tags": [
       "Next.js",

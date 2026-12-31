@@ -1,0 +1,971 @@
+{
+ "fetchedAt": "2026-12-30",
+ "prices": {
+  "nutricost-whey-protein-concentrate-5lb": {
+   "host": "nutricost.com",
+   "handle": "nutricost-whey-protein-concentrate-powder-5-lbs",
+   "variant": 28711932330058,
+   "cents": 12097,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "naked-whey-grass-fed-5lb": {
+   "host": "nakednutrition.com",
+   "handle": "grass-fed-whey-protein-powder",
+   "variant": 67968410714206,
+   "cents": 13999,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "rule-1-r1-protein-isolate-5lb": {
+   "host": "www.ruleoneproteins.com",
+   "handle": "r1-protein-whey-isolate",
+   "variant": 19338045030470,
+   "cents": 13499,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "bsn-syntha-6-whey-blend-5lb": {
+   "host": "www.gobsn.com",
+   "handle": "syntha-6-protein",
+   "variant": 56695646814595,
+   "cents": 7599,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "body-fortress-super-advanced-whey": {
+   "host": "bodyfortress.com",
+   "handle": "100-whey-premium-protein-powder-chocolate",
+   "variant": 43006874517702,
+   "cents": 3309,
+   "was": null,
+   "soldOut": true,
+   "checked": "2026-12-30"
+  },
+  "ascent-100-whey-chocolate-2lb": {
+   "host": "ascentprotein.com",
+   "handle": "chocolate-peanut-butter-protein-powder",
+   "variant": 31916973523018,
+   "cents": 5994,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "muscletech-nitrotech-whey-4lb": {
+   "host": "www.muscletech.com",
+   "handle": "nitro-tech",
+   "variant": 41079718183008,
+   "cents": 7999,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "ryse-loaded-protein-2lb": {
+   "host": "www.rysesupps.com",
+   "handle": "loaded-protein",
+   "variant": 43103409274976,
+   "cents": 5499,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "ghost-whey-protein-2lb": {
+   "host": "www.ghostlifestyle.com",
+   "handle": "ghost-whey-chocolate-chip-cookies",
+   "variant": 46650071187633,
+   "cents": 5999,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "ghost-whey-cereal-milk-2lb": {
+   "host": "www.ghostlifestyle.com",
+   "handle": "ghost-whey-x-cocoa-puffs-cocoa-puffs-cereal-milk",
+   "variant": 46660916576433,
+   "cents": 5999,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "transparent-labs-whey-isolate-2lb": {
+   "host": "www.transparentlabs.com",
+   "handle": "whey-protein-isolate",
+   "variant": 39366090752093,
+   "cents": 6499,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "ascent-micellar-casein-2lb": {
+   "host": "ascentprotein.com",
+   "handle": "chocolate-micellar-casein",
+   "variant": 31917161611338,
+   "cents": 4499,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "levels-grass-fed-whey-2lb": {
+   "host": "levelsprotein.com",
+   "handle": "grass-fed-whey-protein",
+   "variant": 39438823129158,
+   "cents": 5799,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "naked-pea-protein-5lb": {
+   "host": "nakednutrition.com",
+   "handle": "pea-protein-powder",
+   "variant": 67882632675422,
+   "cents": 5799,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "anthonys-premium-pea-protein-2lb": {
+   "host": "anthonysgoods.com",
+   "handle": "pea-protein-84-protein-by-anthonys-2lb",
+   "variant": 36986848018589,
+   "cents": 2399,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "manitoba-harvest-hemp-yeah-max-protein-32oz": {
+   "host": "manitobaharvest.com",
+   "handle": "max-protein-unsweetened",
+   "variant": 32683580489859,
+   "cents": 3749,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "plantfusion-complete-protein-vanilla-2lb": {
+   "host": "plantfusion.com",
+   "handle": "complete-protein-vegan-protein-powder-2",
+   "variant": 41081575538759,
+   "cents": 5598,
+   "was": 6997,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "naked-pea-chocolate-1lb": {
+   "host": "nakednutrition.com",
+   "handle": "chocolate-pea-protein-powder",
+   "variant": 67882497015902,
+   "cents": 1999,
+   "was": null,
+   "soldOut": true,
+   "checked": "2026-12-30"
+  },
+  "orgain-organic-plant-protein": {
+   "host": "orgain.com",
+   "handle": "peanut-butter-plant-based-protein-powder",
+   "variant": 40934533300333,
+   "cents": 3799,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "nutiva-organic-hemp-protein-3lb": {
+   "host": "www.nutiva.com",
+   "handle": "organic-hemp-protein-powder",
+   "variant": 44539856879695,
+   "cents": 5099,
+   "was": null,
+   "soldOut": true,
+   "checked": "2026-12-30"
+  },
+  "transparent-labs-organic-vegan-protein": {
+   "host": "www.transparentlabs.com",
+   "handle": "organic-vegan-protein-powder",
+   "variant": 39269501567069,
+   "cents": 4999,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "ghost-vegan-protein-2lb": {
+   "host": "www.ghostlifestyle.com",
+   "handle": "ghost-vegan-v2-chocolate-cereal-milk",
+   "variant": 46590302060721,
+   "cents": 5499,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "kos-organic-plant-protein-2-4lb": {
+   "host": "kos.com",
+   "handle": "kos-organic-vegan-plant-based-protein-powder",
+   "variant": 32374000517186,
+   "cents": 5999,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "vedge-organic-plant-protein-chocolate-20srv": {
+   "host": "vedgenutrition.com",
+   "handle": "organic-plant-based-protein-1",
+   "variant": 42539670405278,
+   "cents": 4995,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "sprout-living-pumpkin-seed-protein-1lb": {
+   "host": "sproutliving.com",
+   "handle": "organic-pumpkin-seed-protein-powder-unflavored-2",
+   "variant": 40493266174160,
+   "cents": 3295,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "momentous-plant-protein-chocolate-22srv": {
+   "host": "www.livemomentous.com",
+   "handle": "100-plant-protein-powder",
+   "variant": 44104489828535,
+   "cents": 4999,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "ryse-protein-shake-vanilla-marshmallow-30g-12pack": {
+   "host": "www.rysesupps.com",
+   "handle": "loaded-protein-shake-rtd",
+   "variant": 42879947669600,
+   "cents": 3999,
+   "was": null,
+   "soldOut": true,
+   "checked": "2026-12-30"
+  },
+  "owyn-pro-elite-shake-12pack": {
+   "host": "liveowyn.com",
+   "handle": "sea-salted-caramel-pro-elite-protein-shake",
+   "variant": 52375141777772,
+   "cents": 4999,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "orgain-grass-fed-protein-shake-26g-12pack": {
+   "host": "orgain.com",
+   "handle": "26g-organic-protein-grass-fed-protein-shake",
+   "variant": 29853731225709,
+   "cents": 4299,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "orgain-plant-protein-shake-12pack": {
+   "host": "orgain.com",
+   "handle": "20g-plant-based-protein-shake",
+   "variant": 40337820942445,
+   "cents": 3599,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "ryse-clear-protein-rtd-22g-12pack": {
+   "host": "www.rysesupps.com",
+   "handle": "clear-whey-rtd-protein",
+   "variant": 42226711986272,
+   "cents": 3899,
+   "was": null,
+   "soldOut": true,
+   "checked": "2026-12-30"
+  },
+  "owyn-protein-shake-20g-12pack": {
+   "host": "liveowyn.com",
+   "handle": "dark-chocolate-protein-shake-1",
+   "variant": 52375158391148,
+   "cents": 3899,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "alani-nu-protein-shake-30g-12pack": {
+   "host": "www.alaninu.com",
+   "handle": "30g-protein-shake-cookies-cream",
+   "variant": 41420772900962,
+   "cents": 3499,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "slate-classic-chocolate-20g-12pack": {
+   "host": "slatemilk.com",
+   "handle": "classic-chocolate-milk",
+   "variant": 42527769034846,
+   "cents": 3999,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "ripple-chocolate-protein-shake-12pack": {
+   "host": "www.ripplefoods.com",
+   "handle": "ripple-chocolate-plant-based-protein-shake",
+   "variant": 52245127856423,
+   "cents": 3799,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "iconic-protein-drink-12pack": {
+   "host": "drinkiconic.com",
+   "handle": "chocolate-truffle",
+   "variant": 41285566464194,
+   "cents": 4999,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "pure-protein-bars-chocolate-deluxe-12pack": {
+   "host": "www.pureprotein.com",
+   "handle": "chocolate-deluxe-protein-bar",
+   "variant": 44196461772972,
+   "cents": 2149,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "pure-protein-bars-chocolate-peanut-butter-18pack": {
+   "host": "www.pureprotein.com",
+   "handle": "chocolate-peanut-butter-protein-bar",
+   "variant": 44193438204076,
+   "cents": 2149,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "fitcrunch-snack-size-chocolate-peanut-butter-18pack": {
+   "host": "www.fitcrunch.com",
+   "handle": "fitcrunch-chocolate-peanut-butter-9ct-snack-size",
+   "variant": 48978881052980,
+   "cents": 4299,
+   "was": null,
+   "soldOut": true,
+   "checked": "2026-12-30"
+  },
+  "met-rx-big-100-super-cookie-crunch-9pack": {
+   "host": "www.metrx.com",
+   "handle": "big-100-super-cookie-crunch",
+   "variant": 41637046648909,
+   "cents": 2709,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "think-high-protein-bar-10pack": {
+   "host": "thinkproducts.com",
+   "handle": "high-protein-bar-brownie-crunch",
+   "variant": 46826179559703,
+   "cents": 2399,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "power-crunch-original-12pack": {
+   "host": "powercrunch.com",
+   "handle": "original-peanut-butter-fudge-protein-bars",
+   "variant": 41255182827681,
+   "cents": 2199,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "quest-protein-bars-chocolate-chip": {
+   "host": "www.questnutrition.com",
+   "handle": "chocolate-chip-cookie-dough-protein-bar",
+   "variant": 40192020119626,
+   "cents": 3549,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "quest-protein-bar-cookies-cream-12pack": {
+   "host": "www.questnutrition.com",
+   "handle": "build-a-bundle-48-bars",
+   "variant": 43421681385546,
+   "cents": 3549,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "no-cow-protein-bar-12pack": {
+   "host": "nocow.com",
+   "handle": "chocolate-fudge-brownie-protein-bar",
+   "variant": 31934591336547,
+   "cents": 3299,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "no-cow-dipped-bar-peanut-butter-12pack": {
+   "host": "nocow.com",
+   "handle": "dipped-chocolate-salted-caramel-protein-bars",
+   "variant": 39742960631907,
+   "cents": 3299,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "david-protein-bar-chocolate-chip-12pack": {
+   "host": "davidprotein.com",
+   "handle": "chocolate-chip-cookie-dough-carton",
+   "variant": 46575376990375,
+   "cents": 3900,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "probar-protein-peanut-butter-chocolate-12pack": {
+   "host": "theprobar.com",
+   "handle": "peanut-butter-chocolate-2-protein-bar",
+   "variant": 11222092283951,
+   "cents": 2999,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "aloha-protein-bar-12pack": {
+   "host": "aloha.com",
+   "handle": "chocolate-chip-cookie-dough-protein-bar",
+   "variant": 31867302838332,
+   "cents": 3499,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "aloha-protein-bar-peanut-butter-chocolate-12pack": {
+   "host": "aloha.com",
+   "handle": "peanut-butter-chocolate-chip-protein-bar",
+   "variant": 39507232948284,
+   "cents": 3499,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "rise-bar-almond-honey-12pack": {
+   "host": "risebar.com",
+   "handle": "almond-honey-protein-bars",
+   "variant": 43784666284246,
+   "cents": 3099,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "iqbar-peanut-butter-chip-12pack": {
+   "host": "www.eatiqbar.com",
+   "handle": "peanut-butter-chip",
+   "variant": 13924735746092,
+   "cents": 2499,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "perfect-bar-peanut-butter-8pack": {
+   "host": "perfectsnacks.com",
+   "handle": "peanut-butter",
+   "variant": 40571972157463,
+   "cents": 2900,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "gomacro-protein-bar-12pack": {
+   "host": "www.gomacro.com",
+   "handle": "peanut-butter-macrobar",
+   "variant": 46674897961185,
+   "cents": 3849,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "think-delight-chocolate-peanut-butter-pie-12pack": {
+   "host": "thinkproducts.com",
+   "handle": "delight-peanut-butter-chocolate-cookie-dough",
+   "variant": 46826195943703,
+   "cents": 2399,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "jack-links-beef-jerky-original": {
+   "host": "www.jacklinks.com",
+   "handle": "original-beef-jerky-16-oz",
+   "variant": 46354179784773,
+   "cents": 1999,
+   "was": null,
+   "soldOut": true,
+   "checked": "2026-12-30"
+  },
+  "peoples-choice-old-fashioned-original-1lb": {
+   "host": "peopleschoicebeefjerky.com",
+   "handle": "old-fashioned-original",
+   "variant": 634196745,
+   "cents": 3199,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "country-archer-beef-jerky-7oz": {
+   "host": "countryarcher.com",
+   "handle": "original-beef-jerky",
+   "variant": 32355180445732,
+   "cents": 1699,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "country-archer-hickory-smoke-turkey-jerky-7oz": {
+   "host": "countryarcher.com",
+   "handle": "hickory-smoke-turkey-jerky",
+   "variant": 32170247258148,
+   "cents": 1699,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "chomps-original-beef-sticks-12pack": {
+   "host": "chomps.com",
+   "handle": "jalapeno-beef-sticks",
+   "variant": 12413398679621,
+   "cents": 2560,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "chomps-turkey-sticks-original-12pack": {
+   "host": "chomps.com",
+   "handle": "original-turkey-meat-sticks",
+   "variant": 12413449502789,
+   "cents": 2560,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "the-new-primal-turkey-sticks-20pack": {
+   "host": "thenewprimal.com",
+   "handle": "lightly-peppered-meat-sticks-all-natural-turkey-1-carton-20-sticks",
+   "variant": 30901778808969,
+   "cents": 4495,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "epic-beef-sea-salt-pepper-bars-12pack": {
+   "host": "epicprovisions.com",
+   "handle": "beef-sea-salt-pepper-bar",
+   "variant": 31918472921141,
+   "cents": 3199,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "epic-bison-bacon-cranberry-bars-12pack": {
+   "host": "epicprovisions.com",
+   "handle": "bisonbaconcranberrybar",
+   "variant": 6672247235,
+   "cents": 3199,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "wild-zora-beef-bars-10pack": {
+   "host": "wildzora.com",
+   "handle": "wild-zora-bbq-beef-with-kale-tomato-red-bell-pepper-1-1-oz",
+   "variant": 41459231096895,
+   "cents": 3299,
+   "was": 3499,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "wild-planet-skipjack-tuna-12can": {
+   "host": "wildplanetfoods.com",
+   "handle": "wild-planet-skipjack-tuna-no-salt",
+   "variant": 42311045513464,
+   "cents": 4815,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "wild-planet-albacore-tuna-3can": {
+   "host": "wildplanetfoods.com",
+   "handle": "no-salt-added-tuna",
+   "variant": 42311043416312,
+   "servings": 8,
+   "pack": "4 cans",
+   "cents": 2400,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "wild-planet-pink-salmon-3can": {
+   "host": "wildplanetfoods.com",
+   "handle": "low-sodium-canned-salmon",
+   "variant": 42311046037752,
+   "servings": 12,
+   "pack": "6 cans",
+   "cents": 4250,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "wild-planet-wild-sardines-3pack": {
+   "host": "wildplanetfoods.com",
+   "handle": "wild-planet-sardines",
+   "variant": 42311044071672,
+   "servings": 6,
+   "pack": "6 tins",
+   "cents": 2360,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "kodiak-power-cakes-buttermilk-20oz": {
+   "host": "kodiakcakes.com",
+   "handle": "buttermilk-power-cakes-flapjack-waffle-mix",
+   "variant": 5080399839273,
+   "cents": 645,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "kodiak-chocolate-chip-oatmeal-6pack": {
+   "host": "kodiakcakes.com",
+   "handle": "chocolate-chip-oatmeal-packets",
+   "variant": 19447472128067,
+   "cents": 645,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "catalina-crunch-cereal-2pack": {
+   "host": "us.catalinacrunch.com",
+   "handle": "cinnamon-toast-cereal",
+   "variant": 46257152622814,
+   "servings": 7,
+   "pack": "1 bag",
+   "cents": 899,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "three-wishes-cereal-cinnamon": {
+   "host": "threewishescereal.com",
+   "handle": "cinnamon-6-pack",
+   "variant": 46654346657982,
+   "servings": 42,
+   "pack": "6 boxes",
+   "cents": 3999,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "quest-protein-chips-bbq-8pack": {
+   "host": "www.questnutrition.com",
+   "handle": "bbq-original-style-protein-chips-23",
+   "variant": 40237208633418,
+   "cents": 2499,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "quest-protein-chips-nacho-8pack": {
+   "host": "www.questnutrition.com",
+   "handle": "nacho-cheese-protein-chips",
+   "variant": 40247256449098,
+   "cents": 2499,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "quest-protein-puffs-cheddar-8pack": {
+   "host": "www.questnutrition.com",
+   "handle": "cheddar-cheese-crackers-blast",
+   "variant": 40247229841482,
+   "cents": 1049,
+   "was": null,
+   "soldOut": true,
+   "checked": "2026-12-30"
+  },
+  "quest-protein-cookie-chocolate-chip-12pack": {
+   "host": "www.questnutrition.com",
+   "handle": "white-chocolate-macadamia-protein-cookies",
+   "variant": 41473553465418,
+   "cents": 3299,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "the-only-bean-roasted-edamame-sea-salt-10pack": {
+   "host": "theonlybean.com",
+   "handle": "crunchy-edamame-09oz",
+   "variant": 49178307133623,
+   "cents": 1890,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "legendary-foods-protein-pastry-9pack": {
+   "host": "eatlegendary.com",
+   "handle": "brown-sugar-protein-pastry",
+   "variant": 40899362881621,
+   "cents": 3749,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "magic-spoon-protein-cereal": {
+   "host": "magicspoon.com",
+   "handle": "cereal-variety-4-pack",
+   "variant": 68114634473534,
+   "cents": 3900,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "ghost-protein-cereal-peanut-butter-10-8oz": {
+   "host": "www.ghostlifestyle.com",
+   "handle": "ghost-protein-cereal-x-lucky-charms-lucky-charms",
+   "variant": 46434029043889,
+   "cents": 999,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "wilde-chicken-chips-himalayan-salt-8pack": {
+   "host": "wildebrands.com",
+   "handle": "himalayan-pink-salt",
+   "variant": 40502522445897,
+   "cents": 2800,
+   "was": null,
+   "soldOut": true,
+   "checked": "2026-12-30"
+  },
+  "pb2-original-powdered-peanut-butter-16oz": {
+   "host": "pb2foods.com",
+   "handle": "pb2-original-powdered-peanut-butter-peanut-butter-powder",
+   "variant": 29672454193224,
+   "cents": 1999,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "judees-dried-egg-white-protein-2lb": {
+   "host": "judeesfromscratch.com",
+   "handle": "dried-egg-white-powder",
+   "variant": 34447269298235,
+   "cents": 6544,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "anthonys-vital-wheat-gluten-4lb": {
+   "host": "anthonysgoods.com",
+   "handle": "anthonys-vital-wheat-gluten-77-protein",
+   "variant": 36986868891805,
+   "cents": 2629,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "clif-builders-chocolate-12pack": {
+   "host": "shop.clifbar.com",
+   "handle": "clif-builders-chocolate-chip-cookie-dough-with-caffeine",
+   "variant": 39621124849797,
+   "cents": 2290,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "orgain-30-g-protein-shake-chocolate-fudge": {
+   "host": "orgain.com",
+   "handle": "30g-protein-shake-chocolate-fudge",
+   "variant": 41590877978733,
+   "cents": 3599,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "pure-protein-complete-protein-shake-rich-chocolate": {
+   "host": "www.pureprotein.com",
+   "handle": "rich-chocolate-complete-protein-shakes",
+   "variant": 44198941687980,
+   "cents": 3899,
+   "was": null,
+   "soldOut": true,
+   "checked": "2026-12-30"
+  },
+  "quest-45-g-protein-milkshake-chocolate": {
+   "host": "www.questnutrition.com",
+   "handle": "chocolate-45g-protein-milkshake",
+   "variant": 41774350729290,
+   "cents": 5699,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "quest-stacks-protein-bar-cinnamon-brown-sugar": {
+   "host": "www.questnutrition.com",
+   "handle": "cinnamon-brown-sugar-stacks-bars",
+   "variant": 43179159027786,
+   "cents": 3549,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "slate-milk-ultra-protein-shake-vanilla-42-g": {
+   "host": "slatemilk.com",
+   "handle": "vanilla-ultra-protein-shake",
+   "variant": 42844452126814,
+   "cents": 4999,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "c4-sparkling-protein-strawberry-watermelon-20-g": {
+   "host": "cellucor.com",
+   "handle": "c4-sparkling-protein",
+   "variant": 43094440411198,
+   "cents": 3799,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "nutricost-whey-protein-isolate-unflavored": {
+   "host": "nutricost.com",
+   "handle": "nutricost-whey-protein-isolate-powder-5-lbs",
+   "variant": 28711918895178,
+   "cents": 13797,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "nutricost-casein-protein-unflavored": {
+   "host": "nutricost.com",
+   "handle": "nutricost-casein-powder-chocolate",
+   "variant": 32490100424778,
+   "cents": 8297,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "nutricost-organic-pea-protein-isolate-unflavored": {
+   "host": "nutricost.com",
+   "handle": "organic-pea-protein-powder",
+   "variant": 42848145015014,
+   "cents": 6997,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "rule-1-whey-protein-chocolate-fudge": {
+   "host": "www.ruleoneproteins.com",
+   "handle": "whey-protein",
+   "variant": 19338065379398,
+   "cents": 10999,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "muscletech-nitro-tech-100-whey-gold-double-rich-chocolate": {
+   "host": "www.muscletech.com",
+   "handle": "nitro-tech-100-whey-gold",
+   "variant": 39527086981216,
+   "cents": 8799,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "naked-nutrition-egg-white-protein-unflavored": {
+   "host": "nakednutrition.com",
+   "handle": "egg-white-protein-powder",
+   "variant": 18920503174,
+   "cents": 7999,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "seeq-clear-protein-mango-pineapple": {
+   "host": "seeqsupply.com",
+   "handle": "mango-pineapple-clear-protein",
+   "variant": 44170844799226,
+   "cents": 5400,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "orgain-organic-protein-50-superfoods-vanilla-bean": {
+   "host": "orgain.com",
+   "handle": "organic-protein-superfoods-plant-based-protein-powder-vanilla",
+   "variant": 40934521995373,
+   "cents": 4499,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "orgain-organic-plant-protein-30-g-vanilla": {
+   "host": "orgain.com",
+   "handle": "30g-vanilla-plant-based-protein-powder",
+   "variant": 40937152708717,
+   "cents": 4499,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "built-puff-protein-bar-brownie-batter": {
+   "host": "built.com",
+   "handle": "brownie-batter-puffs-12ct",
+   "variant": 41689120079930,
+   "cents": 2549,
+   "was": 2999,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "chomps-original-chicken-sticks": {
+   "host": "chomps.com",
+   "handle": "original-chicken-meat-sticks",
+   "variant": 44543764430917,
+   "cents": 2560,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "archer-mini-beef-sticks-original": {
+   "host": "countryarcher.com",
+   "handle": "mini-beef-sticks",
+   "variant": 32170266001444,
+   "servings": 28,
+   "pack": "28 sticks",
+   "cents": 2799,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "khloud-protein-popcorn-white-cheddar": {
+   "host": "khloudfoods.com",
+   "handle": "24-pack-white-cheddar-protein-popcorn-1oz",
+   "variant": 54692611293257,
+   "cents": 5800,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  },
+  "banza-chickpea-pasta-penne": {
+   "host": "www.eatbanza.com",
+   "handle": "banza-chickpea-penne",
+   "variant": 36930556526758,
+   "cents": 2999,
+   "was": null,
+   "soldOut": false,
+   "checked": "2026-12-30"
+  }
+ }
+}

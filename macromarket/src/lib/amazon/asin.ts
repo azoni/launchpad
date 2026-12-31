@@ -1,23 +1,24 @@
-const ASIN_REGEX = /\/(?:dp|gp\/product)\/([A-Z0-9]{10})/;
+import type { Product } from "@/lib/catalog/types";
+import { SITE } from "@/lib/site";
 
-/** Extract an ASIN from an Amazon product URL. Returns null if not found. */
-export function extractAsin(url: string): string | null {
-  const match = ASIN_REGEX.exec(url);
-  return match ? match[1] : null;
-}
+/** Affiliate address of one product page. */
+export const affiliateUrl = (asin: string) => `https://www.amazon.com/dp/${asin}?tag=${SITE.partnerTag}`;
 
-function tag(partnerTag?: string): string {
-  return partnerTag ?? "macromarket-20";
-}
+/** Affiliate address of a search; `more` holds Amazon's own filters. */
+export const affiliateSearchUrl = (query: string, more: Record<string, string> = {}) =>
+  `https://www.amazon.com/s?${new URLSearchParams({ k: query, ...more, tag: SITE.partnerTag })}`;
 
-/** Affiliate product URL for a known ASIN. */
-export function affiliateUrl(asin: string, partnerTag?: string): string {
-  return `https://www.amazon.com/dp/${asin}?tag=${tag(partnerTag)}`;
-}
+/** Fresh food without a brand is bought in a store, not from Amazon. */
+const FRESH = new Set(["poultry-lean-meat", "eggs-dairy", "seafood-whole", "greek-yogurt-cottage-cheese"]);
 
-/** Affiliate search URL — used for whole foods with no fixed ASIN. */
-export function affiliateSearchUrl(query: string, partnerTag?: string): string {
-  return `https://www.amazon.com/s?k=${encodeURIComponent(query)}&tag=${tag(
-    partnerTag,
-  )}`;
+/**
+ * Where a product is on Amazon: its page when the address was checked against the title, a search
+ * otherwise, nothing when Amazon is the wrong place to buy it.
+ */
+export function amazonLink(p: Product): { url: string; exact: boolean } | null {
+  if (p.soldAt || p.gone) return null;
+  if (p.asin) return { url: affiliateUrl(p.asin), exact: true };
+  if (!p.brand && FRESH.has(p.category)) return null;
+  const name = p.name.replace(/\([^)]*\)/g, "").replace(/[,&]/g, " ");
+  return { url: affiliateSearchUrl(`${p.brand ?? ""} ${name}`.replace(/\s+/g, " ").trim()), exact: false };
 }

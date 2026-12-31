@@ -11,10 +11,10 @@ export function UnsubscribeForm() {
     if (state === "busy") return;
     setState("busy");
     try {
-      const res = await fetch("/api/subscribe", {
+      const res = await fetch("/api/unsubscribe", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, action: "unsubscribe" }),
+        body: JSON.stringify({ email }),
       });
       setState(res.ok ? "done" : "error");
     } catch {
@@ -22,37 +22,21 @@ export function UnsubscribeForm() {
     }
   }
 
-  if (state === "done") {
-    return (
-      <p className="rounded-lg border border-line bg-secondary px-4 py-3 text-sm font-semibold text-[color:var(--color-leaf-deep)]">
-        Done — you won&apos;t get any more emails from us.
-      </p>
-    );
-  }
-
   return (
-    <form onSubmit={submit} className="flex flex-col gap-2 sm:flex-row">
-      <input
-        type="email"
-        required
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        placeholder="you@email.com"
-        aria-label="Email address"
-        className="w-full rounded-md border border-line bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-      />
-      <button
-        type="submit"
-        disabled={state === "busy"}
-        className="btn-soft shrink-0 px-4 py-2 text-sm disabled:opacity-50"
-      >
-        {state === "busy" ? "…" : "Unsubscribe"}
+    <form onSubmit={submit} className="grid max-w-xl gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
+      <div>
+        <label htmlFor="address" className="font-bold">
+          E-mail address
+        </label>
+        <input id="address" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className="field mt-1.5" />
+      </div>
+      <button type="submit" disabled={state === "busy"} className="btn btn-solid min-h-13 disabled:opacity-50">
+        {state === "busy" ? "One moment" : "Stop the e-mails"}
       </button>
-      {state === "error" && (
-        <p className="mt-2 text-xs text-[color:var(--color-berry)]">
-          Couldn&apos;t process that — check the email and try again.
-        </p>
-      )}
+      <p role="status" className="min-h-7 sm:col-span-2">
+        {state === "done" && <b>Done. You will get no more e-mails from us.</b>}
+        {state === "error" && "That did not work. Check the address and try again."}
+      </p>
     </form>
   );
 }

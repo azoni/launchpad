@@ -1,28 +1,25 @@
 "use client";
 
-import posthog from "posthog-js";
+/**
+ * PostHog, loaded only when a key is set on the server: without one, no visitor downloads it.
+ */
+const KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY;
 
-let initialized = false;
+const client = () =>
+  KEY && typeof window !== "undefined" ? import("posthog-js").then((m) => m.default) : null;
 
 export function initPostHog() {
-  if (initialized || typeof window === "undefined") return;
-  const key = process.env.NEXT_PUBLIC_POSTHOG_KEY;
-  if (!key) return;
-  posthog.init(key, {
-    api_host: process.env.NEXT_PUBLIC_POSTHOG_HOST ?? "https://us.i.posthog.com",
-    capture_pageview: true,
-    capture_pageleave: true,
-    persistence: "localStorage+cookie",
-    autocapture: false,
-  });
-  initialized = true;
+  void client()?.then((posthog) =>
+    posthog.init(KEY!, {
+      api_host: process.env.NEXT_PUBLIC_POSTHOG_HOST ?? "https://us.i.posthog.com",
+      capture_pageview: true,
+      capture_pageleave: true,
+      persistence: "localStorage+cookie",
+      autocapture: false,
+    }),
+  );
 }
 
 export function trackEvent(event: string, properties?: Record<string, unknown>) {
-  if (typeof window === "undefined") return;
-  try {
-    posthog.capture(event, properties);
-  } catch {
-    /* no-op */
-  }
+  void client()?.then((posthog) => posthog.capture(event, properties)).catch(() => {});
 }

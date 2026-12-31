@@ -1,90 +1,90 @@
 # MacroMarket
 
-Ranks foods, snacks, and supplements by **dollars per gram of protein** — the most
-protein for your money. Includes a protein-goal calculator, a deals tab, and a
-Claude-powered protein coach that recommends the cheapest picks. The home
-leaderboard defaults to **Most popular** (lifetime food-page views, tracked via
-`/api/view` into the single `aggregates/itemViews` doc — one write per view, one
-read per rebuild).
+The unit price of protein. MacroMarket works out what 10 grams of protein cost in groceries,
+powders, bars and shakes, and says whether a price is a good one.
 
-Next.js (App Router) · TypeScript · Tailwind v4 · Firebase · Amazon Creators API ·
-Anthropic · deployed on Netlify → https://macromarket-app.netlify.app
+Next.js (App Router), TypeScript, Tailwind v4, Firestore, Claude for the shopping helper, Netlify.
+Live at https://macromarket-app.netlify.app
 
-## Getting started
+## Start
 
 ```bash
 npm install
-cp .env.example .env.local   # fill in what you need (all keys are optional)
 npm run dev
 ```
 
-The site works with zero configuration (curated baseline prices). Each env var in
-`.env.example` unlocks one capability.
+It runs without any settings: prices come from the files in `src/data/market`, and nothing is
+stored. `.env.example` lists what each setting adds.
 
-## Pricing: baseline vs. live
+| Command | What it does |
+| --- | --- |
+| `npm run build` | builds the site |
+| `npm run typecheck`, `npm run lint`, `npm test` | the checks to run before every change goes live |
+| `npx tsx scripts/market/snapshot.ts ads` | fetches this week's supermarket ads into `src/data/market/ads.json` |
+| `npx tsx scripts/market/snapshot.ts bls` | fetches the monthly US average prices into `src/data/market/bls.json` |
+| `npx tsx scripts/market/snapshot.ts lists` | asks the makers' shops for their prices and writes `src/data/market/lists.json` |
+| `npx tsx scripts/announce.ts` | after a go-live: tells the search engines in IndexNow about every page (`--send` to do it) |
 
-Every catalog item ships with a curated **baseline** price so the site always
-renders. When enabled, live Amazon prices override the baseline automatically.
+## Where the prices come from
 
-**Live pricing is double-gated** — both are required, or the catalog stays on
-baseline estimates:
+| Prices | Source | How they get here |
+| --- | --- | --- |
+| US averages for 23 groceries | Bureau of Labor Statistics, monthly | refreshed by itself |
+| Supermarket ads of the week | USDA Agricultural Marketing Service, six reports | refreshed by itself |
+| List prices of powders, bars and shakes | the makers' own shops | refreshed by itself, 24 products a run |
+| Costco and Sam's Club | published prices and savings books | by hand, in `src/data/clubs.json` |
+| Amazon | Amazon's Creators API only | by itself, once Amazon opens the API to the account; until then pages only link to Amazon |
 
-1. `AMAZON_CLIENT_ID` + `AMAZON_CLIENT_SECRET` valid, **and**
-2. `AMAZON_LIVE_PRICING` set to exactly `"1"` (not `"true"`, not `"0"`).
+`netlify/functions/market.mts` runs twice a day and calls `/api/admin/market` once for every source.
+New prices go to Firestore, and pages use whichever is newer, the stored copy or the file. If a
+source fails or sends something that can't be right, the old price stays. The admin page at `/admin`
+shows what each run said and has a button for every source.
 
-> The `AMAZON_LIVE_PRICING` flag is the macromarket equivalent of the oldways
-> backend's `AMAZON_REFRESH_ENABLED`. The **names differ**, so copying oldways'
-> env verbatim leaves live pricing off. See `src/lib/catalog/pricing.ts`.
+**The price scale** (`src/lib/catalog/yardstick.ts`) compares a product with others of its kind. A
+great price is no more than a warehouse club asks on an ordinary day, a good one is among the
+cheapest quarter of the makers' list prices, and a high one is dearer than 70 percent of them. A
+deal is a club's price and at least a tenth below the maker's own.
 
-## ASINs (product identity)
+**Amazon's rules** shape a few things: no Amazon price without the API, none older than a day, no
+star ratings, no Amazon pictures in the repo. Drawings from `src/components/pack` stand in for them.
 
-`src/data/verified.json` holds the **title-validated** ASIN + image for each
-product. Live pricing, buy links, and images all key off this file — never the
-raw seed ASINs (which were unreliable). Items without a validated ASIN fall back
-to an affiliate **search** link + baseline price.
+## Changing things
 
-Maintenance scripts (need `AMAZON_*` creds in env):
+- **A product:** one line in `src/data/products.json`. If the maker sells it, its price goes into
+  `src/data/market/lists.json` with the shop's host, handle and variant.
+- **A product that is gone:** set `gone` and `see` and keep the page. For an address that no longer
+  exists, add a line to `src/data/moved.json`, which makes it a redirect.
+- **A club's price or sale:** `src/data/clubs.json`. A sale shows from its first to its last day and
+  then disappears by itself. Change `checked` too.
+- **A guide:** a file in `src/articles`, listed in `src/articles/index.ts`. Figures are worked out
+  from the current prices, so a sentence should still be true when they change.
+- **The address of the site:** the setting `NEXT_PUBLIC_APP_URL`. The Netlify address then forwards
+  to the new one.
 
-```bash
-npx tsx scripts/resolve-asins.ts   # search Amazon per product, keep title-matched ASINs → verified.json
-npx tsx scripts/audit-asins.ts     # report OK / WRONG / NODATA for current ASINs
-```
+`npm test` checks the data as well as the code: figures in a believable range, links and redirects
+that lead somewhere, the pins within Pinterest's limits, sentences that hold without this week's ads.
 
-`resolve-asins.ts` only accepts a search result whose title matches the product's
-brand + name, so a wrong-product ASIN can't get in — worst case an item is left on
-the search-link fallback.
+## For search engines, assistants and readers
 
-## Daily poster + automation (admin → Social)
+`/sitemap.xml`, `/robots.txt`, `/llms.txt`, `/llms-full.txt`, `/feed.xml`, and the price index as
+`/price-index/data.csv` and `/price-index/ads.csv` (CC BY 4.0). Every page has its own preview
+picture from `/card`.
 
-The Social tab is an Instagram composer: pick a deal, blog post, or custom
-message → a **branded card** (square/portrait/story PNG via `/api/social-card`,
-satori-rendered with the site's Fraunces/DM Sans palette) plus a caption are
-generated. Download the PNG, copy the caption, post manually, then "Mark as
-posted" (history in Firestore `socialPosts`).
+## Social media
 
-Two Netlify scheduled functions automate the content each morning (~6am PT):
+- **Pinterest** reads one feed for each board, `/pins/<board>.xml`, and posts new entries by itself.
+  `src/data/pins.json` is the calendar. Once a board is connected, a pin keeps its id and its board.
+- **Every week** the admin page has a picture and a text about the cheapest protein in the ads,
+  written from the figures.
 
-- `daily-blog` → `POST /api/admin/daily?task=blog` — AI blog draft (rotating
-  topic, grounded in catalog data) saved to the Content tab as a **draft**.
-- `daily-social` → `POST /api/admin/daily?task=social` — today's IG post
-  prepared (fresh blog post if ≤3 days old, else best live deal, else rotating
-  value pick; no repeats within 7 days) into `socialQueue`, surfaced in the
-  Social tab under "Prepared for you".
+## Privacy
 
-Both are idempotent per day (`?force=1` regenerates). Captions/drafts use Haiku
-and are cost-logged to the portfolio feed.
+Views and clicks on Amazon links are counted for the whole site, without cookies. Questions to the
+shopping helper are stored to improve it; `/privacy` says so. The keys stay on the server, and
+`npm test` fails if one is meant for the browser.
 
-## Usage dashboard
+## Going live
 
-Public, no auth (`robots: noindex`):
-
-- **`/stats`** — AI-coach usage, token cost, and affiliate clicks.
-- **`/api/stats`** — the same data as JSON.
-
-Coach chats log to Firestore (`chatLogs`); affiliate clicks log to
-`affiliateClicks` via `/api/click`. Both require Firebase to be configured.
-
-## Deploy
-
-Monorepo app (`azoni/launchpad`), Netlify base directory `macromarket`. Set env
-vars in Netlify, push to `main`, and the git-triggered build deploys.
+App of the `azoni/launchpad` monorepo, Netlify base directory `macromarket`. A push to `main`
+publishes nothing by itself: the site is published with Netlify's command-line program, started in
+the repository's top folder.

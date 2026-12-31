@@ -1,81 +1,91 @@
-import type { Metadata } from "next";
 import Link from "next/link";
-import { JsonLd } from "@/components/JsonLd";
-import { seedBySlug } from "@/lib/catalog";
-import { allComparePairs } from "@/lib/catalog/autoCompares";
-import { CATEGORY_BY_SLUG } from "@/lib/catalog/categories";
-import type { CategorySlug } from "@/lib/catalog/types";
-import { breadcrumbJsonLd } from "@/lib/seo";
-import { APP_URL } from "@/lib/utils";
+import { Pack } from "@/components/pack/Pack";
+import { PACK_TOP } from "@/components/pack/shapes";
+import { Crumbs } from "@/components/site/Crumbs";
+import { CATEGORIES } from "@/lib/catalog/categories";
+import { CHOSEN_COUNT, compareSlug, pairNames, pairItems, PAIRS, worthFinding } from "@/lib/catalog/compare";
+import { getShop } from "@/lib/catalog/shop";
+import { capital, shortName } from "@/lib/catalog/words";
+import { unitPrice } from "@/lib/format";
+import { pageMeta } from "@/lib/seo";
 
-export const revalidate = 21600;
+export const revalidate = 3600;
 
-export const metadata: Metadata = {
-  title: "Protein Comparisons: Cost per Gram, Head to Head",
+export const metadata = pageMeta({
+  title: "Side by side: which protein is cheaper?",
   description:
-    "Side-by-side protein value comparisons — powders, bars, shakes, and whole foods matched up by cost per gram of protein.",
-  alternates: { canonical: `${APP_URL}/compare` },
-};
+    "Chicken or eggs, concentrate or isolate, Quest or David: two products next to each other, with the price of 10 grams of protein, calories and what the same money buys.",
+  path: "/compare",
+  card: "page/compare",
+});
 
-export default function CompareIndex() {
-  const pairs = allComparePairs();
-
-  // Group by the first item's category for a browsable index.
-  const groups = new Map<CategorySlug, { slug: string; label: string }[]>();
-  for (const [a, b] of pairs) {
-    const sa = seedBySlug(a);
-    const sb = seedBySlug(b);
-    if (!sa || !sb) continue;
-    const arr = groups.get(sa.category) ?? [];
-    arr.push({ slug: `${a}-vs-${b}`, label: `${sa.name} vs ${sb.name}` });
-    groups.set(sa.category, arr);
-  }
-
+export default async function ComparePage() {
+  const shop = await getShop();
+  const all = PAIRS.flatMap((pair) => {
+    const both = pairItems(shop, pair);
+    return both && worthFinding(pair, both, shop) ? [{ slug: compareSlug(pair), both }] : [];
+  });
+  // the pairs people ask for, if both have a price to show
+  const first = all.filter(({ both }, i) => i < CHOSEN_COUNT && both.every((p) => p.price));
+  const rest = all.filter((p) => !first.includes(p));
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8">
-      <JsonLd
-        data={breadcrumbJsonLd([
-          { name: "Rankings", path: "/" },
-          { name: "Compare", path: "/compare" },
-        ])}
-      />
-      <nav className="mb-4 text-sm text-muted-foreground">
-        <Link href="/" className="hover:text-primary">
-          Rankings
-        </Link>{" "}
-        / <span className="text-ink">Compare</span>
-      </nav>
-
-      <h1 className="font-heading text-3xl font-extrabold tracking-tight text-ink">
-        Protein value comparisons
-      </h1>
-      <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-muted-foreground">
-        {pairs.length} head-to-head matchups ranked by the one number that matters
-        for your budget — cost per gram of protein. Pick any two products to see
-        which is the better deal.
+    <div className="wrap">
+      <Crumbs trail={[{ name: "Side by side", path: "/compare" }]} />
+      <h1 className="mt-2 text-title">This one or that one?</h1>
+      <p className="prose-width mt-4 text-[1.15rem]">
+        Two products next to each other: what 10 grams of protein cost, how many calories come with them, and what ten dollars buy.
       </p>
+      <ul className="mt-8 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+        {first.map(({ slug, both }) => {
+          const top = Math.max(0, Math.min(...both.map((i) => PACK_TOP[i.pack.kind])) - 6);
+          return (
+            <li key={slug}>
+              <Link href={`/compare/${slug}`} className="group block">
+                <span className="flex items-end justify-around px-4">
+                  {both.map((i) => (
+                    <Pack key={i.id} {...i.pack} top={top} className="w-[40%]" />
+                  ))}
+                </span>
+                <span className="grid grid-cols-2 gap-2 bg-black p-2">
+                  {both.map((i) => (
+                    <span key={i.id} className="rounded-tag bg-white p-2 leading-tight">
+                      <span className="figure -m-2 mb-2 block rounded-t-tag bg-price px-2 pt-2.5 pb-1.5 text-[1.7rem]">{unitPrice(i.price!.per10)}</span>
+                      <span className="text-[0.88rem] font-bold">{shortName(i)}</span>
+                    </span>
+                  ))}
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
 
-      <div className="mt-8 flex flex-col gap-8">
-        {[...groups.entries()].map(([cat, list]) => (
-          <section key={cat}>
-            <h2 className="mb-2 font-heading text-lg font-bold text-ink">
-              {CATEGORY_BY_SLUG[cat].short}
-            </h2>
-            <ul className="flex flex-wrap gap-2">
-              {list.map((p) => (
-                <li key={p.slug}>
-                  <Link
-                    href={`/compare/${p.slug}`}
-                    className="inline-block rounded-full border border-line bg-white px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:bg-secondary"
-                  >
-                    {p.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
-      </div>
+      <section aria-labelledby="more" className="mt-20">
+        <h2 id="more" className="text-head">
+          More pairs, by aisle
+        </h2>
+        <div className="mt-6 grid gap-x-12 gap-y-10 lg:grid-cols-2">
+          {CATEGORIES.map((c) => {
+            const here = rest.filter(({ both }) => both[0].category === c.slug);
+            return here.length ? (
+              <section key={c.slug} aria-labelledby={c.slug}>
+                <h3 id={c.slug} className="text-sub">
+                  {c.short}
+                </h3>
+                <ul className="mt-2">
+                  {here.map(({ slug, both }) => (
+                    <li key={slug} className="border-t-[1.5px] border-black">
+                      <Link href={`/compare/${slug}`} className="flex min-h-12 items-center py-2 leading-snug underline-offset-4 hover:underline hover:decoration-price hover:decoration-4">
+                        {capital(pairNames(both).join(" or "))}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null;
+          })}
+        </div>
+      </section>
     </div>
   );
 }
