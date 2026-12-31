@@ -1,15 +1,20 @@
 import type { MetadataRoute } from "next";
-import { APP_DESCRIPTION } from "@/lib/utils";
+import { SITE } from "@/lib/site";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "MacroMarket — The cheapest protein, ranked by dollars per gram",
-    short_name: "MacroMarket",
-    description: APP_DESCRIPTION,
+    name: SITE.name,
+    short_name: SITE.name,
+    description: SITE.description,
     start_url: "/",
     display: "standalone",
-    background_color: "#f4f6f1",
-    theme_color: "#12b76a",
-    icons: [{ src: "/icon.svg", sizes: "any", type: "image/svg+xml" }],
+    background_color: "#ffffff",
+    theme_color: "#000000",
+    icons: [
+      { src: "/icon.svg", sizes: "any", type: "image/svg+xml" },
+      { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      { src: "/icon-512.png", sizes: "512x512", type: "image/png" },
+      { src: "/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+    ],
   };
 }

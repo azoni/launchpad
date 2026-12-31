@@ -1,72 +1,57 @@
 import type { MetadataRoute } from "next";
-import { getPublishedPosts } from "@/lib/blog";
-import { allSlugs } from "@/lib/catalog";
-import { allComparePairs, compareSlugFor } from "@/lib/catalog/autoCompares";
+import { articlePath, ARTICLES } from "@/articles";
 import { CATEGORIES } from "@/lib/catalog/categories";
-import { COLLECTIONS } from "@/lib/catalog/collections";
-import { APP_URL } from "@/lib/utils";
+import { CLUBS } from "@/lib/catalog/clubs";
+import { compareSlug, pairItems, PAIRS, worthFinding } from "@/lib/catalog/compare";
+import { LISTS, rankList } from "@/lib/catalog/lists";
+import type { Priced } from "@/lib/catalog/prices";
+import { getShop, isPlainFood } from "@/lib/catalog/shop";
+import { absolute, SITE } from "@/lib/site";
 
+export const revalidate = 3600;
+
+/** Every page that should be found, each with the day its figures or its text last changed. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const now = new Date();
-  const url = (path: string) => `${APP_URL}${path}`;
+  const shop = await getShop();
+  const { bls, ads, lists } = shop.market;
+  const day = (text: string) => text.slice(0, 10);
+  const latest = (days: string[]) => days.reduce((a, b) => (b > a ? b : a), SITE.written);
 
-  const staticPages: MetadataRoute.Sitemap = [
-    { url: url("/"), lastModified: now, changeFrequency: "daily", priority: 1 },
-    { url: url("/deals"), lastModified: now, changeFrequency: "daily", priority: 0.9 },
-    { url: url("/price-index"), lastModified: now, changeFrequency: "weekly", priority: 0.9 },
-    { url: url("/best"), lastModified: now, changeFrequency: "weekly", priority: 0.8 },
-    { url: url("/compare"), lastModified: now, changeFrequency: "weekly", priority: 0.8 },
-    { url: url("/calculator"), lastModified: now, changeFrequency: "weekly", priority: 0.9 },
-    { url: url("/blog"), lastModified: now, changeFrequency: "weekly", priority: 0.7 },
-    { url: url("/coach"), lastModified: now, changeFrequency: "monthly", priority: 0.6 },
-    { url: url("/about"), lastModified: now, changeFrequency: "monthly", priority: 0.5 },
-    { url: url("/faq"), lastModified: now, changeFrequency: "monthly", priority: 0.5 },
-    { url: url("/disclosure"), lastModified: now, changeFrequency: "yearly", priority: 0.2 },
-    { url: url("/privacy"), lastModified: now, changeFrequency: "yearly", priority: 0.2 },
-    { url: url("/terms"), lastModified: now, changeFrequency: "yearly", priority: 0.2 },
-  ];
+  const moved = Object.values(lists.prices).flatMap((p) => p.since ?? []);
+  const averages = day(bls.fetchedAt);
+  const week = day(ads.fetchedAt);
+  const all = latest([averages, week, ...moved]);
 
-  const collections: MetadataRoute.Sitemap = COLLECTIONS.map((c) => ({
-    url: url(`/best/${c.slug}`),
-    lastModified: now,
-    changeFrequency: "weekly",
-    priority: 0.8,
-  }));
+  const changed = (i: Priced): string =>
+    latest(isPlainFood(i.id) ? [averages, ...(i.lastAd ? [week] : [])] : [lists.prices[i.id]?.since ?? SITE.written]);
+  const changedIn = (items: Priced[]) => latest(items.map(changed));
 
-  const posts: MetadataRoute.Sitemap = (await getPublishedPosts()).map((p) => ({
-    url: url(`/blog/${p.slug}`),
-    lastModified: p.updatedAt ? new Date(p.updatedAt) : now,
-    changeFrequency: "monthly",
-    priority: 0.6,
-  }));
-
-  const categories: MetadataRoute.Sitemap = CATEGORIES.map((c) => ({
-    url: url(`/category/${c.slug}`),
-    lastModified: now,
-    changeFrequency: "weekly",
-    priority: 0.8,
-  }));
-
-  const foods: MetadataRoute.Sitemap = allSlugs().map((slug) => ({
-    url: url(`/food/${slug}`),
-    lastModified: now,
-    changeFrequency: "weekly",
-    priority: 0.7,
-  }));
-
-  const compares: MetadataRoute.Sitemap = allComparePairs().map((pair) => ({
-    url: url(`/compare/${compareSlugFor(pair)}`),
-    lastModified: now,
-    changeFrequency: "monthly",
-    priority: 0.6,
-  }));
+  const page = (path: string, lastModified: string) => ({ url: absolute(path), lastModified });
 
   return [
-    ...staticPages,
-    ...collections,
-    ...posts,
-    ...categories,
-    ...foods,
-    ...compares,
+    page("/", latest([averages, week])),
+    page("/this-week", week),
+    page("/price-index", averages),
+    page("/deals", latest([CLUBS.checked, ...moved])),
+    page("/checker", all),
+    page("/calculator", averages),
+    page("/products", all),
+    page("/best", SITE.written),
+    ...LISTS.map((l) => page(`/best/${l.slug}`, changedIn(rankList(l, shop).slice(0, 25)))),
+    ...CATEGORIES.map((c) => page(`/category/${c.slug}`, changedIn(shop.items.filter((i) => i.category === c.slug)))),
+    page("/blog", latest(ARTICLES.map((a) => a.updated))),
+    ...ARTICLES.map((a) => page(articlePath(a), a.updated)),
+    page("/compare", SITE.written),
+    ...PAIRS.flatMap((pair) => {
+      const both = pairItems(shop, pair);
+      return both && worthFinding(pair, both, shop) ? [page(`/compare/${compareSlug(pair)}`, changedIn(both))] : [];
+    }),
+    ...shop.items.map((i) => page(`/food/${i.id}`, changed(i))),
+    page("/coach", SITE.written),
+    page("/about", SITE.written),
+    page("/faq", averages),
+    page("/disclosure", SITE.written),
+    page("/privacy", SITE.written),
+    page("/terms", SITE.written),
   ];
 }

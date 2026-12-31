@@ -10,6 +10,8 @@ export const COLLECTIONS = {
   socialQueue: "socialQueue", // auto-prepared daily IG posts (doc id = YYYY-MM-DD)
   subscribers: "subscribers", // email list (doc id = lowercased email)
   digests: "digests", // generated weekly deals emails (doc id = YYYY-MM-DD)
+  market: "market", // current prices, one doc per source: bls, ads, lists, amazon
+  marketAds: "marketAds", // every week's supermarket ads (doc id = last day of the ads)
 } as const;
 
 /**

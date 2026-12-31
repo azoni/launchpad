@@ -1,15 +1,16 @@
-import { Navbar } from "@/components/Navbar";
-import { Footer } from "@/components/Footer";
+import { Footer } from "@/components/site/Footer";
+import { Header } from "@/components/site/Header";
 
-export default function MarketingLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <Navbar />
-      <main className="flex-1">{children}</main>
+      <a href="#main" className="btn btn-solid absolute -top-24 left-3 z-50 focus:top-3">
+        Skip to the content
+      </a>
+      <Header />
+      <main id="main" className="flex-1">
+        {children}
+      </main>
       <Footer />
     </>
   );

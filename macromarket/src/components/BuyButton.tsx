@@ -1,71 +1,46 @@
 "use client";
 
-import { ShoppingCart } from "lucide-react";
 import { trackEvent } from "@/lib/analytics/posthog";
 import { cn } from "@/lib/utils";
 
-type ClickSource =
-  | "leaderboard"
-  | "detail"
-  | "category"
-  | "compare"
-  | "collection"
-  | "calculator"
-  | "coach";
+/** Where on the site a click came from. */
+export type ClickSource = "detail" | "category" | "compare" | "collection" | "deals" | "products" | "guide" | "coach";
 
+/**
+ * A link to Amazon with our partner tag. It never states a price: Amazon does, on the other side.
+ */
 export function BuyButton({
   slug,
   asin,
-  buyUrl,
+  href,
   source,
-  label = "Buy on Amazon",
+  children,
   className,
-  variant = "primary",
+  plain = false,
 }: {
   slug: string;
   asin: string | null;
-  buyUrl: string;
+  href: string;
   source: ClickSource;
-  label?: string;
+  children: React.ReactNode;
   className?: string;
-  variant?: "primary" | "amber" | "small";
+  /** a link in a table instead of a button */
+  plain?: boolean;
 }) {
-  function onClick() {
+  function count() {
     try {
       trackEvent("affiliate_click", { slug, asin, source });
       const body = JSON.stringify({ slug, asin, source });
-      if (navigator.sendBeacon) {
-        navigator.sendBeacon(
-          "/api/click",
-          new Blob([body], { type: "application/json" }),
-        );
-      } else {
-        fetch("/api/click", { method: "POST", body, keepalive: true }).catch(
-          () => {},
-        );
+      if (!navigator.sendBeacon?.("/api/click", new Blob([body], { type: "application/json" }))) {
+        fetch("/api/click", { method: "POST", body, keepalive: true }).catch(() => {});
       }
     } catch {
-      /* never block the click */
+      /* counting must never stand in the way of the click */
     }
   }
-
-  const styles =
-    variant === "small"
-      ? "btn-clay text-white px-3.5 py-1.5 text-xs"
-      : variant === "amber"
-        ? "btn-soft px-4 py-2 text-sm"
-        : "btn-clay text-white px-5 py-2.5 text-sm";
-
   return (
-    <a
-      href={buyUrl}
-      target="_blank"
-      rel="sponsored nofollow noopener"
-      onClick={onClick}
-      className={cn(styles, className)}
-    >
-      <ShoppingCart className="size-4" />
-      {label}
+    <a href={href} target="_blank" rel="sponsored nofollow noopener" onClick={count} className={cn(plain ? "link" : "btn btn-solid", className)}>
+      {children}
     </a>
   );
 }

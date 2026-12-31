@@ -2,249 +2,213 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BuyButton } from "@/components/BuyButton";
-import { PlaceholderImage } from "@/components/PlaceholderImage";
-import { JsonLd } from "@/components/JsonLd";
-import { getItemBySlug, seedBySlug } from "@/lib/catalog";
-import { allComparePairs } from "@/lib/catalog/autoCompares";
-import { CATEGORY_BY_SLUG } from "@/lib/catalog/categories";
-import type { CatalogItem } from "@/lib/catalog/types";
-import {
-  formatDensity,
-  formatDose,
-  formatPer10g,
-  formatPrice,
-} from "@/lib/format";
-import { breadcrumbJsonLd, faqJsonLd } from "@/lib/seo";
-import { APP_URL } from "@/lib/utils";
+import { Pack } from "@/components/pack/Pack";
+import { PACK_TOP } from "@/components/pack/shapes";
+import { Verdict } from "@/components/price/Verdict";
+import { Crumbs } from "@/components/site/Crumbs";
+import { Questions } from "@/components/site/Questions";
+import { amazonLink } from "@/lib/amazon/asin";
+import { compareSlug, pairAnswer, pairBySlug, pairCalories, pairItems, pairNames, pairQuestion, PAIRS, pairsWith, worthFinding } from "@/lib/catalog/compare";
+import type { Priced } from "@/lib/catalog/prices";
+import { kcalPer10, proteinShare } from "@/lib/catalog/products";
+import { getShop } from "@/lib/catalog/shop";
+import { capital, levelOf, packSize, priceText, shortName } from "@/lib/catalog/words";
+import { dollars, grams, unitPrice } from "@/lib/format";
+import { pageMeta, titleThatFits, type Question } from "@/lib/seo";
 
-export const revalidate = 21600;
+export const revalidate = 3600;
+export const dynamicParams = false;
 
-export function generateStaticParams() {
-  return allComparePairs().map(([a, b]) => ({ slug: `${a}-vs-${b}` }));
+export const generateStaticParams = () => PAIRS.map((pair) => ({ slug: compareSlug(pair) }));
+
+type Props = { params: Promise<{ slug: string }> };
+
+async function find(slug: string) {
+  const pair = pairBySlug(slug);
+  const shop = await getShop();
+  const both = pair && pairItems(shop, pair);
+  return both ? { pair, both, shop } : null;
 }
 
-/** Up to `n` other comparisons that share a product with this pair. */
-function relatedPairs(a: string, b: string, n = 6): [string, string][] {
-  return allComparePairs()
-    .filter(
-      ([x, y]) =>
-        !(x === a && y === b) &&
-        !(x === b && y === a) &&
-        (x === a || x === b || y === a || y === b),
-    )
-    .slice(0, n);
-}
-
-function parse(slug: string): [string, string] | null {
-  const parts = slug.split("-vs-");
-  if (parts.length !== 2 || !parts[0] || !parts[1]) return null;
-  return [parts[0], parts[1]];
-}
-
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}): Promise<Metadata> {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const pair = parse(slug);
-  if (!pair) return {};
-  const [a, b] = await Promise.all([getItemBySlug(pair[0]), getItemBySlug(pair[1])]);
-  if (!a || !b) return {};
-  const title = `${a.name} vs ${b.name}: Cost per Gram of Protein`;
-  return {
-    title,
-    description: `Which is the better protein value — ${a.name} or ${b.name}? A side-by-side comparison of dollars per gram of protein, protein density, and cost per serving.`,
-    alternates: { canonical: `${APP_URL}/compare/${slug}` },
+  const found = await find(slug);
+  if (!found) return {};
+  const { pair, both, shop } = found;
+  const text = [pairAnswer(both), pairCalories(both)].filter(Boolean).join(" ");
+  const names = capital(pairNames(both).join(" vs "));
+  return pageMeta({
+    title: titleThatFits(`${names}: which protein is cheaper?`, `${names}: protein price`, names),
+    description: text.length <= 165 ? text : pairAnswer(both).slice(0, 160),
+    path: `/compare/${slug}`,
+    card: `compare/${slug}`,
+    index: worthFinding(pair, both, shop),
+  });
+}
+
+export default async function ComparePairPage({ params }: Props) {
+  const { slug } = await params;
+  const found = await find(slug);
+  if (!found) notFound();
+  const { both, shop } = found;
+  const [a, b] = both;
+  const [nameA, nameB] = pairNames(both);
+  const top = Math.max(0, Math.min(...both.map((i) => PACK_TOP[i.pack.kind])) - 6);
+  const priced = both.every((i) => i.price);
+  const cheaper = priced ? (a.price!.per10 <= b.price!.per10 ? a : b) : null;
+
+  const rows: { name: string; values: [string, string]; better?: 0 | 1 }[] = [];
+  const add = (name: string, of: (i: Priced) => { text: string; n: number | null }, lower = true) => {
+    const [x, y] = [of(a), of(b)];
+    const better = x.n == null || y.n == null || Math.abs(x.n - y.n) < 1e-6 || x.text === y.text ? undefined : (x.n < y.n) === lower ? 0 : 1;
+    rows.push({ name, values: [x.text, y.text], better });
   };
-}
-
-function Column({ item }: { item: CatalogItem }) {
-  const m = item.metrics;
-  const rows: [string, string][] = [
-    ["Per 10g protein", formatPer10g(m.costPerGramProteinCents)],
-    ["Per 20 g dose", formatDose(m.proteinDosePriceCents)],
-    ["Price / serving", formatPrice(m.pricePerServingCents)],
-    ["Protein / serving", `${item.proteinPerServing_g} g`],
-    ["Protein density", formatDensity(m.proteinDensity)],
-    ["Sticker price", formatPrice(item.effectivePriceCents)],
-  ];
-  return (
-    <div className="price-tag-card flex-1 p-5">
-      <PlaceholderImage
-        category={item.category}
-        imageUrl={item.imageUrl}
-        alt={item.imageAlt}
-        className="mb-3 h-20 w-20 rounded-lg border border-line"
-      />
-      <Link
-        href={`/food/${item.id}`}
-        className="font-heading text-lg font-bold text-ink hover:text-primary"
-      >
-        {item.name}
-      </Link>
-      <dl className="mt-3 divide-y divide-border">
-        {rows.map(([k, v]) => (
-          <div key={k} className="flex items-center justify-between py-1.5">
-            <dt className="text-xs text-muted-foreground">{k}</dt>
-            <dd className="tabular text-sm font-semibold text-ink">{v}</dd>
-          </div>
-        ))}
-      </dl>
-      <div className="mt-4">
-        <BuyButton
-          slug={item.id}
-          asin={item.asin}
-          buyUrl={item.buyUrl}
-          source="compare"
-          label="Buy on Amazon"
-          variant="small"
-        />
-      </div>
-    </div>
-  );
-}
-
-export default async function ComparePage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
-  const { slug } = await params;
-  const pair = parse(slug);
-  if (!pair) notFound();
-  const [a, b] = await Promise.all([
-    getItemBySlug(pair[0]),
-    getItemBySlug(pair[1]),
-  ]);
-  if (!a || !b) notFound();
-
-  const ca = a.metrics.costPerGramProteinCents;
-  const cb = b.metrics.costPerGramProteinCents;
-  let verdict = "These two are about the same value per gram of protein.";
-  let pct = 0;
-  let cheaper: CatalogItem | null = null;
-  if (ca != null && cb != null && ca !== cb) {
-    cheaper = ca < cb ? a : b;
-    const dearer = ca < cb ? b : a;
-    pct = Math.round((Math.abs(ca - cb) / Math.max(ca, cb)) * 100);
-    verdict = `${cheaper.name} is the better value — about ${pct}% cheaper per gram of protein than ${dearer.name}.`;
+  if (both.some((i) => i.price)) {
+    add("10 grams of protein cost", (i) => ({ text: i.price ? unitPrice(i.price.per10) : "no price", n: i.price?.per10 ?? null }));
+    add("Ten dollars buy", (i) => ({ text: i.price ? `${Math.round(10000 / i.price.per10)} g of protein` : "no price", n: i.price ? 1 / i.price.per10 : null }), false);
   }
+  add("Protein in a serving", (i) => ({ text: `${grams(i.protein)} (${i.serving.replace(/\s*\([^)]*\)$/, "")})`, n: null }));
+  add("Calories with 10 g of protein", (i) => ({ text: kcalPer10(i) == null ? "not published" : String(Math.round(kcalPer10(i)!)), n: kcalPer10(i) }));
+  add("Protein by weight", (i) => ({ text: proteinShare(i) ? `${Math.round(proteinShare(i)! * 100)}%` : "unknown", n: proteinShare(i) || null }), false);
+  add("Protein in the pack", (i) => ({ text: `${grams(i.total)}${packSize(i) ? ` (${packSize(i)})` : ""}`, n: null }));
+  add("Fits", (i) => ({ text: i.diet.map((d) => d.replace("-", " ")).join(", ") || "no special diet", n: null }));
 
-  const related = relatedPairs(pair[0], pair[1]);
-  const faqs = [
-    {
-      q: `Is ${a.name} or ${b.name} cheaper per gram of protein?`,
-      a:
-        cheaper != null
-          ? `${cheaper.name} is cheaper per gram of protein — about ${pct}% less than the other option based on current prices. We rank protein by cost per 10 g so you can see which stretches your money further.`
-          : `${a.name} and ${b.name} work out to roughly the same cost per gram of protein at current prices.`,
-    },
-    {
-      q: `How much protein does ${a.name} have vs ${b.name}?`,
-      a: `${a.name} has ${a.proteinPerServing_g} g of protein per serving; ${b.name} has ${b.proteinPerServing_g} g per serving. Cost per gram of protein also depends on price and how many servings are in the package.`,
-    },
-    {
-      q: "How is protein value calculated?",
-      a: "We take each product's price and divide by the total grams of protein in the package, then show it as a cost per 10 g of protein so two very different foods can be compared on the same scale.",
-    },
-  ];
+  const questions: Question[] = [{ q: `Which is the cheaper protein, ${nameA} or ${nameB}?`, a: pairAnswer(both) }];
+  const calories = pairCalories(both);
+  if (calories) questions.push({ q: "Which one has fewer calories for its protein?", a: calories });
+  if (priced) {
+    questions.push({
+      q: "What do 100 grams of protein cost?",
+      a: `${dollars(a.price!.per10 * 10)} from ${nameA} and ${dollars(b.price!.per10 * 10)} from ${nameB}, at ${a.price!.kind === b.price!.kind && a.price!.kind === "maker" ? "the makers' list prices" : "the prices above"}.`,
+    });
+  }
+  const more = [...pairsWith(a.id), ...pairsWith(b.id)].flatMap((p) => {
+    const pairOf = pairItems(shop, p);
+    return pairOf && compareSlug(p) !== slug ? [{ slug: compareSlug(p), both: pairOf }] : [];
+  });
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8">
-      <JsonLd
-        data={breadcrumbJsonLd([
-          { name: "Rankings", path: "/" },
-          { name: "Compare", path: "/compare" },
-          { name: `${a.name} vs ${b.name}`, path: `/compare/${slug}` },
-        ])}
+    <div className="wrap">
+      <Crumbs
+        trail={[
+          { name: "Side by side", path: "/compare" },
+          { name: `${capital(nameA)} or ${nameB}`, path: `/compare/${slug}` },
+        ]}
       />
-      <JsonLd data={faqJsonLd(faqs)} />
-      <nav className="mb-4 text-sm text-muted-foreground">
-        <Link href="/" className="hover:text-primary">
-          Rankings
-        </Link>{" "}
-        / <span className="text-ink">Compare</span>
-      </nav>
+      <h1 className="mt-2 text-title">{pairQuestion(both)}</h1>
+      <p className="prose-width mt-4 text-[1.15rem]">{pairAnswer(both)}</p>
+      {calories && <p className="prose-width mt-3">{calories}</p>}
 
-      <h1 className="font-heading text-3xl font-extrabold tracking-tight text-ink">
-        {a.name} <span className="text-muted-foreground">vs</span> {b.name}
-      </h1>
-      <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-        A side-by-side look at {a.name} and {b.name} on the one number that matters
-        for your wallet — cost per gram of protein — plus protein per serving,
-        calories, and sticker price. Prices are the latest we have; verify on
-        Amazon before buying.
-      </p>
-      <p className="mt-3 rounded-lg border border-line bg-accent/30 p-3 text-sm font-semibold text-ink">
-        🏆 {verdict}
-      </p>
-
-      <div className="mt-6 flex flex-col gap-4 sm:flex-row">
-        <Column item={a} />
-        <Column item={b} />
-      </div>
-
-      {/* Related comparisons — internal-link web for crawl + long-tail reach */}
-      {related.length > 0 && (
-        <section className="mt-10">
-          <h2 className="font-heading text-lg font-bold text-ink">
-            Related comparisons
-          </h2>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {related.map(([x, y]) => {
-              const sx = seedBySlug(x);
-              const sy = seedBySlug(y);
-              if (!sx || !sy) return null;
-              return (
-                <Link
-                  key={`${x}-vs-${y}`}
-                  href={`/compare/${x}-vs-${y}`}
-                  className="rounded-full border border-line bg-white px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:bg-secondary"
-                >
-                  {sx.name} vs {sy.name}
-                </Link>
-              );
-            })}
-          </div>
-        </section>
-      )}
-
-      {/* FAQ (mirrors FAQPage JSON-LD) */}
-      <section className="mt-10">
-        <h2 className="font-heading text-lg font-bold text-ink">
-          {a.name} vs {b.name}: FAQ
-        </h2>
-        <dl className="mt-3 divide-y divide-border rounded-xl border border-line bg-white">
-          {faqs.map((f) => (
-            <div key={f.q} className="p-4">
-              <dt className="font-semibold text-ink">{f.q}</dt>
-              <dd className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                {f.a}
-              </dd>
+      <div className="mt-8">
+        <div className="grid grid-cols-2 items-end">
+          {both.map((i) => (
+            <div key={i.id} className="flex justify-center px-3">
+              <Pack {...i.pack} top={top} className="w-full max-w-60" />
             </div>
           ))}
-        </dl>
-      </section>
+        </div>
+        <div className="grid grid-cols-2 gap-2 bg-black p-2 sm:gap-4 sm:p-4">
+          {both.map((i) => (
+            <Link key={i.id} href={`/food/${i.id}`} className="group grid overflow-hidden rounded-tag bg-white sm:grid-cols-2">
+              <span className="bg-price p-3 group-hover:bg-white sm:p-4">
+                <span className="figure text-[clamp(2.6rem,1.4rem+5vw,5rem)]">{i.price ? unitPrice(i.price.per10) : "?"}</span>
+                <span className="mt-1 block text-[0.9rem] leading-tight font-bold">{i.price ? "for 10 g of protein" : "no list price"}</span>
+              </span>
+              <span className="p-3 sm:p-4">
+                <span className="block leading-tight font-bold">{shortName(i)}</span>
+                {i.price && (
+                  <span className="mt-1 block text-[0.9rem] leading-snug text-ink-soft">
+                    {priceText(i.price, i)}
+                  </span>
+                )}
+                {levelOf(i, shop) && <Verdict level={levelOf(i, shop)!} className="mt-2" />}
+              </span>
+            </Link>
+          ))}
+        </div>
+      </div>
 
-      <p className="mt-8 text-sm text-muted-foreground">
-        See the full{" "}
-        <Link href="/" className="font-semibold text-primary">
-          protein value leaderboard
-        </Link>
-        , browse{" "}
-        <Link
-          href={`/category/${a.category}`}
-          className="font-semibold text-primary"
-        >
-          {CATEGORY_BY_SLUG[a.category].short.toLowerCase()}
-        </Link>
-        , or{" "}
-        <Link href="/calculator" className="font-semibold text-primary">
-          calculate your daily protein goal
-        </Link>
-        .
-      </p>
+      <div className="stack mt-14">
+        <section aria-labelledby="facts">
+          <h2 id="facts" className="text-head">
+            Line by line
+          </h2>
+          <table className="ptable mt-5 table-fixed">
+            <caption className="sr-only">Both products, line by line</caption>
+            <thead>
+              <tr>
+                <th scope="col" className="w-[30%]">
+                  <span className="sr-only">What</span>
+                </th>
+                <th scope="col">{shortName(a)}</th>
+                <th scope="col">{shortName(b)}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.name}>
+                  <th scope="row" className="pl-3!">
+                    {r.name}
+                  </th>
+                  {r.values.map((v, n) => (
+                    <td key={n} className={r.better === n ? "font-bold" : undefined}>
+                      {v}
+                      {r.better === n && <span className="ml-2 text-good">✓<span className="sr-only"> better</span></span>}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+
+        <section aria-labelledby="buy" className="grid gap-8 sm:grid-cols-2 lg:gap-14">
+          <h2 id="buy" className="sr-only">
+            Where to buy
+          </h2>
+          {both.map((i) => {
+            const amazon = i.gone ? null : amazonLink(i);
+            return (
+              <div key={i.id} className="border-t-2 border-black pt-4">
+                <h3 className="text-sub">{shortName(i)}</h3>
+                <p className="mt-2">
+                  {i === cheaper ? "The cheaper protein of the two. " : ""}
+                  {i.gone ?? `One serving, ${i.serving}, has ${grams(i.protein)} of protein${i.kcal == null ? "" : ` and ${i.kcal} calories`}.`}
+                </p>
+                <p className="mt-4 flex flex-wrap gap-3">
+                  <Link href={`/food/${i.id}`} className="btn btn-plain">
+                    All about it
+                  </Link>
+                  {amazon && (
+                    <BuyButton slug={i.id} asin={i.asin} href={amazon.url} source="compare">
+                      {amazon.exact ? "See today's price on Amazon" : "Search for it on Amazon"}
+                    </BuyButton>
+                  )}
+                </p>
+              </div>
+            );
+          })}
+        </section>
+
+        <Questions items={questions} />
+
+        {more.length > 0 && (
+          <section aria-labelledby="more">
+            <h2 id="more" className="text-head">
+              Compare one of them with
+            </h2>
+            <ul className="mt-4 grid gap-x-12 sm:grid-cols-2">
+              {more.slice(0, 8).map((m) => (
+                <li key={m.slug} className="border-t-[1.5px] border-black">
+                  <Link href={`/compare/${m.slug}`} className="flex min-h-13 items-center py-2 leading-snug underline-offset-4 hover:underline hover:decoration-price hover:decoration-4">
+                    {capital(pairNames(m.both).join(" or "))}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
     </div>
   );
 }

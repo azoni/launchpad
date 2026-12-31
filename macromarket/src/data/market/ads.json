@@ -1,0 +1,408 @@
+{
+ "fetchedAt": "2026-12-30",
+ "from": "2026-12-19",
+ "to": "2026-12-31",
+ "outlets": 25521,
+ "items": {
+  "chicken-leg-quarters-10lb": {
+   "now": {
+    "stores": 394,
+    "price": 0.62
+   },
+   "lastWeek": {
+    "stores": 354,
+    "price": 0.57
+   },
+   "lastYear": {
+    "stores": 138,
+    "price": 0.82
+   },
+   "from": "2026-12-19",
+   "to": "2026-12-31"
+  },
+  "chicken-drumsticks": {
+   "now": {
+    "stores": 2507,
+    "price": 1.35
+   },
+   "lastWeek": {
+    "stores": 2430,
+    "price": 1.37
+   },
+   "lastYear": {
+    "stores": 1092,
+    "price": 1.31
+   },
+   "from": "2026-12-19",
+   "to": "2026-12-31"
+  },
+  "chicken-thighs": {
+   "now": {
+    "stores": 2374,
+    "price": 1.36
+   },
+   "lastWeek": {
+    "stores": 2243,
+    "price": 1.38
+   },
+   "lastYear": {
+    "stores": 973,
+    "price": 1.35
+   },
+   "from": "2026-12-19",
+   "to": "2026-12-31"
+  },
+  "chicken-thighs-boneless": {
+   "now": {
+    "stores": 685,
+    "price": 3.19
+   },
+   "lastWeek": {
+    "stores": 392,
+    "price": 2.95
+   },
+   "lastYear": {
+    "stores": 418,
+    "price": 3.36
+   },
+   "from": "2026-12-19",
+   "to": "2026-12-31"
+  },
+  "chicken-breast": {
+   "now": {
+    "stores": 5719,
+    "price": 2.23
+   },
+   "lastWeek": {
+    "stores": 5704,
+    "price": 2.21
+   },
+   "lastYear": {
+    "stores": 3075,
+    "price": 2.73
+   },
+   "from": "2026-12-19",
+   "to": "2026-12-31"
+  },
+  "whole-chicken": {
+   "now": {
+    "stores": 1601,
+    "price": 1.37
+   },
+   "lastWeek": {
+    "stores": 1339,
+    "price": 1.42
+   },
+   "lastYear": {
+    "stores": 2335,
+    "price": 1.54
+   },
+   "from": "2026-12-19",
+   "to": "2026-12-31"
+  },
+  "ground-turkey-93": {
+   "now": {
+    "stores": 1388,
+    "price": 4.99
+   },
+   "lastWeek": {
+    "stores": 1114,
+    "price": 4.75
+   },
+   "lastYear": {
+    "stores": 992,
+    "price": 4.97
+   },
+   "from": "2026-12-19",
+   "to": "2026-12-31"
+  },
+  "whole-turkey": {
+   "now": {
+    "stores": 1981,
+    "price": 1.72
+   },
+   "lastWeek": {
+    "stores": 2278,
+    "price": 1.52
+   },
+   "lastYear": {
+    "stores": 1954,
+    "price": 1.49
+   },
+   "from": "2026-12-19",
+   "to": "2026-12-31"
+  },
+  "ham-shank": {
+   "now": {
+    "stores": 11446,
+    "price": 1.28
+   },
+   "lastWeek": {
+    "stores": 12654,
+    "price": 1.31
+   },
+   "lastYear": {
+    "stores": 12866,
+    "price": 1.47
+   },
+   "from": "2026-12-19",
+   "to": "2026-12-31"
+  },
+  "pork-shoulder": {
+   "now": {
+    "stores": 3772,
+    "price": 2.29
+   },
+   "lastWeek": {
+    "stores": 3886,
+    "price": 2.28
+   },
+   "lastYear": {
+    "stores": 3738,
+    "price": 2.4
+   },
+   "from": "2026-12-19",
+   "to": "2026-12-31"
+  },
+  "pork-loin-roast": {
+   "now": {
+    "stores": 6211,
+    "price": 2.57
+   },
+   "lastWeek": {
+    "stores": 6183,
+    "price": 2.6
+   },
+   "lastYear": {
+    "stores": 6240,
+    "price": 2.48
+   },
+   "from": "2026-12-19",
+   "to": "2026-12-31"
+  },
+  "pork-tenderloin": {
+   "now": {
+    "stores": 2997,
+    "price": 3.69
+   },
+   "lastWeek": {
+    "stores": 2813,
+    "price": 3.7
+   },
+   "lastYear": {
+    "stores": 1724,
+    "price": 3.2
+   },
+   "from": "2026-12-19",
+   "to": "2026-12-31"
+  },
+  "pork-chops": {
+   "now": {
+    "stores": 1291,
+    "price": 3.14
+   },
+   "lastWeek": {
+    "stores": 1147,
+    "price": 3.07
+   },
+   "lastYear": {
+    "stores": 1376,
+    "price": 3.54
+   },
+   "from": "2026-12-19",
+   "to": "2026-12-31"
+  },
+  "ham-boneless": {
+   "now": {
+    "stores": 5158,
+    "price": 4.11
+   },
+   "lastWeek": {
+    "stores": 5552,
+    "price": 4.16
+   },
+   "lastYear": {
+    "stores": 3644,
+    "price": 4.42
+   },
+   "from": "2026-12-19",
+   "to": "2026-12-31"
+  },
+  "bacon": {
+   "now": {
+    "stores": 20195,
+    "price": 5.43
+   },
+   "lastWeek": {
+    "stores": 14140,
+    "price": 4.85
+   },
+   "lastYear": {
+    "stores": 11306,
+    "price": 5.46
+   },
+   "from": "2026-12-19",
+   "to": "2026-12-31"
+  },
+  "ground-beef": {
+   "now": {
+    "stores": 4873,
+    "price": 5.4
+   },
+   "lastWeek": {
+    "stores": 4753,
+    "price": 5.4
+   },
+   "lastYear": {
+    "stores": 4134,
+    "price": 5.81
+   },
+   "from": "2026-12-19",
+   "to": "2026-12-31"
+  },
+  "ground-beef-lean": {
+   "now": {
+    "stores": 2525,
+    "price": 7.07
+   },
+   "lastWeek": {
+    "stores": 2402,
+    "price": 7.18
+   },
+   "lastYear": {
+    "stores": 1560,
+    "price": 6.31
+   },
+   "from": "2026-12-19",
+   "to": "2026-12-31"
+  },
+  "round-roast": {
+   "now": {
+    "stores": 3660,
+    "price": 7.45
+   },
+   "lastWeek": {
+    "stores": 4031,
+    "price": 7.39
+   },
+   "lastYear": {
+    "stores": 3070,
+    "price": 7.41
+   },
+   "from": "2026-12-19",
+   "to": "2026-12-31"
+  },
+  "chuck-roast": {
+   "now": {
+    "stores": 2602,
+    "price": 7.22
+   },
+   "lastWeek": {
+    "stores": 4364,
+    "price": 8.05
+   },
+   "lastYear": {
+    "stores": 3984,
+    "price": 7.31
+   },
+   "from": "2026-12-19",
+   "to": "2026-12-31"
+  },
+  "sirloin-steak": {
+   "now": {
+    "stores": 249,
+    "price": 8.73
+   },
+   "lastWeek": {
+    "stores": 261,
+    "price": 8.79
+   },
+   "lastYear": {
+    "stores": 285,
+    "price": 10.02
+   },
+   "from": "2026-12-19",
+   "to": "2026-12-31"
+  },
+  "eggs": {
+   "now": {
+    "stores": 701,
+    "price": 1.59
+   },
+   "lastWeek": {
+    "stores": 554,
+    "price": 1.62
+   },
+   "lastYear": {
+    "stores": 390,
+    "price": 2.52
+   },
+   "from": "2026-12-19",
+   "to": "2026-12-31"
+  },
+  "milk-low-fat": {
+   "now": {
+    "stores": 3707,
+    "price": 2.95
+   },
+   "lastWeek": {
+    "stores": 1101,
+    "price": 3.45
+   },
+   "lastYear": {
+    "stores": 6274,
+    "price": 2.69
+   },
+   "from": "2026-12-19",
+   "to": "2026-12-31"
+  },
+  "greek-yogurt": {
+   "now": {
+    "stores": 2656,
+    "price": 5.57
+   },
+   "lastWeek": {
+    "stores": 2563,
+    "price": 5.73
+   },
+   "lastYear": {
+    "stores": 1107,
+    "price": 4.88
+   },
+   "from": "2026-12-19",
+   "to": "2026-12-31"
+  },
+  "cottage-cheese": {
+   "now": {
+    "stores": 2026,
+    "price": 3.25
+   },
+   "lastWeek": {
+    "stores": 665,
+    "price": 4.37
+   },
+   "lastYear": {
+    "stores": 4398,
+    "price": 2.94
+   },
+   "from": "2026-12-19",
+   "to": "2026-12-31"
+  },
+  "cheddar": {
+   "now": {
+    "stores": 4781,
+    "price": 4.33
+   },
+   "lastWeek": {
+    "stores": 1169,
+    "price": 4.27
+   },
+   "lastYear": {
+    "stores": 883,
+    "price": 4.88
+   },
+   "from": "2026-12-19",
+   "to": "2026-12-31"
+  }
+ }
+}

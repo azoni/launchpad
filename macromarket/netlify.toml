@@ -2,13 +2,17 @@
   command = "npm run build"
   publish = ".next"
 
-# Scheduled functions (daily blog draft + daily Instagram post) live here,
-# alongside the Next.js runtime functions the plugin generates.
+# The scheduled function that looks for new prices (market.mts) lives here, beside the functions
+# the Next.js plugin makes.
 [functions]
   directory = "netlify/functions"
 
 [[plugins]]
   package = "@netlify/plugin-nextjs"
+
+# Without it, a slow upload breaks the site: the reason stands in the file.
+[[plugins]]
+  package = "./netlify/plugins/keep-functions/index.mjs"
 
 [[headers]]
   for = "/*"

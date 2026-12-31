@@ -1,22 +1,54 @@
 import type { MetadataRoute } from "next";
-import { APP_URL } from "@/lib/utils";
+import { absolute, SITE } from "@/lib/site";
+
+/**
+ * Everybody may read everything except the admin side: being read and quoted, by search engines and
+ * by AI assistants, is what the site wants. A crawler that finds its own name ignores the general
+ * rule, so each group repeats what is closed.
+ */
+const CLOSED = ["/api/", "/admin"];
+
+const CRAWLERS = [
+  // search
+  "Googlebot",
+  "Googlebot-Image",
+  "Bingbot",
+  "Applebot",
+  "DuckDuckBot",
+  "YandexBot",
+  // assistants that look something up for a person
+  "OAI-SearchBot",
+  "ChatGPT-User",
+  "Claude-SearchBot",
+  "Claude-User",
+  "PerplexityBot",
+  "Perplexity-User",
+  "DuckAssistBot",
+  "Amazonbot",
+  "Meta-ExternalFetcher",
+  "MistralAI-User",
+  // language models that learn from the web
+  "GPTBot",
+  "ClaudeBot",
+  "anthropic-ai",
+  "Google-Extended",
+  "Applebot-Extended",
+  "Meta-ExternalAgent",
+  "cohere-ai",
+  "CCBot",
+  "Bytespider",
+  // previews of shared links
+  "facebookexternalhit",
+  "Twitterbot",
+  "LinkedInBot",
+  "Slackbot",
+  "Pinterestbot",
+];
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: [
-      { userAgent: "*", allow: "/", disallow: ["/api/", "/admin"] },
-      // AI search / inference bots — allow (they send traffic)
-      { userAgent: "Claude-SearchBot", allow: "/" },
-      { userAgent: "Claude-User", allow: "/" },
-      { userAgent: "OAI-SearchBot", allow: "/" },
-      { userAgent: "ChatGPT-User", allow: "/" },
-      { userAgent: "PerplexityBot", allow: "/" },
-      // AI training bots — allow (increases representation in AI models)
-      { userAgent: "ClaudeBot", allow: "/" },
-      { userAgent: "GPTBot", allow: "/" },
-      { userAgent: "Google-Extended", allow: "/" },
-    ],
-    sitemap: `${APP_URL}/sitemap.xml`,
-    host: APP_URL,
+    rules: ["*", ...CRAWLERS].map((userAgent) => ({ userAgent, allow: "/", disallow: CLOSED })),
+    sitemap: absolute("/sitemap.xml"),
+    host: SITE.url,
   };
 }

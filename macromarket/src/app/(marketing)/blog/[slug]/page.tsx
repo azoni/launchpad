@@ -1,119 +1,74 @@
-import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BlogContent } from "@/components/BlogContent";
+import { ARTICLES, articleBySlug, articlePath } from "@/articles";
+import { ArticleList } from "@/components/ArticleList";
 import { JsonLd } from "@/components/JsonLd";
-import { breadcrumbJsonLd } from "@/lib/seo";
-import { getPostBySlug } from "@/lib/blog";
-import { APP_NAME, APP_URL } from "@/lib/utils";
+import { Pack } from "@/components/pack/Pack";
+import { PriceBoard } from "@/components/price/Board";
+import { Crumbs } from "@/components/site/Crumbs";
+import { Sources } from "@/components/site/Sources";
+import { getShop } from "@/lib/catalog/shop";
+import { dayName } from "@/lib/format";
+import { articleJsonLd, cardUrl, pageMeta } from "@/lib/seo";
 
-export const revalidate = 300;
+export const revalidate = 3600;
+export const dynamicParams = false;
 
-export async function generateMetadata({
-  params,
-}: {
+export const generateStaticParams = () => ARTICLES.map(({ slug }) => ({ slug }));
+
+interface Props {
   params: Promise<{ slug: string }>;
-}): Promise<Metadata> {
-  const { slug } = await params;
-  const post = await getPostBySlug(slug);
-  if (!post || post.status !== "published") return {};
-  return {
-    title: post.title,
-    description: post.description,
-    alternates: { canonical: `${APP_URL}/blog/${slug}` },
-    openGraph: {
-      type: "article",
-      title: post.title,
-      description: post.description,
-    },
-  };
 }
 
-function fmtDate(iso: string | null): string {
-  if (!iso) return "";
-  try {
-    return new Date(iso).toLocaleDateString("en-US", {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    });
-  } catch {
-    return "";
-  }
+export async function generateMetadata({ params }: Props) {
+  const article = articleBySlug((await params).slug);
+  if (!article) return {};
+  const { title, description, published, updated, slug } = article;
+  return pageMeta({ title, description, path: articlePath(article), card: `guide/${slug}`, type: "article", published, updated });
 }
 
-export default async function BlogPostPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
-  const { slug } = await params;
-  const post = await getPostBySlug(slug);
-  if (!post || post.status !== "published") notFound();
-
+export default async function GuidePage({ params }: Props) {
+  const article = articleBySlug((await params).slug);
+  if (!article) notFound();
+  const shop = await getShop();
+  const { slug, title, description, lead, published, updated, packs, sources, more, Body } = article;
   return (
-    <article className="mx-auto max-w-3xl px-4 py-8">
-      <JsonLd
-        data={breadcrumbJsonLd([
-          { name: "Blog", path: "/blog" },
-          { name: post.title, path: `/blog/${slug}` },
-        ])}
-      />
-      <JsonLd
-        data={{
-          "@context": "https://schema.org",
-          "@type": "Article",
-          headline: post.title,
-          description: post.description,
-          datePublished: post.publishedAt ?? post.createdAt ?? undefined,
-          dateModified: post.updatedAt ?? undefined,
-          author: { "@type": "Organization", name: APP_NAME },
-          publisher: { "@type": "Organization", name: APP_NAME },
-          mainEntityOfPage: `${APP_URL}/blog/${slug}`,
-        }}
-      />
-
-      <nav className="mb-4 text-sm text-muted-foreground">
-        <Link href="/blog" className="hover:text-primary">
-          Blog
-        </Link>{" "}
-        / <span className="text-ink">{post.title}</span>
-      </nav>
-
-      {post.tag && (
-        <span className="rounded-full bg-secondary px-2.5 py-0.5 text-xs font-bold text-[color:var(--color-leaf-deep)]">
-          {post.tag}
-        </span>
-      )}
-      <h1 className="mt-2 font-heading text-3xl font-extrabold tracking-tight text-ink">
-        {post.title}
-      </h1>
-      {fmtDate(post.publishedAt) && (
-        <p className="mt-2 text-sm text-muted-foreground">
-          {fmtDate(post.publishedAt)}
-        </p>
-      )}
-
-      <div className="mt-6">
-        <BlogContent markdown={post.body} />
-      </div>
-
-      <div className="mt-10 rounded-xl border border-line bg-secondary p-5">
-        <p className="text-sm font-semibold text-ink">
-          See the cheapest protein for your money
-        </p>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Every food ranked by price per 10g of protein.
-        </p>
-        <div className="mt-3 flex flex-wrap gap-2">
-          <Link href="/" className="btn-clay px-4 py-2 text-sm text-white">
-            Browse the leaderboard
-          </Link>
-          <Link href="/coach" className="btn-soft px-4 py-2 text-sm">
-            Ask the AI coach
-          </Link>
+    <>
+      <article>
+        <header>
+          <div className="wrap">
+            <Crumbs trail={[{ name: "Guides", path: "/blog" }, { name: title, path: articlePath(article) }]} />
+            <div className="mt-2 grid grid-cols-[minmax(0,1fr)] items-end gap-x-12 lg:grid-cols-[minmax(0,1fr)_auto]">
+              <div className="pb-9">
+                <h1 className="max-w-4xl text-title">{title}</h1>
+                <p className="prose-width mt-5 text-[1.2rem] leading-[1.45]">{lead(shop)}</p>
+                <p className="mt-4 text-[0.95rem] text-ink-soft">Checked {dayName(updated)}. The prices in the text update by themselves.</p>
+              </div>
+              <div className="flex items-end justify-center gap-3 sm:gap-5" aria-hidden="true">
+                {packs.map((p) => (
+                  <Pack key={p.label} {...p} className="w-24 min-w-0 sm:w-32 lg:w-36" />
+                ))}
+              </div>
+            </div>
+          </div>
+          <div className="h-4 bg-black" />
+        </header>
+        <div className="wrap mt-10 grid grid-cols-[minmax(0,1fr)] items-start gap-x-14 gap-y-12 lg:grid-cols-[minmax(0,1fr)_18rem]">
+          <div className="article">
+            <Body shop={shop} />
+          </div>
+          <PriceBoard shop={shop} className="lg:sticky lg:top-22" />
         </div>
-      </div>
-    </article>
+        <div className="wrap mt-16">
+          <Sources items={sources} title="Sources" />
+        </div>
+      </article>
+      <section className="wrap mt-16" aria-labelledby="more">
+        <h2 id="more" className="text-head">
+          Read next
+        </h2>
+        <ArticleList articles={more.flatMap((s) => articleBySlug(s) ?? [])} className="mt-4" />
+      </section>
+      <JsonLd data={articleJsonLd({ title, description, path: articlePath(article), image: cardUrl(`guide/${slug}`), published, updated, sources })} />
+    </>
   );
 }

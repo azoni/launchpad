@@ -1,0 +1,27 @@
+{
+  "checked": "2026-12-30",
+  "sources": [
+    { "name": "CostcoDrops: Costco and Sam's Club savings books, January 2027", "url": "https://costcodrops.com/blog/costco-vs-sams-club-savings-book-january-2027" },
+    { "name": "CostcoDrops: Costco protein and supplement deals, December 21 to January 18", "url": "https://costcodrops.com/blog/costco-supplement-deals-december-2026-january-2027" },
+    { "name": "Costco Insider: Costco coupon book, January 2027", "url": "https://www.costcoinsider.com/costco-january-2027-coupon-book/" }
+  ],
+  "items": [
+    { "store": "Costco", "brand": "Optimum Nutrition", "name": "Gold Standard 100% Whey, 5.64 lb", "category": "whey-protein", "grams": 1920, "usual": 8499, "product": "optimum-nutrition-gold-standard-whey-club-bag", "pack": { "kind": "pouch", "color": "navy", "label": "Gold Standard" }, "sale": { "cents": 6599, "from": "2026-12-21", "until": "2027-01-18", "limit": 2 } },
+    { "store": "Costco", "brand": "Kirkland Signature", "name": "Whey, 5.4 lb", "category": "whey-protein", "grams": 1750, "usual": 6499, "pack": { "kind": "pouch", "color": "red", "label": "Kirkland whey" } },
+    { "store": "Costco", "brand": "Orgain", "name": "Organic Protein + Superfoods, 2.7 lb", "category": "plant-protein", "grams": 504, "usual": 3399, "pack": { "kind": "tub", "color": "green", "label": "Orgain" }, "sale": { "cents": 2599, "from": "2026-12-18", "until": "2027-01-18" } },
+    { "store": "Costco", "brand": "Orgain", "name": "30 g Protein Shake, 15-pack", "category": "rtd-shakes", "grams": 450, "usual": 2799, "pack": { "kind": "cartons", "color": "green", "label": "Orgain" }, "sale": { "cents": 2199, "from": "2026-12-18", "until": "2027-01-18" } },
+    { "store": "Costco", "brand": "IQBAR", "name": "Protein Bars, 18-pack", "category": "protein-bars", "grams": 216, "usual": 1969, "pack": { "kind": "barbox", "color": "teal", "label": "IQBAR" }, "sale": { "cents": 1369, "from": "2026-12-21", "until": "2027-01-18" } },
+    { "store": "Costco", "brand": "Chobani", "name": "20 g Protein Greek Yogurt, 16 cups", "category": "greek-yogurt-cottage-cheese", "grams": 320, "usual": 1899, "pack": { "kind": "cup", "color": "blue", "label": "Chobani 20 g" }, "sale": { "cents": 1299, "from": "2026-12-21", "until": "2027-01-18", "limit": 8 } },
+    { "store": "Costco", "brand": "Premier Protein", "name": "Shake, 30 g, 18-pack", "category": "rtd-shakes", "grams": 540, "usual": 3499, "pack": { "kind": "cartons", "color": "purple", "label": "Premier" } },
+    { "store": "Costco", "brand": "Nurri", "name": "Protein Shake, 30 g, 15 cans", "category": "rtd-shakes", "grams": 450, "usual": 2649, "pack": { "kind": "cartons", "color": "brown", "label": "Nurri" } },
+    { "store": "Costco", "brand": "Fairlife", "name": "Nutrition Plan Shake, 30 g, 18 bottles", "category": "rtd-shakes", "grams": 540, "usual": 3999, "pack": { "kind": "cartons", "color": "navy", "label": "Fairlife" } },
+    { "store": "Costco", "brand": "Built", "name": "Puff Bars, 14-pack", "category": "protein-bars", "grams": 238, "usual": 1999, "pack": { "kind": "barbox", "color": "pink", "label": "Built Puff" } },
+    { "store": "Costco", "brand": "Pure Protein", "name": "Bars, 25-pack", "category": "protein-bars", "grams": 500, "usual": 2899, "pack": { "kind": "barbox", "color": "red", "label": "Pure Protein" } },
+    { "store": "Sam's Club", "brand": "Premier Protein", "name": "Shake, 30 g, 15-pack", "category": "rtd-shakes", "grams": 450, "usual": 2998, "pack": { "kind": "cartons", "color": "purple", "label": "Premier" }, "sale": { "cents": 2498, "from": "2026-12-30", "until": "2027-01-24", "limit": 10 } },
+    { "store": "Sam's Club", "brand": "Nurri", "name": "Protein Shake, 30 g, 12 cans", "category": "rtd-shakes", "grams": 360, "usual": 2198, "pack": { "kind": "cartons", "color": "brown", "label": "Nurri" }, "sale": { "cents": 1698, "from": "2026-12-30", "until": "2027-01-24", "limit": 10 } },
+    { "store": "Sam's Club", "brand": "Fairlife", "name": "Nutrition Plan Shake, 30 g, 12 bottles", "category": "rtd-shakes", "grams": 360, "usual": 2678, "pack": { "kind": "cartons", "color": "navy", "label": "Fairlife" }, "sale": { "cents": 2128, "from": "2026-12-30", "until": "2027-01-24", "limit": 5 } },
+    { "store": "Sam's Club", "brand": "Pure Protein", "name": "Bars, 23-pack", "category": "protein-bars", "grams": 460, "usual": 2798, "pack": { "kind": "barbox", "color": "red", "label": "Pure Protein" }, "sale": { "cents": 2398, "from": "2026-12-30", "until": "2027-01-24", "limit": 10 } },
+    { "store": "Sam's Club", "brand": "Built", "name": "Puff Bars, 13-pack", "category": "protein-bars", "grams": 221, "usual": 1998, "pack": { "kind": "barbox", "color": "pink", "label": "Built Puff" }, "sale": { "cents": 1598, "from": "2026-12-30", "until": "2027-01-24", "limit": 10 } },
+    { "store": "Sam's Club", "brand": "FitCrunch", "name": "Protein Bars, 16 g, 18-pack", "category": "protein-bars", "grams": 288, "usual": 2248, "pack": { "kind": "barbox", "color": "blue", "label": "FitCrunch" }, "sale": { "cents": 1848, "from": "2026-12-30", "until": "2027-01-24", "limit": 5 } }
+  ]
+}

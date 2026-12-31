@@ -8,6 +8,7 @@
  * eligible — so the app always renders (baseline prices are used instead).
  */
 
+import { SITE } from "../site";
 import { parseItem } from "./parser";
 import type {
   AmazonProduct,
@@ -32,6 +33,9 @@ const RESOURCES = [
   "offersV2.listings.price",
 ];
 
+/** No question to Amazon may hold up a refresh for longer. */
+const PATIENCE = 5_000;
+
 let accessToken: string | null = null;
 let tokenExpiresAt = 0;
 let tokenPromise: Promise<string | null> | null = null;
@@ -39,10 +43,6 @@ let lastCallTime = 0;
 
 function isConfigured(): boolean {
   return !!(process.env.AMAZON_CLIENT_ID && process.env.AMAZON_CLIENT_SECRET);
-}
-
-function getPartnerTag(): string {
-  return "macromarket-20";
 }
 
 async function getAccessToken(): Promise<string | null> {
@@ -61,6 +61,7 @@ async function getAccessToken(): Promise<string | null> {
           client_secret: process.env.AMAZON_CLIENT_SECRET,
           scope: OAUTH_SCOPE,
         }),
+        signal: AbortSignal.timeout(PATIENCE),
       });
       if (!res.ok) {
         console.error(`Amazon OAuth token failed (${res.status})`);
@@ -107,6 +108,7 @@ async function apiRequest<T>(
       method: "POST",
       headers,
       body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(PATIENCE),
     });
 
     if (res.status === 401) {
@@ -118,6 +120,7 @@ async function apiRequest<T>(
           method: "POST",
           headers,
           body: JSON.stringify(payload),
+          signal: AbortSignal.timeout(PATIENCE),
         });
       }
     }
@@ -139,20 +142,21 @@ async function apiRequest<T>(
   }
 }
 
-/** Fetch product data for up to 10 ASINs. Returns a Map keyed by ASIN. */
+/** Product data for up to 10 ASINs, by ASIN; those Amazon does not know are missing. null when it refused. */
 export async function getItems(
   asins: string[],
-): Promise<Map<string, AmazonProduct>> {
+): Promise<Map<string, AmazonProduct> | null> {
   const results = new Map<string, AmazonProduct>();
-  if (!isConfigured() || asins.length === 0) return results;
+  if (!isConfigured()) return null;
+  if (asins.length === 0) return results;
 
   const response = await apiRequest<GetItemsResponse>(ENDPOINT_GET_ITEMS, {
     itemIds: asins.slice(0, 10),
     resources: RESOURCES,
-    partnerTag: getPartnerTag(),
+    partnerTag: SITE.partnerTag,
     marketplace: MARKETPLACE,
   });
-  if (!response) return results;
+  if (!response) return null;
 
   for (const item of response.itemsResult?.items ?? []) {
     const parsed = parseItem(item);
@@ -168,7 +172,7 @@ export async function getItemsBatched(
   const all = new Map<string, AmazonProduct>();
   for (let i = 0; i < asins.length; i += 10) {
     const batch = await getItems(asins.slice(i, i + 10));
-    batch.forEach((v, k) => all.set(k, v));
+    batch?.forEach((v, k) => all.set(k, v));
   }
   return all;
 }
@@ -186,7 +190,7 @@ export async function searchItems(
       searchIndex,
       itemCount: 5,
       resources: RESOURCES,
-      partnerTag: getPartnerTag(),
+      partnerTag: SITE.partnerTag,
       marketplace: MARKETPLACE,
     },
   );
