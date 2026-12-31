@@ -14,7 +14,8 @@ import { Verdict } from "@/components/price/Verdict";
 import { ProductTable } from "@/components/product/ProductTable";
 import { Crumbs } from "@/components/site/Crumbs";
 import { ViewBeacon } from "@/components/ViewBeacon";
-import { amazonLink } from "@/lib/amazon/asin";
+import { amazonLink, orderText } from "@/lib/catalog/order";
+import { cardsOf } from "@/lib/catalog/cards";
 import { CATEGORY } from "@/lib/catalog/categories";
 import { dealPrice } from "@/lib/catalog/clubs";
 import { compareSlug, pairItems, pairsWith } from "@/lib/catalog/compare";
@@ -23,8 +24,8 @@ import type { Priced } from "@/lib/catalog/prices";
 import { fullName, kcalPer10, PRODUCTS, proteinShare } from "@/lib/catalog/products";
 import { rowOf } from "@/lib/catalog/rows";
 import { anchors, getShop, isPlainFood, type Shop } from "@/lib/catalog/shop";
-import { cardsOf, describe, levelOf, leanness, makerLink, packSize, payAtMost, perUnit, priceNote, priceSource, shortName, spoken } from "@/lib/catalog/words";
-import { dollars, grams, shortDay, unitPrice, whole, wholeDollars } from "@/lib/format";
+import { describe, levelOf, leanness, makerLink, packSize, payAtMost, perUnit, priceNote, priceSource, shortName, spoken } from "@/lib/catalog/words";
+import { dollars, grams, shortDay, unbroken, unitPrice, whole, wholeDollars } from "@/lib/format";
 import { USDA, usdaUrl } from "@/lib/market/usda";
 import { FOOD_OF_PRODUCT } from "@/lib/market/foods";
 import { foodPhoto, packPhoto } from "@/lib/photos";
@@ -155,7 +156,7 @@ export default async function FoodPage({ params }: Props) {
       <article>
         <div className="wrap grid grid-cols-[minmax(0,1fr)] gap-x-14 gap-y-8 pt-2 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]">
           <div>
-            <h1 className="text-title">{shortName(item)}</h1>
+            <h1 className="text-title">{unbroken(shortName(item))}</h1>
             {size && <p className="mt-1.5 text-[1.1rem] text-ink-soft">{size}</p>}
             <BigPrice item={item} shop={shop} />
             {see && (
@@ -171,7 +172,12 @@ export default async function FoodPage({ params }: Props) {
               <div className="mt-6 flex flex-wrap items-center gap-3">
                 {amazon && (
                   <BuyButton slug={item.id} asin={item.asin} href={amazon.url} source="detail">
-                    {amazon.exact ? "See today's price on Amazon" : "Search for it on Amazon"}
+                    {orderText(amazon)}
+                  </BuyButton>
+                )}
+                {amazon?.wholeFoods && (
+                  <BuyButton slug={item.id} asin={null} href={amazon.wholeFoods} source="detail" store="wholefoods" quiet>
+                    Find it at Whole Foods
                   </BuyButton>
                 )}
                 {maker && (
@@ -191,7 +197,12 @@ export default async function FoodPage({ params }: Props) {
                 at <b>{wholeDollars(dealPrice(item)!)}</b> or less.
               </p>
             )}
-            {!item.gone && amazon && <p className="mt-2 text-[0.95rem] text-ink-soft">The link to Amazon is an affiliate link: we may earn a commission, at no cost to you.</p>}
+            {!item.gone && amazon && (
+              <p className="prose-width mt-2 text-[0.95rem] text-ink-soft">
+                {amazon.fresh && "Amazon delivers fresh food in many towns; what you find there depends on your ZIP code. "}
+                {amazon.wholeFoods ? "Both links are affiliate links" : "The link to Amazon is an affiliate link"}: we may earn a commission, at no cost to you.
+              </p>
+            )}
             {item.amazon && (
               <p className="mt-4 text-[0.95rem]">
                 Amazon: <b>{dollars(item.amazon.cents)}</b> as of {new Date(item.amazon.at).toLocaleString("en-US", { timeZone: "America/New_York", dateStyle: "medium", timeStyle: "short" })}{" "}
@@ -314,7 +325,7 @@ export default async function FoodPage({ params }: Props) {
               <FoodCards cards={cards} label="Others from the same aisle" className="mt-5" />
             ) : (
               <>
-                {others.slice(0, 6).some((i) => amazonLink(i)?.exact) && <AmazonNote className="prose-width mt-2" />}
+                {others.slice(0, 6).some((i) => amazonLink(i)) && <AmazonNote className="prose-width mt-2" />}
                 <ProductTable rows={others.slice(0, 6).map((i) => rowOf(i, shop))} caption="Others from the same aisle" source="detail" className="mt-4" />
               </>
             )}

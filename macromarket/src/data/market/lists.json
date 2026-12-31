@@ -1,5 +1,5 @@
 {
- "fetchedAt": "2026-12-30",
+ "fetchedAt": "2026-12-31",
  "prices": {
   "nutricost-whey-protein-concentrate-5lb": {
    "host": "nutricost.com",
@@ -8,7 +8,7 @@
    "cents": 12097,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "naked-whey-grass-fed-5lb": {
    "host": "nakednutrition.com",
@@ -17,7 +17,7 @@
    "cents": 13999,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "rule-1-r1-protein-isolate-5lb": {
    "host": "www.ruleoneproteins.com",
@@ -26,7 +26,7 @@
    "cents": 13499,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "bsn-syntha-6-whey-blend-5lb": {
    "host": "www.gobsn.com",
@@ -35,7 +35,7 @@
    "cents": 7599,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "body-fortress-super-advanced-whey": {
    "host": "bodyfortress.com",
@@ -44,7 +44,7 @@
    "cents": 3309,
    "was": null,
    "soldOut": true,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "ascent-100-whey-chocolate-2lb": {
    "host": "ascentprotein.com",
@@ -53,7 +53,7 @@
    "cents": 5994,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "muscletech-nitrotech-whey-4lb": {
    "host": "www.muscletech.com",
@@ -62,7 +62,7 @@
    "cents": 7999,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "ryse-loaded-protein-2lb": {
    "host": "www.rysesupps.com",
@@ -71,7 +71,7 @@
    "cents": 5499,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "ghost-whey-protein-2lb": {
    "host": "www.ghostlifestyle.com",
@@ -80,7 +80,7 @@
    "cents": 5999,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "ghost-whey-cereal-milk-2lb": {
    "host": "www.ghostlifestyle.com",
@@ -89,7 +89,7 @@
    "cents": 5999,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "transparent-labs-whey-isolate-2lb": {
    "host": "www.transparentlabs.com",
@@ -98,7 +98,7 @@
    "cents": 6499,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "ascent-micellar-casein-2lb": {
    "host": "ascentprotein.com",
@@ -107,7 +107,7 @@
    "cents": 4499,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "levels-grass-fed-whey-2lb": {
    "host": "levelsprotein.com",
@@ -116,7 +116,7 @@
    "cents": 5799,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "naked-pea-protein-5lb": {
    "host": "nakednutrition.com",
@@ -125,7 +125,7 @@
    "cents": 5799,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "anthonys-premium-pea-protein-2lb": {
    "host": "anthonysgoods.com",
@@ -134,7 +134,7 @@
    "cents": 2399,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "manitoba-harvest-hemp-yeah-max-protein-32oz": {
    "host": "manitobaharvest.com",
@@ -143,7 +143,7 @@
    "cents": 3749,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "plantfusion-complete-protein-vanilla-2lb": {
    "host": "plantfusion.com",
@@ -152,7 +152,7 @@
    "cents": 5598,
    "was": 6997,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "naked-pea-chocolate-1lb": {
    "host": "nakednutrition.com",
@@ -161,7 +161,7 @@
    "cents": 1999,
    "was": null,
    "soldOut": true,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "orgain-organic-plant-protein": {
    "host": "orgain.com",
@@ -170,7 +170,7 @@
    "cents": 3799,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "nutiva-organic-hemp-protein-3lb": {
    "host": "www.nutiva.com",
@@ -179,7 +179,7 @@
    "cents": 5099,
    "was": null,
    "soldOut": true,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "transparent-labs-organic-vegan-protein": {
    "host": "www.transparentlabs.com",
@@ -188,7 +188,7 @@
    "cents": 4999,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "ghost-vegan-protein-2lb": {
    "host": "www.ghostlifestyle.com",
@@ -197,7 +197,7 @@
    "cents": 5499,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "kos-organic-plant-protein-2-4lb": {
    "host": "kos.com",
@@ -206,7 +206,7 @@
    "cents": 5999,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "vedge-organic-plant-protein-chocolate-20srv": {
    "host": "vedgenutrition.com",
@@ -215,7 +215,7 @@
    "cents": 4995,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "sprout-living-pumpkin-seed-protein-1lb": {
    "host": "sproutliving.com",
@@ -224,7 +224,7 @@
    "cents": 3295,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "momentous-plant-protein-chocolate-22srv": {
    "host": "www.livemomentous.com",
@@ -233,7 +233,7 @@
    "cents": 4999,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "ryse-protein-shake-vanilla-marshmallow-30g-12pack": {
    "host": "www.rysesupps.com",
@@ -242,7 +242,7 @@
    "cents": 3999,
    "was": null,
    "soldOut": true,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "owyn-pro-elite-shake-12pack": {
    "host": "liveowyn.com",
@@ -251,7 +251,7 @@
    "cents": 4999,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "orgain-grass-fed-protein-shake-26g-12pack": {
    "host": "orgain.com",
@@ -260,7 +260,7 @@
    "cents": 4299,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "orgain-plant-protein-shake-12pack": {
    "host": "orgain.com",
@@ -269,7 +269,7 @@
    "cents": 3599,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "ryse-clear-protein-rtd-22g-12pack": {
    "host": "www.rysesupps.com",
@@ -278,7 +278,7 @@
    "cents": 3899,
    "was": null,
    "soldOut": true,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "owyn-protein-shake-20g-12pack": {
    "host": "liveowyn.com",
@@ -287,7 +287,7 @@
    "cents": 3899,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "alani-nu-protein-shake-30g-12pack": {
    "host": "www.alaninu.com",
@@ -296,7 +296,7 @@
    "cents": 3499,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "slate-classic-chocolate-20g-12pack": {
    "host": "slatemilk.com",
@@ -305,7 +305,7 @@
    "cents": 3999,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "ripple-chocolate-protein-shake-12pack": {
    "host": "www.ripplefoods.com",
@@ -314,7 +314,7 @@
    "cents": 3799,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "iconic-protein-drink-12pack": {
    "host": "drinkiconic.com",
@@ -323,7 +323,7 @@
    "cents": 4999,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "pure-protein-bars-chocolate-deluxe-12pack": {
    "host": "www.pureprotein.com",
@@ -332,7 +332,7 @@
    "cents": 2149,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "pure-protein-bars-chocolate-peanut-butter-18pack": {
    "host": "www.pureprotein.com",
@@ -341,7 +341,7 @@
    "cents": 2149,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "fitcrunch-snack-size-chocolate-peanut-butter-18pack": {
    "host": "www.fitcrunch.com",
@@ -350,7 +350,7 @@
    "cents": 4299,
    "was": null,
    "soldOut": true,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "met-rx-big-100-super-cookie-crunch-9pack": {
    "host": "www.metrx.com",
@@ -359,7 +359,7 @@
    "cents": 2709,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "think-high-protein-bar-10pack": {
    "host": "thinkproducts.com",
@@ -368,7 +368,7 @@
    "cents": 2399,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "power-crunch-original-12pack": {
    "host": "powercrunch.com",
@@ -377,7 +377,7 @@
    "cents": 2199,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "quest-protein-bars-chocolate-chip": {
    "host": "www.questnutrition.com",
@@ -386,7 +386,7 @@
    "cents": 3549,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "quest-protein-bar-cookies-cream-12pack": {
    "host": "www.questnutrition.com",
@@ -395,7 +395,7 @@
    "cents": 3549,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "no-cow-protein-bar-12pack": {
    "host": "nocow.com",
@@ -404,7 +404,7 @@
    "cents": 3299,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "no-cow-dipped-bar-peanut-butter-12pack": {
    "host": "nocow.com",
@@ -413,7 +413,7 @@
    "cents": 3299,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "david-protein-bar-chocolate-chip-12pack": {
    "host": "davidprotein.com",
@@ -422,7 +422,7 @@
    "cents": 3900,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "probar-protein-peanut-butter-chocolate-12pack": {
    "host": "theprobar.com",
@@ -431,7 +431,7 @@
    "cents": 2999,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "aloha-protein-bar-12pack": {
    "host": "aloha.com",
@@ -440,7 +440,7 @@
    "cents": 3499,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "aloha-protein-bar-peanut-butter-chocolate-12pack": {
    "host": "aloha.com",
@@ -449,7 +449,7 @@
    "cents": 3499,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "rise-bar-almond-honey-12pack": {
    "host": "risebar.com",
@@ -458,7 +458,7 @@
    "cents": 3099,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "iqbar-peanut-butter-chip-12pack": {
    "host": "www.eatiqbar.com",
@@ -467,7 +467,7 @@
    "cents": 2499,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "perfect-bar-peanut-butter-8pack": {
    "host": "perfectsnacks.com",
@@ -476,7 +476,7 @@
    "cents": 2900,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "gomacro-protein-bar-12pack": {
    "host": "www.gomacro.com",
@@ -485,7 +485,7 @@
    "cents": 3849,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "think-delight-chocolate-peanut-butter-pie-12pack": {
    "host": "thinkproducts.com",
@@ -494,7 +494,7 @@
    "cents": 2399,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "jack-links-beef-jerky-original": {
    "host": "www.jacklinks.com",
@@ -503,7 +503,7 @@
    "cents": 1999,
    "was": null,
    "soldOut": true,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "peoples-choice-old-fashioned-original-1lb": {
    "host": "peopleschoicebeefjerky.com",
@@ -512,7 +512,7 @@
    "cents": 3199,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "country-archer-beef-jerky-7oz": {
    "host": "countryarcher.com",
@@ -521,7 +521,7 @@
    "cents": 1699,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "country-archer-hickory-smoke-turkey-jerky-7oz": {
    "host": "countryarcher.com",
@@ -530,7 +530,7 @@
    "cents": 1699,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "chomps-original-beef-sticks-12pack": {
    "host": "chomps.com",
@@ -539,7 +539,7 @@
    "cents": 2560,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "chomps-turkey-sticks-original-12pack": {
    "host": "chomps.com",
@@ -548,7 +548,7 @@
    "cents": 2560,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "the-new-primal-turkey-sticks-20pack": {
    "host": "thenewprimal.com",
@@ -557,7 +557,7 @@
    "cents": 4495,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "epic-beef-sea-salt-pepper-bars-12pack": {
    "host": "epicprovisions.com",
@@ -566,7 +566,7 @@
    "cents": 3199,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "epic-bison-bacon-cranberry-bars-12pack": {
    "host": "epicprovisions.com",
@@ -575,7 +575,7 @@
    "cents": 3199,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "wild-zora-beef-bars-10pack": {
    "host": "wildzora.com",
@@ -584,7 +584,7 @@
    "cents": 3299,
    "was": 3499,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "wild-planet-skipjack-tuna-12can": {
    "host": "wildplanetfoods.com",
@@ -593,7 +593,7 @@
    "cents": 4815,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "wild-planet-albacore-tuna-3can": {
    "host": "wildplanetfoods.com",
@@ -604,7 +604,7 @@
    "cents": 2400,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "wild-planet-pink-salmon-3can": {
    "host": "wildplanetfoods.com",
@@ -615,7 +615,7 @@
    "cents": 4250,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "wild-planet-wild-sardines-3pack": {
    "host": "wildplanetfoods.com",
@@ -626,7 +626,7 @@
    "cents": 2360,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "kodiak-power-cakes-buttermilk-20oz": {
    "host": "kodiakcakes.com",
@@ -635,7 +635,7 @@
    "cents": 645,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "kodiak-chocolate-chip-oatmeal-6pack": {
    "host": "kodiakcakes.com",
@@ -644,7 +644,7 @@
    "cents": 645,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "catalina-crunch-cereal-2pack": {
    "host": "us.catalinacrunch.com",
@@ -655,7 +655,7 @@
    "cents": 899,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "three-wishes-cereal-cinnamon": {
    "host": "threewishescereal.com",
@@ -666,7 +666,7 @@
    "cents": 3999,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "quest-protein-chips-bbq-8pack": {
    "host": "www.questnutrition.com",
@@ -675,7 +675,7 @@
    "cents": 2499,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "quest-protein-chips-nacho-8pack": {
    "host": "www.questnutrition.com",
@@ -684,7 +684,7 @@
    "cents": 2499,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "quest-protein-puffs-cheddar-8pack": {
    "host": "www.questnutrition.com",
@@ -693,7 +693,7 @@
    "cents": 1049,
    "was": null,
    "soldOut": true,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "quest-protein-cookie-chocolate-chip-12pack": {
    "host": "www.questnutrition.com",
@@ -702,7 +702,7 @@
    "cents": 3299,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "the-only-bean-roasted-edamame-sea-salt-10pack": {
    "host": "theonlybean.com",
@@ -711,7 +711,7 @@
    "cents": 1890,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "legendary-foods-protein-pastry-9pack": {
    "host": "eatlegendary.com",
@@ -720,7 +720,7 @@
    "cents": 3749,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "magic-spoon-protein-cereal": {
    "host": "magicspoon.com",
@@ -729,7 +729,7 @@
    "cents": 3900,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "ghost-protein-cereal-peanut-butter-10-8oz": {
    "host": "www.ghostlifestyle.com",
@@ -738,7 +738,7 @@
    "cents": 999,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "wilde-chicken-chips-himalayan-salt-8pack": {
    "host": "wildebrands.com",
@@ -747,7 +747,7 @@
    "cents": 2800,
    "was": null,
    "soldOut": true,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "pb2-original-powdered-peanut-butter-16oz": {
    "host": "pb2foods.com",
@@ -756,7 +756,7 @@
    "cents": 1999,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "judees-dried-egg-white-protein-2lb": {
    "host": "judeesfromscratch.com",
@@ -765,7 +765,7 @@
    "cents": 6544,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "anthonys-vital-wheat-gluten-4lb": {
    "host": "anthonysgoods.com",
@@ -774,7 +774,7 @@
    "cents": 2629,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "clif-builders-chocolate-12pack": {
    "host": "shop.clifbar.com",
@@ -783,7 +783,7 @@
    "cents": 2290,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "orgain-30-g-protein-shake-chocolate-fudge": {
    "host": "orgain.com",
@@ -792,7 +792,7 @@
    "cents": 3599,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "pure-protein-complete-protein-shake-rich-chocolate": {
    "host": "www.pureprotein.com",
@@ -801,7 +801,7 @@
    "cents": 3899,
    "was": null,
    "soldOut": true,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "quest-45-g-protein-milkshake-chocolate": {
    "host": "www.questnutrition.com",
@@ -810,7 +810,7 @@
    "cents": 5699,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "quest-stacks-protein-bar-cinnamon-brown-sugar": {
    "host": "www.questnutrition.com",
@@ -819,7 +819,7 @@
    "cents": 3549,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "slate-milk-ultra-protein-shake-vanilla-42-g": {
    "host": "slatemilk.com",
@@ -828,7 +828,7 @@
    "cents": 4999,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "c4-sparkling-protein-strawberry-watermelon-20-g": {
    "host": "cellucor.com",
@@ -837,7 +837,7 @@
    "cents": 3799,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "nutricost-whey-protein-isolate-unflavored": {
    "host": "nutricost.com",
@@ -846,7 +846,7 @@
    "cents": 13797,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "nutricost-casein-protein-unflavored": {
    "host": "nutricost.com",
@@ -855,7 +855,7 @@
    "cents": 8297,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "nutricost-organic-pea-protein-isolate-unflavored": {
    "host": "nutricost.com",
@@ -864,7 +864,7 @@
    "cents": 6997,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "rule-1-whey-protein-chocolate-fudge": {
    "host": "www.ruleoneproteins.com",
@@ -873,7 +873,7 @@
    "cents": 10999,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "muscletech-nitro-tech-100-whey-gold-double-rich-chocolate": {
    "host": "www.muscletech.com",
@@ -882,7 +882,7 @@
    "cents": 8799,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "naked-nutrition-egg-white-protein-unflavored": {
    "host": "nakednutrition.com",
@@ -891,7 +891,7 @@
    "cents": 7999,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "seeq-clear-protein-mango-pineapple": {
    "host": "seeqsupply.com",
@@ -900,7 +900,7 @@
    "cents": 5400,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "orgain-organic-protein-50-superfoods-vanilla-bean": {
    "host": "orgain.com",
@@ -909,7 +909,7 @@
    "cents": 4499,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "orgain-organic-plant-protein-30-g-vanilla": {
    "host": "orgain.com",
@@ -918,7 +918,7 @@
    "cents": 4499,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "built-puff-protein-bar-brownie-batter": {
    "host": "built.com",
@@ -927,7 +927,7 @@
    "cents": 2549,
    "was": 2999,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "chomps-original-chicken-sticks": {
    "host": "chomps.com",
@@ -936,7 +936,7 @@
    "cents": 2560,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "archer-mini-beef-sticks-original": {
    "host": "countryarcher.com",
@@ -947,7 +947,7 @@
    "cents": 2799,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "khloud-protein-popcorn-white-cheddar": {
    "host": "khloudfoods.com",
@@ -956,7 +956,7 @@
    "cents": 5800,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "banza-chickpea-pasta-penne": {
    "host": "www.eatbanza.com",
@@ -965,7 +965,7 @@
    "cents": 2999,
    "was": null,
    "soldOut": false,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   }
  }
 }

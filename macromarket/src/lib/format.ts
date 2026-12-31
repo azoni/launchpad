@@ -19,6 +19,9 @@ export function grams(g: number): string {
   return `${(g >= 20 ? Math.round(g) : Math.round(g * 10) / 10).toLocaleString("en-US")}\u00a0g`;
 }
 
+/** A name or a size in which a number keeps its unit on the same line: "Shake, 32 g", "12-pack, 11 oz" */
+export const unbroken = (text: string) => text.replace(/(\d) (?=(?:g|oz|lb|ct)\b)/g, "$1\u00a0");
+
 /** "1,776" for a sentence that says "grams" */
 export const whole = (n: number) => Math.round(n).toLocaleString("en-US");
 

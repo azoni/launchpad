@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { afterEach, mock, test } from "node:test";
 import { guard } from "@/lib/access";
-import { amazonLink } from "@/lib/amazon/asin";
+import { amazonLink } from "@/lib/catalog/order";
 import { refreshLists, type ListPrice, type ListSnapshot } from "@/lib/market/lists";
 import { quoteOf, refreshAmazon } from "@/lib/market/amazon";
 import { A_DAY, allow } from "@/lib/rateLimit";
@@ -91,13 +91,27 @@ test("work that takes too long counts as failed", async () => {
   await assert.rejects(within(1000, Promise.reject(new Error("refused"))), /refused/);
 });
 
-test("links to Amazon carry our tag; fresh food, store brands and old products get none", () => {
+test("everything one can order has a link with our tag; store brands and old products get none", () => {
+  let wholeFoods = 0;
   for (const i of shop.byId.values()) {
     const link = amazonLink(i);
-    if (i.gone || i.soldAt) assert.equal(link, null, i.id);
-    if (link) assert.equal(new URL(link.url).searchParams.get("tag"), "macromarket-20", i.id);
+    if (i.gone || i.soldAt) {
+      assert.equal(link, null, i.id);
+      continue;
+    }
+    assert.ok(link, `${i.id} has no way to Amazon`);
+    for (const url of [link.url, link.wholeFoods]) if (url) assert.equal(new URL(url).searchParams.get("tag"), "macromarket-20", i.id);
+    if (link.exact) assert.equal(link.words, null, i.id);
+    // two to nine plain words: no brackets, commas or pack sizes in ounces that would spoil a search
+    else assert.match(link.words!, /^[\p{L}\d][\p{L}\d%+'. -]{3,75}$/u, i.id);
+    if (!link.wholeFoods) continue;
+    wholeFoods++;
+    assert.equal(i.brand, null, `${i.id}: Whole Foods is for plain foods`);
+    assert.equal(new URL(link.wholeFoods).searchParams.get("i"), "wholefoods", i.id);
   }
-  assert.equal(amazonLink(shop.byId.get("chicken-breast-boneless-skinless")!), null);
+  assert.equal(wholeFoods, 27, "a food on the Whole Foods list is not in the catalog");
+  const breast = amazonLink(shop.byId.get("chicken-breast-boneless-skinless")!)!;
+  assert.deepEqual([breast.exact, breast.fresh, breast.words], [false, true, "boneless skinless chicken breast"]);
 });
 
 test("the admin routes open for the key in the header only", () => {

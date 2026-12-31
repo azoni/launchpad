@@ -63,7 +63,7 @@ export default async function AboutPage() {
     },
     {
       what: "Amazon",
-      from: "Amazon lets a site show its prices only through its own data service, and only while they are fresh. Where we have none, we tell you which price would be a deal and link to the page where Amazon shows today's.",
+      from: "Amazon lets a site show its prices only through its own data service, and only while they are fresh. So we tell you which price would be a deal, or what stores charge, and link to the page where Amazon shows its own.",
       age: "Shown on Amazon",
     },
   ];
@@ -231,8 +231,7 @@ export default async function AboutPage() {
               <Link href="/disclosure" className="link">
                 how that works
               </Link>{" "}
-              has its own page. No maker pays to be listed or to stand higher. The order of every list comes from the prices, and the foods at the top are often the ones we earn nothing
-              on.
+              has its own page. No maker pays to be listed or to stand higher. The order of every list comes from the prices, whether we have a link for a product or not.
             </p>
             <p>
               The prices are free to use. The{" "}

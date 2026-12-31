@@ -1,4 +1,4 @@
-import { amazonLink } from "@/lib/amazon/asin";
+import { amazonLink } from "@/lib/catalog/order";
 import { clubSales } from "@/lib/catalog/clubs";
 import { dayData } from "@/lib/catalog/day";
 import type { Portion } from "@/lib/catalog/portions";

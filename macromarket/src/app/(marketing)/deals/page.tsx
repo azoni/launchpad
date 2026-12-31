@@ -8,14 +8,15 @@ import { Verdict } from "@/components/price/Verdict";
 import { Crumbs } from "@/components/site/Crumbs";
 import { Questions } from "@/components/site/Questions";
 import { Sources } from "@/components/site/Sources";
+import { cardsOf } from "@/lib/catalog/cards";
 import { CATEGORY } from "@/lib/catalog/categories";
 import { CLUBS, clubSales, dealPrice } from "@/lib/catalog/clubs";
 import { dealLines, KNOWN } from "@/lib/catalog/deals";
 import type { Priced } from "@/lib/catalog/prices";
 import { averagesOf, getShop, weekOf } from "@/lib/catalog/shop";
-import { cardsOf, makerLink, shortName } from "@/lib/catalog/words";
+import { makerLink, shortName } from "@/lib/catalog/words";
 import { judge } from "@/lib/catalog/yardstick";
-import { dayName, dollars, shortDay, unitPrice, whole, wholeDollars } from "@/lib/format";
+import { dayName, dollars, shortDay, unbroken, unitPrice, whole, wholeDollars } from "@/lib/format";
 import { listJsonLd, pageMeta, type Question } from "@/lib/seo";
 
 export const revalidate = 3600;
@@ -85,14 +86,68 @@ export default async function DealsPage() {
         <Crumbs trail={[{ name: "Deals", path: "/deals" }]} />
         <h1 className="mt-2 text-title">Protein deals</h1>
         <p className="prose-width mt-4 text-[1.15rem]">
+          Amazon changes its prices all day long. Here is the price at which well-known powders, bars and shakes become a deal there.
           {bestWhey
-            ? `The best one right now: ${bestWhey.brand} ${bestWhey.name}, for ${dollars(bestWhey.sale.cents)} at ${bestWhey.store}. That is ${unitPrice(bestWhey.per10)} for 10 grams of protein. `
+            ? ` The best sale elsewhere right now: ${bestWhey.brand} ${bestWhey.name}, for ${dollars(bestWhey.sale.cents)} at ${bestWhey.store}, or ${unitPrice(bestWhey.per10)} for 10 grams of protein.`
             : ""}
-          Below: what else is on sale, and the price at which well-known products become a deal on Amazon.
         </p>
       </div>
 
       <div className="wrap stack mt-12">
+        <section aria-labelledby="amazon">
+          <h2 id="amazon" className="text-head">
+            What to pay on Amazon
+          </h2>
+          <div className="prose-width mt-3 grid gap-3">
+            <p>
+              Open the link, check that the size is the one named here, and look at the price. At this price or below it is a deal: the protein costs no more than at Costco or Sam's
+              Club on an ordinary day, and at least a tenth less than the maker itself asks.
+            </p>
+            <AmazonNote />
+          </div>
+          <div className="mt-7 grid items-start gap-x-10 gap-y-10 lg:grid-cols-2">
+            {aisles.map(({ kind, lines }) => (
+              <div key={kind.slug}>
+                <DealTable
+                  lines={lines}
+                  caption={`Deal prices for ${kind.name.toLowerCase()} on Amazon`}
+                  head={<h3 className="text-sub text-ink">{kind.short}</h3>}
+                  source="deals"
+                />
+                <p className="mt-2">
+                  <Link href={`/category/${kind.slug}`} className="link inline-block py-2">
+                    All {kind.name.toLowerCase()}
+                  </Link>
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section aria-labelledby="less">
+          <h2 id="less" className="text-head">
+            How to pay less on Amazon
+          </h2>
+          <ul className="mt-5 grid gap-x-14 gap-y-7 md:grid-cols-3">
+            <li className="border-t border-line pt-3">
+              <h3 className="text-sub">Tick the coupon box</h3>
+              <p className="mt-2">Some products have a coupon under the price. It only counts when you tick it before you add the product to the cart.</p>
+            </li>
+            <li className="border-t border-line pt-3">
+              <h3 className="text-sub">Subscribe, then decide</h3>
+              <p className="mt-2">
+                Subscribe & Save takes a few percent off, and up to 15 percent when five or more products arrive in one delivery. You can cancel after the first one ships.
+              </p>
+            </li>
+            <li className="border-t border-line pt-3">
+              <h3 className="text-sub">Read the size again</h3>
+              <p className="mt-2">
+                Packs shrink. Dymatize ISO 100 went from 1.6 to 1.43 lb, and Ripple's shake from 12 to 11 oz at the same $37.99 a dozen. Our price is for the size named in the table.
+              </p>
+            </li>
+          </ul>
+        </section>
+
         {sales.length > 0 && (
           <section aria-labelledby="clubs">
             <h2 id="clubs" className="text-head">
@@ -162,60 +217,6 @@ export default async function DealsPage() {
           </section>
         )}
 
-        <section aria-labelledby="amazon">
-          <h2 id="amazon" className="text-head">
-            What to pay on Amazon
-          </h2>
-          <div className="prose-width mt-3 grid gap-3">
-            <p>
-              Open the link, check that the size is the one named here, and look at the price. At this price or below it is a deal: the protein costs no more than at Costco or Sam's
-              Club on an ordinary day, and at least a tenth less than the maker itself asks.
-            </p>
-            <AmazonNote />
-          </div>
-          <div className="mt-7 grid items-start gap-x-10 gap-y-10 lg:grid-cols-2">
-            {aisles.map(({ kind, lines }) => (
-              <div key={kind.slug}>
-                <DealTable
-                  lines={lines}
-                  caption={`Deal prices for ${kind.name.toLowerCase()} on Amazon`}
-                  head={<h3 className="text-sub text-ink">{kind.short}</h3>}
-                  source="deals"
-                />
-                <p className="mt-2">
-                  <Link href={`/category/${kind.slug}`} className="link inline-block py-2">
-                    All {kind.name.toLowerCase()}
-                  </Link>
-                </p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section aria-labelledby="less">
-          <h2 id="less" className="text-head">
-            How to pay less on Amazon
-          </h2>
-          <ul className="mt-5 grid gap-x-14 gap-y-7 md:grid-cols-3">
-            <li className="border-t border-line pt-3">
-              <h3 className="text-sub">Tick the coupon box</h3>
-              <p className="mt-2">Some products have a coupon under the price. It only counts when you tick it before you add the product to the cart.</p>
-            </li>
-            <li className="border-t border-line pt-3">
-              <h3 className="text-sub">Subscribe, then decide</h3>
-              <p className="mt-2">
-                Subscribe & Save takes a few percent off, and up to 15 percent when five or more products arrive in one delivery. You can cancel after the first one ships.
-              </p>
-            </li>
-            <li className="border-t border-line pt-3">
-              <h3 className="text-sub">Read the size again</h3>
-              <p className="mt-2">
-                Packs shrink. Dymatize ISO 100 went from 1.6 to 1.43 lb, and Ripple's shake from 12 to 11 oz at the same $37.99 a dozen. Our price is for the size named in the table.
-              </p>
-            </li>
-          </ul>
-        </section>
-
         {makers.length > 0 && (
           <section aria-labelledby="makers">
             <h2 id="makers" className="text-head">
@@ -243,7 +244,7 @@ export default async function DealsPage() {
                     <tr key={item.id}>
                       <th scope="row">
                         <Link href={`/food/${item.id}`} className="link font-bold">
-                          {shortName(item)}
+                          {unbroken(shortName(item))}
                         </Link>
                         <span className="block text-[0.92rem] text-ink-soft">
                           <a href={link.href} rel="noopener" className="underline underline-offset-2">
@@ -281,7 +282,12 @@ export default async function DealsPage() {
           </p>
         </div>
         <div className="wrap">
-          <FoodCards cards={cardsOf(groceries, 4, week.running)} label={week.running ? "The cheapest protein in this week's supermarket ads" : "The cheapest groceries at US average prices"} />
+          <AmazonNote className="prose-width mb-6" fresh />
+          <FoodCards
+            cards={cardsOf(groceries, 4, week.running ? "week" : "usual")}
+            label={week.running ? "The cheapest protein in this week's supermarket ads" : "The cheapest groceries at US average prices"}
+            source="deals"
+          />
         </div>
       </section>
 

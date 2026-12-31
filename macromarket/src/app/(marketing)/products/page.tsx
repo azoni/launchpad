@@ -26,8 +26,8 @@ export default async function ProductsPage() {
       <Crumbs trail={[{ name: "Products", path: "/products" }]} />
       <h1 className="mt-2 text-title">All products</h1>
       <p className="prose-width mt-4 text-[1.15rem]">
-        {shop.items.length} foods and products, the cheapest protein first. Groceries carry the US average price, packaged products the maker's own list price. Where there is
-        none, the last column says at which price the pack is a deal.
+        {shop.items.length} foods and products, the cheapest protein first. You start with powders, bars and shakes; choose another aisle for meat, eggs, beans and the rest. Prices are
+        the maker's own, or the US average for groceries. Where there is none, the last column says at which price the pack is a deal.
       </p>
       <AmazonNote className="prose-width mt-3 mb-7" />
       <ProductFinder rows={shop.items.map((i) => rowOf(i, shop))} aisles={CATEGORIES.map(({ slug, short }) => ({ slug, name: short }))} />

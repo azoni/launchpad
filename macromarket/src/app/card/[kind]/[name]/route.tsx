@@ -2,11 +2,12 @@ import type { ReactElement } from "react";
 import { articleBySlug } from "@/articles";
 import { categoryOf } from "@/lib/catalog/categories";
 import { pairBySlug, pairItems } from "@/lib/catalog/compare";
+import { dealLines, ON_PICTURE } from "@/lib/catalog/deals";
 import { listBySlug, rankList } from "@/lib/catalog/lists";
 import type { Priced } from "@/lib/catalog/prices";
 import { averagesOf, getShop, weekOf, type Shop } from "@/lib/catalog/shop";
 import { packSize, payAtMost, priceText, rowOf, rowsOf, shortName } from "@/lib/catalog/words";
-import { grams, unitPrice, whole } from "@/lib/format";
+import { grams, unitPrice, whole, wholeDollars } from "@/lib/format";
 import { BESIDE, BESIDE_TITLE, draw, HALF, ListCard, loadPhoto, PairCard, PIN, POST, Poster, posterCut, ProductCard, TitleCard, type Row } from "@/lib/og";
 import { AISLE_PHOTO, foodPhoto, GUIDE_PHOTO, LIST_PHOTO, PAGE_PHOTO, type Photo } from "@/lib/photos";
 import { pinById } from "@/lib/pins";
@@ -96,14 +97,15 @@ const TITLES: Record<string, string> = {
 };
 
 function page(name: string, shop: Shop) {
-  if (name === "home" || name === "this-week") {
+  if (name === "home") {
+    const rows = ON_PICTURE.flatMap(([id, words]) => dealLines(shop, [id]).map(({ deal }) => ({ name: words, value: wholeDollars(deal) })));
+    return listCard("What to pay for protein powder, bars and shakes", "at this price or less it is a deal", rows, PAGE_PHOTO.home);
+  }
+  if (name === "this-week") {
     const { running, lines } = weekOf(shop);
     const items = lines.length ? lines.map((a) => a.item) : averagesOf(shop);
-    const rows = rowsOf(items, 4, lines.length > 0);
     const note = running ? WEEK : lines.length ? "for 10 grams of protein, in the last ads" : USUAL;
-    return name === "home"
-      ? listCard("What protein costs", note, rows, PAGE_PHOTO.home)
-      : listCard(running ? "The cheapest protein this week" : "The cheapest protein in the ads", note, rows, foodPhoto(items[0].id) ?? PAGE_PHOTO.home);
+    return listCard(running ? "The cheapest protein this week" : "The cheapest protein in the ads", note, rowsOf(items, 4, lines.length > 0), foodPhoto(items[0].id) ?? PAGE_PHOTO["this-week"]);
   }
   return TITLES[name] ? titleCard(TITLES[name], PAGE_PHOTO[name]) : null;
 }
@@ -157,7 +159,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ kind: stri
       head: "10 g of protein",
       rows: rowsOf(items, 5, true),
       note: weekNote(shop),
-      photos: [foodPhoto(items[0].id) ?? PAGE_PHOTO.home],
+      photos: [foodPhoto(items[0].id) ?? PAGE_PHOTO["this-week"]],
     });
   }
 

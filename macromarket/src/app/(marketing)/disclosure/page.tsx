@@ -19,7 +19,8 @@ export default function DisclosurePage() {
           title: "Which links",
           text: (
             <p>
-              Every button and link that leads to Amazon. Links to makers' own shops, to Costco or Sam's Club and to our sources earn nothing.
+              Every button and link that leads to Amazon, and those to Whole Foods, whose online store is a part of Amazon. Links to makers' own shops, to Costco or Sam's Club and to our
+              sources earn nothing.
             </p>
           ),
         },
@@ -32,7 +33,7 @@ export default function DisclosurePage() {
                 <Link href="/about" className="link">
                   anyone can check it
                 </Link>
-                . Groceries lead most lists, and we earn nothing on those.
+                . The sum does not know whether a product has a link.
               </p>
               <p>No maker pays us, sends us free products or sees a page before it is published.</p>
             </>

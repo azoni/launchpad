@@ -10,13 +10,12 @@ import { PackCredit, Photo } from "@/components/photo/Photo";
 import { Checker } from "@/components/price/Checker";
 import { DealCards } from "@/components/price/DealCards";
 import { LineChart } from "@/components/price/LineChart";
+import { cardsOf } from "@/lib/catalog/cards";
 import { checkData } from "@/lib/catalog/check";
-import { clubSales } from "@/lib/catalog/clubs";
-import { BEST_KNOWN, dealLines, KNOWN } from "@/lib/catalog/deals";
+import { BEST_KNOWN, dealLines, FRESH_KNOWN, KNOWN } from "@/lib/catalog/deals";
 import { historyOf } from "@/lib/catalog/history";
-import { anchors, averagesOf, getShop, weekOf } from "@/lib/catalog/shop";
-import { cardsOf } from "@/lib/catalog/words";
-import { dayName, dayRange, dollars, monthName, shortDay, unitPrice } from "@/lib/format";
+import { anchors, getShop, weekOf } from "@/lib/catalog/shop";
+import { dayName, dollars } from "@/lib/format";
 import { GUIDE_PHOTO } from "@/lib/photos";
 import { SITE } from "@/lib/site";
 
@@ -24,34 +23,23 @@ export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: { absolute: SITE.title },
-  description: SITE.description,
+  description:
+    "What to pay for protein powder, bars and shakes on Amazon, and what 10 grams of protein cost in chicken, eggs, beans and hundreds of other foods. Updated every week.",
   alternates: { canonical: "/" },
 };
 
 export default async function HomePage() {
   const shop = await getShop();
-  const { ads, bls } = shop.market;
   const { running, lines } = weekOf(shop);
   const { breast } = anchors(shop);
   const breastAd = breast.lastAd;
-  // this week's ads; the last ones until the next survey is out; average prices if there is none
-  const hero = lines.length
-    ? {
-        title: running ? "What protein costs this week" : "What protein costs",
-        cards: cardsOf(lines.map((l) => l.item), 6, true),
-        label: `The cheapest protein in ${running ? "this week's" : "the last"} supermarket ads`,
-        note: `The cheapest in the ads of ${ads.outlets.toLocaleString("en-US")} US supermarkets, ${dayRange(ads.from, ads.to)}, average prices from the USDA.${running ? "" : " New ones usually come out on Friday."}`,
-        href: "/this-week",
-        more: running ? `All ${lines.length} foods on sale this week` : `All ${lines.length} foods from those ads`,
-      }
-    : {
-        title: "What protein costs",
-        cards: cardsOf(averagesOf(shop), 6),
-        label: "The cheapest protein at US average prices",
-        note: `The cheapest at US average prices for ${monthName(bls.latest)}, from the Bureau of Labor Statistics.`,
-        href: "/price-index",
-        more: "All groceries by price",
-      };
+  const priced = cardsOf(
+    FRESH_KNOWN.map((id) => shop.byId.get(id)!),
+    FRESH_KNOWN.length,
+    "now",
+  );
+  // only the ads have a price for some of them: without ads one row is full, two are not
+  const fresh = priced.slice(0, priced.length < FRESH_KNOWN.length ? 4 : undefined).sort((a, b) => a.cents - b.cents);
   const history = historyOf(
     shop.market.bls,
     [{ id: "ground-beef", name: "Ground beef" }, { id: "chicken-breast", name: "Chicken breast" }, { id: "eggs", name: "Eggs" }, { id: "dried-beans", name: "Dried beans" }],
@@ -60,7 +48,6 @@ export default async function HomePage() {
 
   const deals = dealLines(shop, BEST_KNOWN);
   const dealCount = KNOWN.reduce((sum, { ids }) => sum + dealLines(shop, ids).length, 0);
-  const [sale] = clubSales();
 
   const old = articleBySlug("food-prices-1942-and-now")!;
   const guides = SUBJECTS.flatMap((s) => s.articles.filter((a) => a !== old).slice(0, 2)).slice(0, 5);
@@ -68,10 +55,10 @@ export default async function HomePage() {
   return (
     <>
       <section className="wrap pt-8 sm:pt-12">
-        <FoodCards cards={hero.cards} label={hero.label}>
-          <h1 className="text-hero">{hero.title}</h1>
+        <DealCards lines={deals} source="home" label="Protein on Amazon, and the price to pay">
+          <h1 className="text-hero">What to pay for protein on Amazon</h1>
           <p className="mt-4 max-w-xl text-[1.12rem] sm:text-[1.2rem]">
-            We work out the price of 10 grams of protein for {shop.items.length} foods, powders and bars, so you can compare a chicken with a tub of whey.
+            We work out what 10 grams of protein cost in {shop.items.length} foods, powders and bars, and at which price a pack is a deal. The buttons show you what Amazon asks today.
           </p>
           <form action="/products" role="search" className="mt-6 flex max-w-xl gap-2.5">
             <label htmlFor="q" className="sr-only">
@@ -82,36 +69,33 @@ export default async function HomePage() {
               Search
             </button>
           </form>
-        </FoodCards>
-        <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-          <Link href={hero.href} className="btn btn-plain">
-            {hero.more}
-          </Link>
-          <p className="max-w-2xl flex-1 basis-80 text-[0.95rem] text-ink-soft">{hero.note}</p>
-        </div>
-      </section>
-
-      <section className="wrap mt-16 sm:mt-24" aria-labelledby="amazon">
-        <h2 id="amazon" className="text-title">
-          What to pay on Amazon
-        </h2>
-        <p className="prose-width mt-3">
-          Amazon changes its prices all day long. At this price or below it is a deal: the protein then costs no more than at Costco or Sam's Club on an ordinary day. Open the
-          link and see where the price stands today.
-        </p>
-        <AmazonNote className="prose-width mt-2" />
-        <DealCards lines={deals} source="home" className="mt-7" />
-        <PackCredit many className="mt-5" />
-        <div className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-4">
+        </DealCards>
+        <div className="mt-8 flex flex-wrap items-start gap-x-6 gap-y-4">
           <Link href="/deals" className="btn btn-plain">
             All {dealCount} deal prices
           </Link>
-          {sale && (
+          <div className="grid max-w-2xl flex-1 basis-80 gap-1.5">
             <p>
-              On sale until {shortDay(sale.sale.until)}: {sale.brand} {sale.name}, {dollars(sale.sale.cents)} at {sale.store}, or {unitPrice(sale.per10)} for 10 grams.
+              At this price or below, the protein costs no more than at Costco or Sam's Club on an ordinary day. Amazon changes its prices all day long, so look before you buy.
             </p>
-          )}
+            <AmazonNote />
+            <PackCredit many />
+          </div>
         </div>
+      </section>
+
+      <section className="wrap mt-16 sm:mt-24" aria-labelledby="fresh">
+        <h2 id="fresh" className="text-title">
+          Fresh food, from Amazon or Whole Foods
+        </h2>
+        <p className="prose-width mt-3">
+          Both deliver chicken, eggs and milk in many towns. The prices here are from ordinary stores, so you can tell whether delivery is worth it.
+        </p>
+        <AmazonNote className="prose-width mt-2" fresh />
+        <FoodCards cards={fresh} label="Fresh food and what stores charge for it" source="home" className="mt-7" />
+        <Link href={lines.length ? "/this-week" : "/price-index"} className="btn btn-plain mt-6">
+          {running ? `All ${lines.length} foods on sale this week` : lines.length ? `All ${lines.length} foods from the last supermarket ads` : "All groceries by price"}
+        </Link>
       </section>
 
       <section className="wrap mt-16 sm:mt-24" aria-labelledby="aisles">

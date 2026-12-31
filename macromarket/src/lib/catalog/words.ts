@@ -1,25 +1,24 @@
-import type { FoodCard } from "@/components/photo/FoodCards";
 import type { Row } from "@/lib/og";
 import { dollars, grams, monthName, shortDay, unitPrice, whole, wholeDollars } from "@/lib/format";
 import { shopUrl } from "@/lib/market/lists";
-import { foodPhoto } from "@/lib/photos";
 import { CATEGORY } from "./categories";
 import { clubPrice, dealPrice, roundDown } from "./clubs";
 import type { Price, Priced } from "./prices";
 import { fullName, kcalPer10 } from "./products";
 import type { Shop } from "./shop";
+import type { Product } from "./types";
 import { judge, type Level } from "./yardstick";
 
 /** How prices and products are put into words, the same way on every page. */
 
 /** "Quest Protein Bar, Cookies & Cream" without the pack size in brackets */
-export const shortName = (item: Priced) => fullName(item).replace(/\s*\([^)]*\)$/, "");
+export const shortName = (item: Product) => fullName(item).replace(/\s*\([^)]*\)$/, "");
 
 /** "a 32 oz tub", "an 8 oz block"; "18 eggs" stays */
 const withArticle = (size: string) => (/(bag|tub|carton|can|block|pack)$/.test(size) ? `${/^(8|11|18)\b/.test(size) ? "an" : "a"} ${size}` : size);
 
 /** In a sentence: "boneless chicken breast" for "Chicken breast, boneless". Brands stay as they are. */
-export function spoken(item: Priced, container = true): string {
+export function spoken(item: Product, container = true): string {
   const name = shortName(item);
   if (item.brand) return name;
   const [head, ...rest] = name.split(", ");
@@ -93,22 +92,8 @@ export function payAtMost(item: Priced, shop: Shop): { cents: number; text: stri
   return { cents: good, text: wholeDollars(good), store: null };
 }
 
-/** Foods with a photo and a price, no photo twice. `week` shows this week's ad price instead of the usual one; the heading says so. */
-export function cardsOf(items: Priced[], count: number, week = false): FoodCard[] {
-  const seen = new Set<string>();
-  return items
-    .flatMap((item): FoodCard[] => {
-      const price = week ? item.ad : item.price;
-      const photo = foodPhoto(item.id);
-      if (!price || !photo || seen.has(photo.id)) return [];
-      seen.add(photo.id);
-      return [{ href: `/food/${item.id}`, photo, name: shortName(item), cents: price.per10, note: week && !price.over ? priceShort(price, item) : priceText(price, item) }];
-    })
-    .slice(0, count);
-}
-
 /** What it costs, short: "$4.02 a pound", "$35.49 list price" */
-const priceShort = (price: Price, item: Priced) => (price.kind === "maker" ? `${dollars(price.cents)} list price` : perUnit(price.cents, bought(price, item)));
+export const priceShort = (price: Price, item: Priced) => (price.kind === "maker" ? `${dollars(price.cents)} list price` : perUnit(price.cents, bought(price, item)));
 
 /** A product as one line of a table on a picture; none without a price. */
 export function rowOf(item: Priced, week = false): Row[] {

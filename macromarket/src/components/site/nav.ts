@@ -1,8 +1,8 @@
 export const MAIN_NAV = [
-  { href: "/this-week", label: "This week" },
   { href: "/deals", label: "Deals" },
-  { href: "/checker", label: "Price checker" },
   { href: "/products", label: "Products" },
+  { href: "/this-week", label: "This week" },
+  { href: "/checker", label: "Price checker" },
   { href: "/price-index", label: "Price index" },
   { href: "/blog", label: "Guides" },
 ];
@@ -11,10 +11,10 @@ export const FOOT_NAV = [
   {
     title: "Prices",
     links: [
+      { href: "/deals", label: "Deals on Amazon" },
       { href: "/this-week", label: "This week's supermarket ads" },
       { href: "/checker", label: "Price checker" },
       { href: "/price-index", label: "Price index and data" },
-      { href: "/deals", label: "Deals on Amazon" },
     ],
   },
   {

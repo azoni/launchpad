@@ -4,7 +4,7 @@ import { trackEvent } from "@/lib/analytics/posthog";
 import { cn } from "@/lib/utils";
 
 /** Where on the site a click came from. */
-export type ClickSource = "detail" | "category" | "compare" | "collection" | "deals" | "products" | "guide" | "coach" | "home" | "checker";
+export type ClickSource = "detail" | "category" | "compare" | "collection" | "deals" | "week" | "products" | "guide" | "coach" | "home" | "checker";
 
 /**
  * A link to Amazon with our partner tag. It never states a price: Amazon does, on the other side.
@@ -14,6 +14,7 @@ export function BuyButton({
   asin,
   href,
   source,
+  store = "amazon",
   children,
   className,
   plain = false,
@@ -23,6 +24,8 @@ export function BuyButton({
   asin: string | null;
   href: string;
   source: ClickSource;
+  /** Whole Foods has a store of its own on Amazon */
+  store?: "amazon" | "wholefoods";
   children: React.ReactNode;
   className?: string;
   /** a link in a table instead of a button */
@@ -32,8 +35,8 @@ export function BuyButton({
 }) {
   function count() {
     try {
-      trackEvent("affiliate_click", { slug, asin, source });
-      const body = JSON.stringify({ slug, asin, source });
+      trackEvent("affiliate_click", { slug, asin, source, store });
+      const body = JSON.stringify({ slug, asin, source, store });
       if (!navigator.sendBeacon?.("/api/click", new Blob([body], { type: "application/json" }))) {
         fetch("/api/click", { method: "POST", body, keepalive: true }).catch(() => {});
       }

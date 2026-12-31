@@ -10,13 +10,14 @@ import { Levels } from "@/components/price/Levels";
 import { ProductTable } from "@/components/product/ProductTable";
 import { Crumbs } from "@/components/site/Crumbs";
 import { Questions } from "@/components/site/Questions";
+import { cardsOf } from "@/lib/catalog/cards";
 import { CATEGORIES, categoryOf } from "@/lib/catalog/categories";
 import { LISTS } from "@/lib/catalog/lists";
 import { categoryQuestions } from "@/lib/catalog/questions";
 import { perOne } from "@/lib/catalog/prices";
 import { rowOf } from "@/lib/catalog/rows";
 import { getShop } from "@/lib/catalog/shop";
-import { cardsOf, perUnit, shortName, spoken } from "@/lib/catalog/words";
+import { perUnit, shortName, spoken } from "@/lib/catalog/words";
 import { unitPrice } from "@/lib/format";
 import { AISLE_PHOTO } from "@/lib/photos";
 import { listJsonLd, pageMeta } from "@/lib/seo";
@@ -52,7 +53,7 @@ export default async function CategoryPage({ params }: Props) {
   const onSale = items.filter((i) => i.ad).sort((a, b) => a.ad!.per10 - b.ad!.per10);
   // fresh food: what stores advertise this week; everything else: the cheapest list prices
   const week = onSale.length >= 4;
-  const cards = week ? cardsOf(onSale, 8, true) : cardsOf(items, 8);
+  const cards = week ? cardsOf(onSale, 8, "week") : cardsOf(items, 8);
   const best = week ? onSale[0] : items.find((i) => i.price);
   const lead = week
     ? "The cheapest in this week's supermarket ads is "
@@ -101,7 +102,8 @@ export default async function CategoryPage({ params }: Props) {
             <h2 id="cheapest" className="text-head">
               {week ? "Cheapest in this week's supermarket ads" : "Cheapest in this aisle"}
             </h2>
-            <FoodCards cards={cards} label={week ? "Cheapest in this week's supermarket ads" : "Cheapest protein in this aisle"} className="mt-5" />
+            <AmazonNote className="prose-width mt-2" fresh={cards.some((card) => card.wholeFoods)} />
+            <FoodCards cards={cards} label={week ? "Cheapest in this week's supermarket ads" : "Cheapest protein in this aisle"} source="category" className="mt-5" />
           </section>
         )}
         {y && (
@@ -135,7 +137,7 @@ export default async function CategoryPage({ params }: Props) {
                   : "Products without an official average or a maker's own price stand at the end."}
             </p>
           )}
-          {rows.some((r) => r.asin) && <AmazonNote className="prose-width mt-2" />}
+          {cards.length < 4 && rows.some((r) => r.asin || r.find) && <AmazonNote className="prose-width mt-2" />}
           <ProductTable rows={rows} caption={`${c.name}, cheapest protein first`} source="category" className="mt-5" />
         </section>
 

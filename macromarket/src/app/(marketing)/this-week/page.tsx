@@ -1,12 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AmazonNote } from "@/components/AmazonNote";
 import { JsonLd } from "@/components/JsonLd";
+import { OrderLinks } from "@/components/OrderLinks";
 import { FoodCards } from "@/components/photo/FoodCards";
 import { Crumbs } from "@/components/site/Crumbs";
 import { Questions } from "@/components/site/Questions";
+import { cardsOf } from "@/lib/catalog/cards";
+import { amazonLink } from "@/lib/catalog/order";
 import { perOne, type Priced } from "@/lib/catalog/prices";
 import { averagesOf, getShop, weekOf } from "@/lib/catalog/shop";
-import { capital, cardsOf, perUnit, spoken } from "@/lib/catalog/words";
+import { capital, perUnit, spoken } from "@/lib/catalog/words";
 import { dayName, dayRange, dollars, monthName, shortDay, unitPrice } from "@/lib/format";
 import type { Food } from "@/lib/market/foods";
 import { listJsonLd, pageMeta, type Question } from "@/lib/seo";
@@ -97,7 +101,8 @@ async function NoAds() {
         </p>
       </div>
       <div className="wrap mt-8">
-        <FoodCards cards={cardsOf(items, 8)} label="The cheapest groceries at US average prices" />
+        <AmazonNote className="prose-width mb-6" fresh />
+        <FoodCards cards={cardsOf(items, 8)} label="The cheapest groceries at US average prices" source="week" />
       </div>
       <p className="wrap mt-8">
         <Link href="/price-index" className="btn btn-solid">
@@ -160,7 +165,10 @@ export default async function ThisWeekPage() {
       </div>
 
       <div className="wrap stack mt-8">
-        <FoodCards cards={cardsOf(lines.map((l) => l.item), 8, true)} label={`The cheapest foods in ${running ? "this week's" : "the last"} ads`} />
+        <div>
+          <AmazonNote className="prose-width mb-6" fresh />
+          <FoodCards cards={cardsOf(lines.map((l) => l.item), 8, "week")} label={`The cheapest foods in ${running ? "this week's" : "the last"} ads`} source="week" />
+        </div>
 
         <section aria-labelledby="all">
           <h2 id="all" className="text-head">
@@ -186,37 +194,47 @@ export default async function ThisWeekPage() {
                 <th scope="col" className="ptable-unit">
                   10 g of protein
                 </th>
+                <th scope="col" className="pl-7 max-lg:hidden">
+                  Order it
+                </th>
               </tr>
             </thead>
             <tbody>
-              {lines.map((l) => (
-                <tr key={l.food.id}>
-                  <th scope="row">
-                    <Link href={`/food/${l.item.id}`} className="group block">
-                      <span className="font-semibold underline-offset-3 group-hover:text-green group-hover:underline">{l.food.name}</span>
-                      <span className="block text-[0.9rem] text-ink-soft md:hidden">
-                        {perUnit(l.now * 100, l.food.unit)}
-                        {l.shelf != null && `, ${against(l.shelf)} than usual`}
-                      </span>
-                      <span className="block text-[0.9rem] text-ink-soft max-md:hidden">in {l.stores.toLocaleString("en-US")} stores</span>
-                    </Link>
-                  </th>
-                  <td className="max-md:hidden">
-                    <b>{dollars(l.now * 100)}</b>
-                    <span className="block text-[0.85rem] text-ink-soft">{l.food.unit}</span>
-                  </td>
-                  <td className="max-lg:hidden">
-                    <Change value={l.week} />
-                  </td>
-                  <td className="max-lg:hidden">
-                    <Change value={l.year} />
-                  </td>
-                  <td className="max-md:hidden">{l.shelf == null ? <span className="text-ink-soft">no average</span> : <Change value={l.shelf} />}</td>
-                  <td className="ptable-unit">
-                    <span className="figure text-[1.3rem] sm:text-[1.45rem]">{unitPrice(l.item.ad!.per10)}</span>
-                  </td>
-                </tr>
-              ))}
+              {lines.map((l) => {
+                const order = amazonLink(l.item);
+                return (
+                  <tr key={l.food.id}>
+                    <th scope="row">
+                      <Link href={`/food/${l.item.id}`} className="group block">
+                        <span className="font-semibold underline-offset-3 group-hover:text-green group-hover:underline">{l.food.name}</span>
+                        <span className="block text-[0.9rem] text-ink-soft md:hidden">
+                          {perUnit(l.now * 100, l.food.unit)}
+                          {l.shelf != null && `, ${against(l.shelf)} than usual`}
+                        </span>
+                        <span className="block text-[0.9rem] text-ink-soft max-md:hidden">in {l.stores.toLocaleString("en-US")} stores</span>
+                      </Link>
+                      {order && <OrderLinks id={l.item.id} name={l.food.name} amazon={order.url} wholeFoods={order.wholeFoods} source="week" className="-mb-1.5 lg:hidden" />}
+                    </th>
+                    <td className="max-md:hidden">
+                      <b>{dollars(l.now * 100)}</b>
+                      <span className="block text-[0.85rem] text-ink-soft">{l.food.unit}</span>
+                    </td>
+                    <td className="max-lg:hidden">
+                      <Change value={l.week} />
+                    </td>
+                    <td className="max-lg:hidden">
+                      <Change value={l.year} />
+                    </td>
+                    <td className="max-md:hidden">{l.shelf == null ? <span className="text-ink-soft">no average</span> : <Change value={l.shelf} />}</td>
+                    <td className="ptable-unit">
+                      <span className="figure text-[1.3rem] sm:text-[1.45rem]">{unitPrice(l.item.ad!.per10)}</span>
+                    </td>
+                    <td className="w-56 pl-7 max-lg:hidden">
+                      {order && <OrderLinks id={l.item.id} name={l.food.name} amazon={order.url} wholeFoods={order.wholeFoods} source="week" />}
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </section>

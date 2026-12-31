@@ -76,6 +76,7 @@ const start = (shop: Shop) => {
       `- Costco and Sam's Club: noted by hand. Last checked: ${dayName(CLUBS.checked)}.`,
       "- Amazon prices are not listed, because they change all day. The site says instead which price would be a deal.",
     ].join("\n"),
+    "Almost every food and product page links to Amazon, and pages about fresh food also to Whole Foods on Amazon. What of the fresh food one can order there depends on the ZIP code. These are affiliate links; they change no price and no ranking.",
   ];
 };
 

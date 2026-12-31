@@ -1,7 +1,7 @@
-import { amazonLink } from "@/lib/amazon/asin";
 import { FOODS, proteinIn } from "@/lib/market/foods";
 import { CATEGORIES } from "./categories";
 import { clubPrice } from "./clubs";
+import { amazonLink } from "./order";
 import { perOne } from "./prices";
 import { anchors, itemOfFood, type Shop } from "./shop";
 import { shortName } from "./words";
