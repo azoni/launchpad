@@ -1,3 +1,4 @@
+import { amazonLink } from "@/lib/amazon/asin";
 import { clubSales } from "@/lib/catalog/clubs";
 import { dayData } from "@/lib/catalog/day";
 import type { Portion } from "@/lib/catalog/portions";
@@ -31,6 +32,19 @@ export function powderKind(item: Priced): PowderKind | null {
 
 /** Products with a maker's list price, cheapest protein first. */
 export const listed = (shop: Shop, pick: (i: Priced) => boolean) => shop.items.filter((i) => i.price?.kind === "maker" && pick(i));
+
+/**
+ * What a guide offers to order: on Amazon under a checked address, cheapest protein first at the
+ * makers' list prices, and only one of each brand, aisle or kind.
+ */
+export function toOrder(shop: Shop, count: number, pick: (i: Priced) => boolean, one: (i: Priced) => string | null = (i) => i.brand): Priced[] {
+  const seen = new Set<string | null>();
+  return listed(shop, (i) => Boolean(amazonLink(i)?.exact) && pick(i))
+    .filter((i) => !seen.has(one(i)) && seen.add(one(i)))
+    .slice(0, count);
+}
+
+export const isPowder = (i: Priced) => i.category === "whey-protein" || i.category === "plant-protein";
 
 /** The price of 10 g in the middle of a list: half of the products cost less. In cents. */
 export const middle = (items: Priced[]) => quantile(items.map((i) => i.price!.per10).sort((a, b) => a - b), 0.5);

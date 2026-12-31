@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { AmazonNote } from "@/components/AmazonNote";
 import { BuyButton } from "@/components/BuyButton";
-import { Pack } from "@/components/pack/Pack";
-import { PACK_TOP } from "@/components/pack/shapes";
+import { PackCredit, PackImage, Photo } from "@/components/photo/Photo";
 import { Verdict } from "@/components/price/Verdict";
 import { Crumbs } from "@/components/site/Crumbs";
 import { Questions } from "@/components/site/Questions";
@@ -14,6 +14,7 @@ import { kcalPer10, proteinShare } from "@/lib/catalog/products";
 import { getShop } from "@/lib/catalog/shop";
 import { capital, levelOf, packSize, priceText, shortName } from "@/lib/catalog/words";
 import { dollars, grams, unitPrice } from "@/lib/format";
+import { foodPhoto, packPhoto } from "@/lib/photos";
 import { pageMeta, titleThatFits, type Question } from "@/lib/seo";
 
 export const revalidate = 3600;
@@ -53,7 +54,9 @@ export default async function ComparePairPage({ params }: Props) {
   const { both, shop } = found;
   const [a, b] = both;
   const [nameA, nameB] = pairNames(both);
-  const top = Math.max(0, Math.min(...both.map((i) => PACK_TOP[i.pack.kind])) - 6);
+  const photos = both.map((i) => ({ food: foodPhoto(i.id), pack: packPhoto(i.id) }));
+  // two photos or none: one alone would look like the better product
+  const pictured = photos.every((p) => p.food ?? p.pack);
   const priced = both.every((i) => i.price);
   const cheaper = priced ? (a.price!.per10 <= b.price!.per10 ? a : b) : null;
 
@@ -99,33 +102,26 @@ export default async function ComparePairPage({ params }: Props) {
       <p className="prose-width mt-4 text-[1.15rem]">{pairAnswer(both)}</p>
       {calories && <p className="prose-width mt-3">{calories}</p>}
 
-      <div className="mt-8">
-        <div className="grid grid-cols-2 items-end">
-          {both.map((i) => (
-            <div key={i.id} className="flex justify-center px-3">
-              <Pack {...i.pack} top={top} className="w-full max-w-60" />
-            </div>
-          ))}
-        </div>
-        <div className="grid grid-cols-2 gap-2 bg-black p-2 sm:gap-4 sm:p-4">
-          {both.map((i) => (
-            <Link key={i.id} href={`/food/${i.id}`} className="group grid overflow-hidden rounded-tag bg-white sm:grid-cols-2">
-              <span className="bg-price p-3 group-hover:bg-white sm:p-4">
-                <span className="figure text-[clamp(2.6rem,1.4rem+5vw,5rem)]">{i.price ? unitPrice(i.price.per10) : "?"}</span>
-                <span className="mt-1 block text-[0.9rem] leading-tight font-bold">{i.price ? "for 10 g of protein" : "no list price"}</span>
-              </span>
-              <span className="p-3 sm:p-4">
-                <span className="block leading-tight font-bold">{shortName(i)}</span>
-                {i.price && (
-                  <span className="mt-1 block text-[0.9rem] leading-snug text-ink-soft">
-                    {priceText(i.price, i)}
-                  </span>
-                )}
-                {levelOf(i, shop) && <Verdict level={levelOf(i, shop)!} className="mt-2" />}
-              </span>
+      <div className="mt-8 grid max-w-5xl grid-cols-2 gap-x-4 sm:gap-x-10">
+        {both.map((i, n) => {
+          const { food, pack } = photos[n];
+          return (
+            <Link key={i.id} href={`/food/${i.id}`} className="group block">
+              {pictured &&
+                (food ? (
+                  <Photo photo={food} sizes="(min-width: 64rem) 30rem, 46vw" first />
+                ) : (
+                  <PackImage src={pack!} name={shortName(i)} className="aspect-4/3 w-full rounded-box bg-wash object-contain" />
+                ))}
+              <span className="figure mt-3 block text-[clamp(2.2rem,1.5rem+2.8vw,3.6rem)] text-green">{i.price ? unitPrice(i.price.per10) : "?"}</span>
+              <span className="block text-[0.95rem] leading-tight">{i.price ? "for 10 g of protein" : "no list price"}</span>
+              <span className="mt-2 block leading-snug font-semibold underline-offset-3 group-hover:underline">{shortName(i)}</span>
+              {i.price && <span className="mt-0.5 block text-[0.92rem] leading-snug text-ink-soft">{priceText(i.price, i)}</span>}
+              {levelOf(i, shop) && <Verdict level={levelOf(i, shop)!} className="mt-1.5" />}
             </Link>
-          ))}
-        </div>
+          );
+        })}
+        {pictured && photos.some((p) => !p.food) && <PackCredit many className="col-span-2 mt-4" />}
       </div>
 
       <div className="stack mt-14">
@@ -147,13 +143,13 @@ export default async function ComparePairPage({ params }: Props) {
             <tbody>
               {rows.map((r) => (
                 <tr key={r.name}>
-                  <th scope="row" className="pl-3!">
+                  <th scope="row">
                     {r.name}
                   </th>
                   {r.values.map((v, n) => (
                     <td key={n} className={r.better === n ? "font-bold" : undefined}>
                       {v}
-                      {r.better === n && <span className="ml-2 text-good">✓<span className="sr-only"> better</span></span>}
+                      {r.better === n && <span className="ml-2 text-green">✓<span className="sr-only"> better</span></span>}
                     </td>
                   ))}
                 </tr>
@@ -169,7 +165,7 @@ export default async function ComparePairPage({ params }: Props) {
           {both.map((i) => {
             const amazon = i.gone ? null : amazonLink(i);
             return (
-              <div key={i.id} className="border-t-2 border-black pt-4">
+              <div key={i.id} className="border-t border-line pt-4">
                 <h3 className="text-sub">{shortName(i)}</h3>
                 <p className="mt-2">
                   {i === cheaper ? "The cheaper protein of the two. " : ""}
@@ -188,6 +184,7 @@ export default async function ComparePairPage({ params }: Props) {
               </div>
             );
           })}
+          {both.some((i) => !i.gone && amazonLink(i)) && <AmazonNote className="sm:col-span-2" />}
         </section>
 
         <Questions items={questions} />
@@ -199,8 +196,8 @@ export default async function ComparePairPage({ params }: Props) {
             </h2>
             <ul className="mt-4 grid gap-x-12 sm:grid-cols-2">
               {more.slice(0, 8).map((m) => (
-                <li key={m.slug} className="border-t-[1.5px] border-black">
-                  <Link href={`/compare/${m.slug}`} className="flex min-h-13 items-center py-2 leading-snug underline-offset-4 hover:underline hover:decoration-price hover:decoration-4">
+                <li key={m.slug} className="border-t border-line">
+                  <Link href={`/compare/${m.slug}`} className="flex min-h-13 items-center py-2 leading-snug underline-offset-3 hover:text-green hover:underline">
                     {capital(pairNames(m.both).join(" or "))}
                   </Link>
                 </li>

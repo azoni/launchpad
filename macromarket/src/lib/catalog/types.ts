@@ -1,5 +1,3 @@
-import type { PackProps } from "@/components/pack/Pack";
-
 export type ProteinForm =
   | "powder"
   | "bar"
@@ -58,8 +56,6 @@ export interface Product {
   /** servings in the whole pack */
   servings: number;
   diet: DietTag[];
-  /** the drawing on our shelf */
-  pack: PackProps;
   /** something worth knowing, written by hand */
   note?: string;
   /** a store brand: cheap in its own store, and only there */

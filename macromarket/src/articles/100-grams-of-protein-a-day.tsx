@@ -5,7 +5,7 @@ import { dayName, dollars, grams, unitPrice } from "@/lib/format";
 import { FOOD_BY_ID } from "@/lib/market/foods";
 import { GOALS, LB_PER_KG, NUTRITION_SOURCES as S } from "@/lib/nutrition";
 import { DATA_SOURCES } from "@/lib/sources";
-import { amountText, calories, plate, portionsOf } from "./figures";
+import { amountText, calories, plate, portionsOf, toOrder } from "./figures";
 import { Go, Rows, Src } from "./parts";
 import type { Article } from "./types";
 
@@ -45,8 +45,12 @@ export const article: Article = {
   },
   published: "2026-12-30",
   updated: "2026-12-30",
-  packs: [{ kind: "eggs", color: "sky", label: "Eggs" }, { kind: "breast", color: "red", label: "Chicken" }, { kind: "cup", color: "blue", label: "Yogurt" }],
   more: ["how-much-protein-and-what-it-costs", "most-protein-for-a-dollar", "one-gram-of-protein-per-pound", "protein-after-training"],
+  order: {
+    title: "For the cupboard: the cheapest of each kind",
+    rule: "From every aisle that needs no fridge, the product with the lowest list price in its maker's own shop.",
+    pick: (shop) => toOrder(shop, 6, () => true, (i) => i.category),
+  },
   sources: [
     DATA_SOURCES.averages,
     DATA_SOURCES.nutrients,

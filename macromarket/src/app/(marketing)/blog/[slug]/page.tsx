@@ -1,13 +1,17 @@
 import { notFound } from "next/navigation";
 import { ARTICLES, articleBySlug, articlePath } from "@/articles";
+import { AmazonNote } from "@/components/AmazonNote";
 import { ArticleList } from "@/components/ArticleList";
 import { JsonLd } from "@/components/JsonLd";
-import { Pack } from "@/components/pack/Pack";
+import { Photo } from "@/components/photo/Photo";
 import { PriceBoard } from "@/components/price/Board";
+import { ProductTable } from "@/components/product/ProductTable";
 import { Crumbs } from "@/components/site/Crumbs";
 import { Sources } from "@/components/site/Sources";
+import { rowOf } from "@/lib/catalog/rows";
 import { getShop } from "@/lib/catalog/shop";
 import { dayName } from "@/lib/format";
+import { GUIDE_PHOTO } from "@/lib/photos";
 import { articleJsonLd, cardUrl, pageMeta } from "@/lib/seo";
 
 export const revalidate = 3600;
@@ -30,34 +34,40 @@ export default async function GuidePage({ params }: Props) {
   const article = articleBySlug((await params).slug);
   if (!article) notFound();
   const shop = await getShop();
-  const { slug, title, description, lead, published, updated, packs, sources, more, Body } = article;
+  const { slug, title, description, lead, published, updated, sources, more, Body, order } = article;
+  const products = order?.pick(shop) ?? [];
+  // the photo of the 1942 guide stands in its text, with the story that goes with it
+  const photo = GUIDE_PHOTO[slug].id.startsWith("/") ? null : GUIDE_PHOTO[slug];
   return (
     <>
       <article>
-        <header>
-          <div className="wrap">
-            <Crumbs trail={[{ name: "Guides", path: "/blog" }, { name: title, path: articlePath(article) }]} />
-            <div className="mt-2 grid grid-cols-[minmax(0,1fr)] items-end gap-x-12 lg:grid-cols-[minmax(0,1fr)_auto]">
-              <div className="pb-9">
-                <h1 className="max-w-4xl text-title">{title}</h1>
-                <p className="prose-width mt-5 text-[1.2rem] leading-[1.45]">{lead(shop)}</p>
-                <p className="mt-4 text-[0.95rem] text-ink-soft">Checked {dayName(updated)}. The prices in the text update by themselves.</p>
-              </div>
-              <div className="flex items-end justify-center gap-3 sm:gap-5" aria-hidden="true">
-                {packs.map((p) => (
-                  <Pack key={p.label} {...p} className="w-24 min-w-0 sm:w-32 lg:w-36" />
-                ))}
-              </div>
+        <header className="wrap">
+          <Crumbs trail={[{ name: "Guides", path: "/blog" }, { name: title, path: articlePath(article) }]} />
+          <div className="mt-2 grid grid-cols-[minmax(0,1fr)] items-start gap-x-14 gap-y-7 lg:grid-cols-[minmax(0,1fr)_26rem]">
+            <div>
+              <h1 className="text-title">{title}</h1>
+              <p className="prose-width mt-4 text-[1.15rem]">{lead(shop)}</p>
+              <p className="mt-4 text-[0.95rem] text-ink-soft">Checked {dayName(updated)}. The prices in the text update by themselves.</p>
             </div>
+            {photo && <Photo photo={photo} sizes="(min-width: 64rem) 26rem, 92vw" first />}
           </div>
-          <div className="h-4 bg-black" />
         </header>
-        <div className="wrap mt-10 grid grid-cols-[minmax(0,1fr)] items-start gap-x-14 gap-y-12 lg:grid-cols-[minmax(0,1fr)_18rem]">
+        <div className="wrap mt-12 grid grid-cols-[minmax(0,1fr)] items-start gap-x-14 gap-y-12 lg:grid-cols-[minmax(0,1fr)_18rem]">
           <div className="article">
             <Body shop={shop} />
           </div>
           <PriceBoard shop={shop} className="lg:sticky lg:top-22" />
         </div>
+        {order && products.length > 2 && (
+          <section className="wrap mt-16" aria-labelledby="order">
+            <h2 id="order" className="text-head">
+              {order.title}
+            </h2>
+            <p className="prose-width mt-3">{order.rule}</p>
+            <AmazonNote className="prose-width mt-2" />
+            <ProductTable rows={products.map((i) => rowOf(i, shop))} caption={order.title} source="guide" className="mt-5" />
+          </section>
+        )}
         <div className="wrap mt-16">
           <Sources items={sources} title="Sources" />
         </div>

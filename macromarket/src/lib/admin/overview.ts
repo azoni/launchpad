@@ -89,6 +89,8 @@ const PLACES: Record<string, string> = {
   products: "product list",
   guide: "guide",
   coach: "shopping helper",
+  home: "front page",
+  checker: "price checker",
 };
 
 function describeSources(market: Market, now: Date): Overview["sources"] {

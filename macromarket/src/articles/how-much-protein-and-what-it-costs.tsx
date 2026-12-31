@@ -3,7 +3,7 @@ import { amountOf } from "@/lib/catalog/portions";
 import { dollars, monthName, unitPrice } from "@/lib/format";
 import { GOALS, gramsFor, LB_PER_KG, NUTRITION_SOURCES as S } from "@/lib/nutrition";
 import { DATA_SOURCES } from "@/lib/sources";
-import { calories, costs, portionsOf } from "./figures";
+import { calories, costs, portionsOf, toOrder } from "./figures";
 import { Go, Rows, Src } from "./parts";
 import type { Article } from "./types";
 
@@ -47,8 +47,12 @@ export const article: Article = {
   },
   published: "2026-12-30",
   updated: "2026-12-30",
-  packs: [{ kind: "breast", color: "red", label: "Chicken" }, { kind: "beans", color: "brown", label: "Beans" }, { kind: "jug", color: "sky", label: "Milk" }],
   more: ["one-gram-of-protein-per-pound", "100-grams-of-protein-a-day", "most-protein-for-a-dollar", "protein-after-training"],
+  order: {
+    title: "For the cupboard: the cheapest of each kind",
+    rule: "From every aisle that needs no fridge, the product with the lowest list price in its maker's own shop.",
+    pick: (shop) => toOrder(shop, 6, () => true, (i) => i.category),
+  },
   sources: [
     S.guidelines,
     S.foundation,

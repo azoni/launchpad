@@ -111,7 +111,7 @@ export default async function AboutPage() {
                     <span className="block text-[0.9rem] text-ink-soft max-sm:hidden">{what}</span>
                   </td>
                   <td className="ptable-unit">
-                    <span className="figure text-[1.9rem]">{unitPrice(item.price!.per10)}</span>
+                    <span className="figure text-[1.3rem] sm:text-[1.45rem]">{unitPrice(item.price!.per10)}</span>
                   </td>
                 </tr>
               ))}
@@ -124,9 +124,9 @@ export default async function AboutPage() {
             Where the prices come from
           </h2>
           <p className="prose-width mt-3">Each price on this site says which of these it is and how old it is. They are never mixed in one number.</p>
-          <dl className="mt-5 border-t-2 border-black">
+          <dl className="mt-5 border-t border-line">
             {prices.map((p) => (
-              <div key={p.what} className="grid gap-x-10 gap-y-1 border-b-[1.5px] border-black py-4 lg:grid-cols-[1fr_2fr_1fr]">
+              <div key={p.what} className="grid gap-x-10 gap-y-1 border-b border-line py-4 lg:grid-cols-[1fr_2fr_1fr]">
                 <dt className="font-bold">{p.what}</dt>
                 <dd>{p.from}</dd>
                 <dd className="text-ink-soft">{p.age}</dd>
@@ -200,18 +200,18 @@ export default async function AboutPage() {
             What the number leaves out
           </h2>
           <ul className="grid gap-4">
-            <li className="border-t-2 border-black pt-3">
+            <li className="border-t border-line pt-3">
               <b>How good the protein is.</b> The grams on a label count all protein alike. Only the percentage of the Daily Value beside them is corrected for quality. Collagen shows the
               difference: many grams, and a score of zero, because it lacks one of the building blocks the body cannot make.
             </li>
-            <li className="border-t-2 border-black pt-3">
+            <li className="border-t border-line pt-3">
               <b>What else is in the food.</b> Beans bring fiber, salmon brings omega-3 fats, some bars bring a lot of sugar. The calories that come with 10 grams of protein stand in
               every table, so you can see at least that.
             </li>
-            <li className="border-t-2 border-black pt-3">
+            <li className="border-t border-line pt-3">
               <b>Shipping, sales tax and club membership.</b> They depend on where you live and how much you buy.
             </li>
-            <li className="border-t-2 border-black pt-3">
+            <li className="border-t border-line pt-3">
               <b>Taste and time.</b> A shake is ready at once, dried beans are not. That is what the price difference pays for.
             </li>
           </ul>

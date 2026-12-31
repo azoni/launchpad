@@ -14,22 +14,22 @@ export function PriceBoard({ shop, className }: { shop: Shop; className?: string
     { name: "Protein bars", href: "/category/protein-bars", per10: middleOf(shop, "protein-bars") },
   ].sort((a, b) => a.per10 - b.per10);
   return (
-    <aside aria-labelledby="board" className={cn("rounded-panel bg-black p-4 text-white", className)}>
-      <h2 id="board" className="text-sub">
+    <aside aria-labelledby="board" className={cn("panel sm:p-5!", className)}>
+      <h2 id="board" className="text-[1.05rem] leading-snug tracking-normal">
         10 grams of protein today
       </h2>
-      <ul className="mt-3.5 grid gap-2">
+      <ul className="mt-2">
         {rows.map((r) => (
-          <li key={r.name}>
-            <Link href={r.href} className="group flex min-h-11 items-stretch overflow-hidden rounded-tag bg-white text-black">
-              <span className="flex flex-1 items-center px-3 py-2 leading-tight font-bold group-hover:underline">{r.name}</span>
-              <span className="figure flex w-[4.6rem] shrink-0 items-center justify-center bg-price text-[1.6rem]">{unitPrice(r.per10)}</span>
+          <li key={r.name} className="border-b border-line">
+            <Link href={r.href} className="group flex min-h-11 items-center justify-between gap-3">
+              <span className="py-1.5 leading-tight underline-offset-3 group-hover:underline">{r.name}</span>
+              <span className="figure text-[1.15rem] text-green">{unitPrice(r.per10)}</span>
             </Link>
           </li>
         ))}
       </ul>
-      <p className="mt-3 text-[0.95rem] leading-snug">Groceries at the average US price, powder and bars at the middle of the list prices.</p>
-      <Link href="/checker" className="mt-2 inline-flex min-h-11 items-center font-bold underline decoration-price decoration-[3px] underline-offset-4">
+      <p className="mt-3 text-[0.9rem] leading-snug text-ink-soft">Groceries at the average US price, powder and bars at the middle of the list prices.</p>
+      <Link href="/checker" className="link mt-1 inline-flex min-h-11 items-center">
         Check a price you have seen
       </Link>
     </aside>

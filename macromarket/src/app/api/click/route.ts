@@ -9,7 +9,7 @@ import { within } from "@/lib/within";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const SOURCES: ClickSource[] = ["detail", "category", "compare", "collection", "deals", "products", "guide", "coach"];
+const SOURCES: ClickSource[] = ["detail", "category", "compare", "collection", "deals", "products", "guide", "coach", "home", "checker"];
 
 /** Counts a click on a link to Amazon: which product and from which kind of page, nothing about the visitor. */
 export async function POST(req: Request) {

@@ -1,13 +1,12 @@
 /**
- * Draws every icon of the site from the mark in components/site/Logo.tsx. Run it again after
- * changing the mark: node_modules/.bin/tsx scripts/icons.tsx
+ * Draws every icon of the site: a white M on the green of the site. Run it again after changing
+ * the mark: node_modules/.bin/tsx scripts/icons.tsx
  */
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import sharp from "sharp";
-import { MarkBars, MarkCent, MarkGround, MarkShape } from "../src/components/site/Logo";
 import { SITE } from "../src/lib/site";
 
 const root = join(__dirname, "..");
@@ -18,32 +17,27 @@ const svg = (inner: ReactNode) =>
     </svg>,
   )}\n`;
 
-const mark = svg(<MarkShape />);
-/** Phones cut their own corners, so the colors run to the edge. */
+const GREEN = "#1d5c34";
+const M = <path d="M112 392V120H186L256 272L326 120H400V392H332V226L276 344H236L180 226V392Z" fill="#fff" />;
+
+const mark = svg(
+  <>
+    <rect width="512" height="512" rx="84" fill={GREEN} />
+    {M}
+  </>,
+);
+/** Phones cut their own corners, so the color runs to the edge. */
 const square = svg(
   <>
-    <MarkGround square />
-    <MarkCent />
-    <MarkBars />
+    <rect width="512" height="512" fill={GREEN} />
+    {M}
   </>,
 );
-/** Android may cut a circle out of it: sign and bars keep to the middle. */
+/** Android may cut a circle out of it: the letter keeps to the middle. */
 const maskable = svg(
   <>
-    <MarkGround square />
-    <g transform="translate(51 67) scale(.8)">
-      <MarkCent />
-    </g>
-    <g transform="translate(90 116) scale(.65)">
-      <MarkBars />
-    </g>
-  </>,
-);
-/** In a browser tab the bars would only be a grey smear. */
-const small = svg(
-  <>
-    <MarkGround />
-    <MarkCent />
+    <rect width="512" height="512" fill={GREEN} />
+    <g transform="translate(51 51) scale(.8)">{M}</g>
   </>,
 );
 
@@ -75,7 +69,7 @@ async function main() {
   await save("public/icon-192.png", await png(mark, 192));
   await save("public/icon-512.png", await png(mark, 512));
   await save("public/icon-maskable-512.png", await png(maskable, 512));
-  await save("src/app/favicon.ico", ico(await Promise.all([16, 32, 48].map(async (size) => ({ size, data: await png(size < 48 ? small : mark, size) })))));
+  await save("src/app/favicon.ico", ico(await Promise.all([16, 32, 48].map(async (size) => ({ size, data: await png(mark, size) })))));
 }
 
 main();

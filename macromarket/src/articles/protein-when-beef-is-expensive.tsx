@@ -41,7 +41,6 @@ export const article: Article = {
   },
   published: "2026-12-30",
   updated: "2026-12-30",
-  packs: [{ kind: "mince", color: "red", label: "Ground beef" }, { kind: "beans", color: "green", label: "Beans" }],
   more: ["most-protein-for-a-dollar", "protein-prices-ten-years", "100-grams-of-protein-a-day", "is-protein-powder-cheaper-than-eggs-or-chicken"],
   sources: [JANUARY, JULY, CYCLE, DATA_SOURCES.averages, DATA_SOURCES.ads, DATA_SOURCES.nutrients],
   Body: ({ shop }) => {
@@ -91,7 +90,7 @@ export const article: Article = {
             const ad = foodLine(shop, l.id, true);
             return { name: l.name, href: l.href, note: l.price, cells: [ad ? ad.price : "not advertised"], unit: unitPrice(l.per10) };
           })}
-          note="The orange column uses the average price in stores."
+          note="The last column uses the average price in stores."
         />
 
         <h2>Why beef costs so much</h2>

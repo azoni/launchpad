@@ -43,11 +43,11 @@ export interface Row {
   href?: string;
   note?: ReactNode;
   cells?: ReactNode[];
-  /** the price in the orange column */
+  /** the price in the last column */
   unit?: ReactNode;
 }
 
-/** A table. With `unit` the last column is the orange one: the price of the same amount of protein in every row. */
+/** A table. With `unit` the last column is the price of the same amount of protein in every row, in green. */
 export function Rows({ caption, head, rows, unit, note }: { caption: string; head: string[]; rows: Row[]; unit?: string; note?: ReactNode }) {
   return (
     <figure className="article-wide">
@@ -85,7 +85,7 @@ export function Rows({ caption, head, rows, unit, note }: { caption: string; hea
               ))}
               {unit && (
                 <td className={r.unit ? "ptable-unit" : "ptable-unit ptable-none"}>
-                  {r.unit ? <span className="figure text-[1.7rem]">{r.unit}</span> : <span className="text-[0.9rem]">none</span>}
+                  {r.unit ? <span className="figure text-[1.3rem] sm:text-[1.45rem]">{r.unit}</span> : <span className="text-[0.9rem]">none</span>}
                 </td>
               )}
             </tr>

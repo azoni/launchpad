@@ -1,4 +1,4 @@
-import type { PackProps } from "@/components/pack/Pack";
+import { amazonLink } from "@/lib/amazon/asin";
 import { grams, unitPrice } from "@/lib/format";
 import type { Priced } from "./prices";
 import { kcalPer10 } from "./products";
@@ -12,7 +12,6 @@ export interface Row {
   id: string;
   name: string;
   size: string | null;
-  pack: PackProps;
   category: CategorySlug;
   diet: DietTag[];
   protein: number;
@@ -30,6 +29,8 @@ export interface Row {
   most: { text: string; deal: boolean } | null;
   level: Level | null;
   soldAt: string | null;
+  /** its number on Amazon, when that page was checked against the product */
+  asin: string | null;
 }
 
 export function rowOf(item: Priced, shop: Shop): Row {
@@ -40,12 +41,11 @@ export function rowOf(item: Priced, shop: Shop): Row {
     id: item.id,
     name: shortName(item),
     size: packSize(item),
-    pack: item.pack,
     category: item.category,
     diet: item.diet,
     protein: item.protein,
     proteinText: grams(item.protein),
-    serving: item.serving.replace(/\s*\([^)]*\)$/, ""),
+    serving: item.serving.replace(/\s*\([^)]*\)$/, "").replace(", without bone", ""),
     kcal: kcal == null ? null : Math.round(kcal),
     price: price ? unitPrice(price.cents) : null,
     priceNote: price ? priceNote(price, item) : null,
@@ -54,5 +54,6 @@ export function rowOf(item: Priced, shop: Shop): Row {
     most: limit && { text: limit.text, deal: limit.store != null },
     level: levelOf(item, shop),
     soldAt: item.soldAt ?? null,
+    asin: amazonLink(item)?.exact ? item.asin : null,
   };
 }

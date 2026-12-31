@@ -5,13 +5,13 @@ import { NavLinks } from "./NavLinks";
 
 export function Header() {
   return (
-    <header className="no-print sticky top-0 z-40 bg-black text-white">
-      <div className="wrap relative flex min-h-16 items-center justify-between gap-6 pr-2 max-[22.4rem]:gap-1 lg:pr-5">
-        <Link href="/" aria-label="MacroMarket, home" className="-ml-1 flex min-h-12 items-center px-1">
+    <header className="no-print sticky top-0 z-40 border-b border-line bg-paper">
+      <div className="wrap relative flex min-h-15 items-center justify-between gap-6 pr-2 max-[22.4rem]:gap-1 lg:pr-5">
+        <Link href="/" aria-label="MacroMarket, home" className="flex min-h-12 items-center">
           <Logo />
         </Link>
-        <nav aria-label="Main" className="hidden lg:block">
-          <NavLinks className="flex items-center gap-1" />
+        <nav aria-label="Main" className="-mr-3 hidden lg:block">
+          <NavLinks className="flex items-center" />
         </nav>
         <MobileMenu />
       </div>

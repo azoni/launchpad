@@ -1,7 +1,8 @@
-import type { ShelfItem } from "@/components/shelf/Shelf";
-import type { OgItem } from "@/lib/og";
+import type { FoodCard } from "@/components/photo/FoodCards";
+import type { Row } from "@/lib/og";
 import { dollars, grams, monthName, shortDay, unitPrice, whole, wholeDollars } from "@/lib/format";
 import { shopUrl } from "@/lib/market/lists";
+import { foodPhoto } from "@/lib/photos";
 import { CATEGORY } from "./categories";
 import { clubPrice, dealPrice, roundDown } from "./clubs";
 import type { Price, Priced } from "./prices";
@@ -53,7 +54,7 @@ const bought = (price: Price, item: Priced) => (price.units === 1 ? price.food!.
 /** "US average", "this week's ads", "ads until Dec 31" */
 const collected = (price: Price) => (price.kind !== "ads" ? "US average" : price.over ? `ads until ${shortDay(price.date)}` : "this week's ads");
 
-/** Under the price of the package on a tag. */
+/** Beside the price of the package. */
 export function priceNote(price: Price, item: Priced): string {
   if (price.kind === "maker") return price.maker!.pack ? `maker's price, ${price.maker!.pack}` : "maker's list price";
   return `${bought(price, item)}, ${collected(price)}`;
@@ -92,36 +93,36 @@ export function payAtMost(item: Priced, shop: Shop): { cents: number; text: stri
   return { cents: good, text: wholeDollars(good), store: null };
 }
 
-/** A product on the shelf. `week` shows this week's ad price instead of the usual one. */
-export function onShelf(item: Priced, week = false): ShelfItem | null {
-  const price = week ? item.ad : item.price;
-  if (!price) return null;
-  return {
-    href: `/food/${item.id}`,
-    pack: item.pack,
-    name: shortName(item),
-    cents: price.per10,
-    price: unitPrice(price.cents),
-    priceNote: priceNote(price, item),
-  };
+/** Foods with a photo and a price, no photo twice. `week` shows this week's ad price instead of the usual one; the heading says so. */
+export function cardsOf(items: Priced[], count: number, week = false): FoodCard[] {
+  const seen = new Set<string>();
+  return items
+    .flatMap((item): FoodCard[] => {
+      const price = week ? item.ad : item.price;
+      const photo = foodPhoto(item.id);
+      if (!price || !photo || seen.has(photo.id)) return [];
+      seen.add(photo.id);
+      return [{ href: `/food/${item.id}`, photo, name: shortName(item), cents: price.per10, note: week && !price.over ? priceShort(price, item) : priceText(price, item) }];
+    })
+    .slice(0, count);
 }
 
-export const shelfOf = (items: Priced[], count: number, week = false): ShelfItem[] =>
-  items.flatMap((i) => onShelf(i, week) ?? []).slice(0, count);
+/** What it costs, short: "$4.02 a pound", "$35.49 list price" */
+const priceShort = (price: Price, item: Priced) => (price.kind === "maker" ? `${dollars(price.cents)} list price` : perUnit(price.cents, bought(price, item)));
 
-/** The same for pictures: one product per package kind and color, so a row does not look like seven of one thing. */
-export function ogItems(items: Priced[], count: number, week = false): OgItem[] {
+/** A product as one line of a table on a picture; none without a price. */
+export function rowOf(item: Priced, week = false): Row[] {
+  const price = week ? item.ad : item.price;
+  return price ? [{ name: capital(said(item)), note: priceShort(price, item), value: unitPrice(price.per10) }] : [];
+}
+
+/** Several, and nothing twice: a list of five sorts of dried beans says little. */
+export function rowsOf(items: Priced[], count: number, week = false): Row[] {
   const seen = new Set<string>();
-  const all = items.flatMap((i) => {
-    const s = onShelf(i, week);
-    const price = week ? i.ad : i.price;
-    return s && price ? [{ pack: s.pack, name: s.name, cents: s.cents, price: unitPrice(price.cents), priceNote: s.priceNote }] : [];
-  });
-  const different = all.filter((i) => {
-    const key = `${i.pack.kind} ${i.pack.label}`;
-    return !seen.has(key) && seen.add(key);
-  });
-  return (different.length >= count ? different : all).slice(0, count);
+  return items
+    .flatMap((item) => rowOf(item, week))
+    .filter((r) => !seen.has(r.name) && seen.add(r.name))
+    .slice(0, count);
 }
 
 /** "eggs cost", "milk costs" */

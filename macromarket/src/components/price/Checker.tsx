@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useId, useMemo, useState } from "react";
+import { BuyButton } from "@/components/BuyButton";
+import { affiliateUrl } from "@/lib/amazon/asin";
 import type { CheckData } from "@/lib/catalog/check";
 import { judge, judgeFood, levelText, type Level } from "@/lib/catalog/yardstick";
 import { dollars, unitPrice } from "@/lib/format";
 import { trackEvent } from "@/lib/analytics/posthog";
-import { Rolling } from "./Rolling";
 import { Verdict } from "./Verdict";
 
 const number = (text: string) => {
@@ -111,10 +112,11 @@ export function Checker({ data, start, shareable = false }: { data: CheckData; s
   }
 
   const max = kind ? Math.max(kind.prices.at(-1)! * 1.08, result?.per10 ?? 0) : 0;
+  const cheaper = kind && result ? kind.cheapest.filter((c) => Math.round(c.per10) < Math.round(result.per10)) : [];
 
   return (
-    <div className="grid items-stretch gap-6 lg:grid-cols-[1fr_1.05fr] lg:gap-0">
-      <form onSubmit={(e) => e.preventDefault()} className="grid content-start gap-5 lg:pr-12">
+    <div className="grid items-start gap-7 lg:grid-cols-[1fr_1.05fr] lg:gap-14">
+      <form onSubmit={(e) => e.preventDefault()} className="grid content-start gap-5">
         <div>
           <label htmlFor={`${id}-what`} className="block font-bold">
             What is it?
@@ -179,53 +181,70 @@ export function Checker({ data, start, shareable = false }: { data: CheckData; s
         </p>
       </form>
 
-      <div className="flex flex-col rounded-tag bg-black p-3 text-black sm:p-4">
-        <div className="grid flex-1 overflow-hidden rounded-tag bg-white sm:grid-cols-[1.1fr_1fr]">
-          <div className="flex min-h-44 flex-col justify-between bg-price p-4 sm:p-5">
-            <p className="font-bold">10 grams of protein cost</p>
-            <p className="figure text-[clamp(4.5rem,3rem+7vw,8.5rem)]">
-              {result ? <Rolling cents={result.per10} /> : <span aria-hidden="true">?</span>}
-            </p>
-          </div>
-          <output aria-live="polite" className="flex flex-col justify-center gap-2.5 p-4 sm:p-5">
-            {result ? (
-              <>
-                <span className="sr-only">{unitPrice(result.per10)} per 10 grams of protein.</span>
-                <Verdict level={result.level} className="self-start text-[1.15rem]" />
-                {kind && <span className="font-bold first-letter:uppercase">{levelText(result.level, kind.club != null)}.</span>}
-                {result.lines.map((line) => (
-                  <span key={line} className="text-[0.97rem] leading-snug">
-                    {line}
-                  </span>
-                ))}
-              </>
-            ) : (
-              <span className="text-[1.05rem]">Type the price you see in the store or online, and this tag tells you if it is a good one.</span>
-            )}
-          </output>
-        </div>
+      <div className="panel">
+        <p className="font-semibold">10 grams of protein cost</p>
+        <p aria-hidden="true" className="figure mt-1 text-[clamp(3.4rem,2.7rem+3.2vw,5.2rem)] text-green">
+          {result ? unitPrice(result.per10) : "?"}
+        </p>
+        <output aria-live="polite" className="mt-2 grid gap-1.5">
+          {result ? (
+            <>
+              <span className="sr-only">{unitPrice(result.per10)} per 10 grams of protein.</span>
+              <Verdict level={result.level} className="text-[1.15rem]" />
+              {kind && <span className="font-semibold first-letter:uppercase">{levelText(result.level, kind.club != null)}.</span>}
+              {result.lines.map((line) => (
+                <span key={line} className="leading-snug">
+                  {line}
+                </span>
+              ))}
+            </>
+          ) : (
+            <span>Type the price you see in the store or online, and you learn here if it is a good one.</span>
+          )}
+        </output>
         {kind && (
-          <div className="mt-3 rounded-tag bg-white p-3">
+          <div className="mt-6">
             <div className="strip" role="img" aria-label={`${kind.prices.length} list prices, from ${unitPrice(kind.prices[0])} to ${unitPrice(kind.prices.at(-1)!)} per 10 g of protein`}>
               {kind.prices.map((p, i) => (
-                <span key={i} aria-hidden="true" className="strip-line" style={{ left: `${(p / max) * 100}%` }} data-tip={unitPrice(p)} />
+                <span key={i} aria-hidden="true" className="strip-dot" style={{ left: `${(p / max) * 100}%` }} data-tip={unitPrice(p)} />
               ))}
-              {result && <span aria-hidden="true" className="strip-line strip-on" style={{ left: `${(result.per10 / max) * 100}%` }} data-tip="your price" />}
+              {result && <span aria-hidden="true" className="strip-dot strip-on" style={{ left: `${(result.per10 / max) * 100}%` }} data-tip="your price" />}
             </div>
             <p className="mt-2 text-[0.9rem] text-ink-soft">
-              Each line is one maker's list price for {kind.name.toLowerCase()}. Yours is the orange one.
+              Each dot is one maker's list price for {kind.name.toLowerCase()}. Yours is the green one.
             </p>
           </div>
         )}
+        {cheaper.length > 0 && (
+          <div className="mt-6">
+            <p className="font-semibold">{cheaper.length > 1 ? "These cost less" : "This one costs less"} at the maker's list price</p>
+            <ul className="mt-1.5 border-b border-line">
+              {cheaper.map((c) => (
+                <li key={c.id} className="flex flex-wrap items-center gap-x-3 border-t border-line py-1">
+                  <span className="figure w-14 shrink-0 text-[1.25rem] text-green">{unitPrice(c.per10)}</span>
+                  <span className="flex min-w-0 flex-1 basis-44 flex-wrap items-center justify-between gap-x-4">
+                    <Link href={`/food/${c.id}`} className="py-1 leading-snug underline-offset-3 hover:underline">
+                      {c.name}
+                    </Link>
+                    <BuyButton slug={c.id} asin={c.asin} href={affiliateUrl(c.asin)} source="checker" plain className="inline-flex min-h-11 items-center font-semibold whitespace-nowrap">
+                      Price on Amazon
+                    </BuyButton>
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-2 text-[0.9rem] text-ink-soft">Links to Amazon are affiliate links: we may earn a commission, at no cost to you.</p>
+          </div>
+        )}
         {(shareable || food) && (
-          <div className="mt-3 flex flex-wrap gap-3">
+          <div className="mt-6 flex flex-wrap gap-3">
             {shareable && (
-              <button type="button" onClick={share} disabled={!result} className="btn border-white bg-black text-white hover:bg-white hover:text-black disabled:opacity-45">
+              <button type="button" onClick={share} disabled={!result} className="btn btn-plain disabled:opacity-45">
                 {copied ? "Link copied" : "Share this result"}
               </button>
             )}
             {food && (
-              <Link href={food.href} className="btn border-white bg-black text-white hover:bg-white hover:text-black">
+              <Link href={food.href} className="btn btn-plain">
                 Prices for {food.name.toLowerCase()}
               </Link>
             )}

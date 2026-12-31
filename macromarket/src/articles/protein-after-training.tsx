@@ -3,7 +3,7 @@ import type { Shop } from "@/lib/catalog/shop";
 import { dollars, inWords, unitPrice } from "@/lib/format";
 import { NUTRITION_SOURCES as S } from "@/lib/nutrition";
 import { DATA_SOURCES } from "@/lib/sources";
-import { amountText, calories, portionsOf } from "./figures";
+import { amountText, calories, isPowder, portionsOf, toOrder } from "./figures";
 import { Go, Rows, Src } from "./parts";
 import type { Article } from "./types";
 
@@ -36,8 +36,12 @@ export const article: Article = {
   },
   published: "2026-12-30",
   updated: "2026-12-30",
-  packs: [{ kind: "jug", color: "sky", label: "Milk" }, { kind: "tub", color: "navy", label: "Whey" }],
   more: ["how-much-protein-and-what-it-costs", "are-protein-bars-and-shakes-worth-it", "one-gram-of-protein-per-pound", "pea-soy-casein-or-whey"],
+  order: {
+    title: "Powders and shakes that cost the least",
+    rule: "Three of each with the lowest list prices in the makers' own shops, one of each brand.",
+    pick: (shop) => [...toOrder(shop, 3, isPowder), ...toOrder(shop, 3, (i) => i.category === "rtd-shakes")],
+  },
   sources: [S.timing, BEFORE_AFTER, TWENTY, FORTY, S.bigMeal, S.perMeal, S.training, NIGHT, REST, DATA_SOURCES.averages, DATA_SOURCES.nutrients],
   Body: ({ shop }) => {
     const p = portionsOf(shop);

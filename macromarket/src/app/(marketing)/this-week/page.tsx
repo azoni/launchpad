@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { JsonLd } from "@/components/JsonLd";
-import { Pack } from "@/components/pack/Pack";
-import { Shelf } from "@/components/shelf/Shelf";
+import { FoodCards } from "@/components/photo/FoodCards";
 import { Crumbs } from "@/components/site/Crumbs";
 import { Questions } from "@/components/site/Questions";
 import { perOne, type Priced } from "@/lib/catalog/prices";
 import { averagesOf, getShop, weekOf } from "@/lib/catalog/shop";
-import { capital, perUnit, shelfOf, spoken } from "@/lib/catalog/words";
+import { capital, cardsOf, perUnit, spoken } from "@/lib/catalog/words";
 import { dayName, dayRange, dollars, monthName, shortDay, unitPrice } from "@/lib/format";
 import type { Food } from "@/lib/market/foods";
 import { listJsonLd, pageMeta, type Question } from "@/lib/seo";
@@ -77,7 +76,7 @@ export async function generateMetadata(): Promise<Metadata> {
 const against = (p: number | null) => (p == null ? "not on sale" : p === 0 ? "the same" : `${Math.abs(p)}% ${p < 0 ? "less" : "more"}`);
 
 function Change({ value, className }: { value: number | null; className?: string }) {
-  return <span className={cn(value == null && "text-ink-soft", value != null && value <= -5 && "font-bold text-good", value != null && value >= 5 && "font-bold text-high", className)}>{against(value)}</span>;
+  return <span className={cn(value == null && "text-ink-soft", value != null && value <= -5 && "font-bold text-green", value != null && value >= 5 && "font-bold text-high", className)}>{against(value)}</span>;
 }
 
 const inWords = (l: Line) => `${spoken(l.item)} (${perUnit(l.now * 100, l.food.unit)})`;
@@ -97,8 +96,8 @@ async function NoAds() {
           are the cheapest at the average prices of {monthName(shop.market.bls.latest)}.
         </p>
       </div>
-      <div className="mt-6">
-        <Shelf items={shelfOf(items, 7)} label="The cheapest groceries at US average prices" />
+      <div className="wrap mt-8">
+        <FoodCards cards={cardsOf(items, 8)} label="The cheapest groceries at US average prices" />
       </div>
       <p className="wrap mt-8">
         <Link href="/price-index" className="btn btn-solid">
@@ -147,7 +146,7 @@ export default async function ThisWeekPage() {
         <Crumbs trail={[{ name: "This week", path: "/this-week" }]} />
         <h1 className="mt-2 text-title">{running ? "The cheapest protein this week" : "The cheapest protein in the last ads"}</h1>
         {!running && (
-          <p className="mt-4 max-w-2xl border-l-8 border-price pl-4">
+          <p className="mt-4 max-w-2xl rounded-box bg-wash px-4 py-3">
             These ads ended on {dayName(ads.to)}. The next survey usually comes out on Friday, and then this page changes by itself.
           </p>
         )}
@@ -160,11 +159,9 @@ export default async function ThisWeekPage() {
         </p>
       </div>
 
-      <div className="mt-6">
-        <Shelf items={shelfOf(lines.map((l) => l.item), 7, true)} label={`The seven cheapest foods in ${running ? "this week's" : "the last"} ads`} />
-      </div>
+      <div className="wrap stack mt-8">
+        <FoodCards cards={cardsOf(lines.map((l) => l.item), 8, true)} label={`The cheapest foods in ${running ? "this week's" : "the last"} ads`} />
 
-      <div className="wrap stack mt-14">
         <section aria-labelledby="all">
           <h2 id="all" className="text-head">
             All {lines.length} foods {running ? "on sale" : "in those ads"}
@@ -195,16 +192,13 @@ export default async function ThisWeekPage() {
               {lines.map((l) => (
                 <tr key={l.food.id}>
                   <th scope="row">
-                    <Link href={`/food/${l.item.id}`} className="group flex items-center gap-3 sm:gap-4">
-                      <Pack {...l.food.pack} className="w-11 shrink-0 sm:w-13" />
-                      <span>
-                        <span className="font-bold underline-offset-4 group-hover:underline group-hover:decoration-price group-hover:decoration-4">{l.food.name}</span>
-                        <span className="block text-[0.9rem] text-ink-soft md:hidden">
-                          {perUnit(l.now * 100, l.food.unit)}
-                          {l.shelf != null && `, ${against(l.shelf)} than usual`}
-                        </span>
-                        <span className="block text-[0.9rem] text-ink-soft max-md:hidden">in {l.stores.toLocaleString("en-US")} stores</span>
+                    <Link href={`/food/${l.item.id}`} className="group block">
+                      <span className="font-semibold underline-offset-3 group-hover:text-green group-hover:underline">{l.food.name}</span>
+                      <span className="block text-[0.9rem] text-ink-soft md:hidden">
+                        {perUnit(l.now * 100, l.food.unit)}
+                        {l.shelf != null && `, ${against(l.shelf)} than usual`}
                       </span>
+                      <span className="block text-[0.9rem] text-ink-soft max-md:hidden">in {l.stores.toLocaleString("en-US")} stores</span>
                     </Link>
                   </th>
                   <td className="max-md:hidden">
@@ -219,7 +213,7 @@ export default async function ThisWeekPage() {
                   </td>
                   <td className="max-md:hidden">{l.shelf == null ? <span className="text-ink-soft">no average</span> : <Change value={l.shelf} />}</td>
                   <td className="ptable-unit">
-                    <span className="figure text-[1.6rem] sm:text-[1.9rem]">{unitPrice(l.item.ad!.per10)}</span>
+                    <span className="figure text-[1.3rem] sm:text-[1.45rem]">{unitPrice(l.item.ad!.per10)}</span>
                   </td>
                 </tr>
               ))}
@@ -236,7 +230,7 @@ export default async function ThisWeekPage() {
             {bargains.length ? (
               <ul className="mt-3 grid gap-2">
                 {bargains.map((l) => (
-                  <li key={l.food.id} className="border-t-2 border-black pt-2">
+                  <li key={l.food.id} className="border-t border-line pt-2">
                     <b>{capital(spoken(l.item, false))}</b>: {dollars(l.now * 100)} instead of {perUnit(l.usual! * 100, l.food.unit)}
                   </li>
                 ))}
@@ -250,7 +244,7 @@ export default async function ThisWeekPage() {
             {falls.length ? (
               <ul className="mt-3 grid gap-2">
                 {falls.map((l) => (
-                  <li key={l.food.id} className="border-t-2 border-black pt-2">
+                  <li key={l.food.id} className="border-t border-line pt-2">
                     <b>{capital(spoken(l.item, false))}</b>: {perUnit(l.now * 100, l.food.unit)}, {against(l.week)}
                   </li>
                 ))}
@@ -264,7 +258,7 @@ export default async function ThisWeekPage() {
             {rises.length ? (
               <ul className="mt-3 grid gap-2">
                 {rises.map((l) => (
-                  <li key={l.food.id} className="border-t-2 border-black pt-2">
+                  <li key={l.food.id} className="border-t border-line pt-2">
                     <b>{capital(spoken(l.item, false))}</b>: {perUnit(l.now * 100, l.food.unit)}, {against(l.week)}
                   </li>
                 ))}

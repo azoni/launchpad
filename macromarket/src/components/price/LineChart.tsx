@@ -45,6 +45,8 @@ export function LineChart({
   const plot = useRef<HTMLDivElement>(null);
   const [at, setAt] = useState<number | null>(null);
   const last = steps.length - 1;
+  // one line alone is a price: green, like every price on the site
+  const colors = series.length === 1 ? ["var(--color-green)"] : SERIES_COLORS;
   const { top, step } = axis(Math.max(...series.flatMap((s) => s.values.map((v) => v ?? 0))));
   const lines = Array.from({ length: Math.round(top / step) + 1 }, (_, i) => i * step);
   const x = (i: number) => (i / last) * 100;
@@ -81,9 +83,9 @@ export function LineChart({
         <div className="mb-5 flex flex-wrap gap-x-5 gap-y-2 text-[0.95rem] leading-tight sm:hidden" aria-hidden="true">
           {ends.map((e) => (
             <span key={e.name} className="flex items-center gap-2">
-              <span className="h-1 w-5 shrink-0" style={{ background: SERIES_COLORS[e.i] }} />
+              <span className="h-1 w-5 shrink-0" style={{ background: colors[e.i] }} />
               <span>
-                {e.name} <b className="tabular-nums">{say(e.value)}</b>
+                {e.name} <b>{say(e.value)}</b>
               </span>
             </span>
           ))}
@@ -92,7 +94,7 @@ export function LineChart({
       <div className={cn("grid grid-cols-[2.9rem_minmax(0,1fr)]", series.length > 1 && "sm:grid-cols-[2.9rem_minmax(0,1fr)_10.5rem]")}>
         <div className="relative text-right text-[0.85rem] text-ink-soft" aria-hidden="true">
           {lines.map((v) => (
-            <span key={v} className="absolute right-2 -translate-y-1/2 tabular-nums" style={{ top: `${y(v)}%` }}>
+            <span key={v} className="absolute right-2 -translate-y-1/2" style={{ top: `${y(v)}%` }}>
               {v === 0 ? "0" : say(v)}
             </span>
           ))}
@@ -122,8 +124,8 @@ export function LineChart({
                 x2="100"
                 y1={y(v)}
                 y2={y(v)}
-                stroke={v === 0 ? "#000" : "#dde1e5"}
-                strokeWidth={v === 0 ? 2 : 1}
+                stroke={v === 0 ? "var(--color-edge)" : "var(--color-line)"}
+                strokeWidth="1"
                 vectorEffect="non-scaling-stroke"
               />
             ))}
@@ -132,13 +134,13 @@ export function LineChart({
                 key={s.name}
                 d={path(s.values)}
                 fill="none"
-                stroke={SERIES_COLORS[i]}
+                stroke={colors[i]}
                 strokeWidth="2.5"
                 strokeLinejoin="round"
                 vectorEffect="non-scaling-stroke"
               />
             ))}
-            {at != null && <line x1={x(at)} x2={x(at)} y1="0" y2="100" stroke="#000" strokeWidth="1" vectorEffect="non-scaling-stroke" />}
+            {at != null && <line x1={x(at)} x2={x(at)} y1="0" y2="100" stroke="var(--color-edge)" strokeWidth="1" vectorEffect="non-scaling-stroke" />}
           </svg>
           {at != null && (
             <div aria-hidden="true" className="pointer-events-none">
@@ -148,12 +150,12 @@ export function LineChart({
                   <span
                     key={s.name}
                     className="absolute size-3 -translate-1/2 rounded-full border-2 border-white"
-                    style={{ left: `${x(at)}%`, top: `${y(v)}%`, background: SERIES_COLORS[i] }}
+                    style={{ left: `${x(at)}%`, top: `${y(v)}%`, background: colors[i] }}
                   />
                 );
               })}
               <div
-                className="absolute top-0 z-10 w-max rounded-tag bg-black px-3 py-2 text-[0.9rem] leading-snug text-white"
+                className="absolute top-0 z-10 w-max rounded-box border border-line bg-paper px-3 py-2 text-[0.9rem] leading-snug shadow-[0_6px_18px_-8px_rgb(0_0_0/0.35)]"
                 style={x(at) > 50 ? { right: `calc(${100 - x(at)}% + 12px)` } : { left: `calc(${x(at)}% + 12px)` }}
               >
                 <b>{steps[at]}</b>
@@ -161,9 +163,9 @@ export function LineChart({
                   const v = s.values[at];
                   return (
                     <span key={s.name} className="flex items-center gap-2">
-                      <span className="h-1 w-3.5 shrink-0 outline outline-white" style={{ background: SERIES_COLORS[i] }} />
+                      <span className="h-1 w-3.5 shrink-0" style={{ background: colors[i] }} />
                       <span className="flex-1">{s.name}</span>
-                      <b className="pl-3 tabular-nums">{v == null ? "none" : say(v)}</b>
+                      <b className="pl-3">{v == null ? "none" : say(v)}</b>
                     </span>
                   );
                 })}
@@ -177,9 +179,9 @@ export function LineChart({
               <span
                 key={e.name}
                 className="absolute left-2.5 -translate-y-1/2 border-l-4 pl-1.5 whitespace-nowrap"
-                style={{ top: `${e.top}%`, borderColor: SERIES_COLORS[e.i] }}
+                style={{ top: `${e.top}%`, borderColor: colors[e.i] }}
               >
-                {e.name} <b className="tabular-nums">{say(e.value)}</b>
+                {e.name} <b>{say(e.value)}</b>
               </span>
             ))}
           </div>
@@ -189,7 +191,7 @@ export function LineChart({
           {years.map((t, i) => (
             <span
               key={t.text}
-              className={cn("absolute tabular-nums", (years.length - 1 - i) % 2 && "max-sm:hidden", x(t.at) > 97 ? "-translate-x-full" : x(t.at) > 2 && "-translate-x-1/2")}
+              className={cn("absolute", (years.length - 1 - i) % 2 && "max-sm:hidden", x(t.at) > 97 ? "-translate-x-full" : x(t.at) > 2 && "-translate-x-1/2")}
               style={{ left: `${x(t.at)}%` }}
             >
               {t.text}

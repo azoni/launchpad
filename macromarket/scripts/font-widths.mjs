@@ -1,11 +1,11 @@
 /**
- * Reads the letter widths out of the shelf-tag font, so that text drawn into pictures and onto
- * packages can be measured before it is drawn. Run after changing the font file:
+ * Reads the letter widths out of the font, so that text on the pictures for shared links can be
+ * measured before it is drawn. Run after changing the font file:
  *   node scripts/font-widths.mjs
  */
 import { readFileSync, writeFileSync } from "node:fs";
 
-const file = readFileSync("src/assets/fonts/ArchivoTag-Black.ttf");
+const file = readFileSync("src/assets/fonts/PublicSans-Bold.ttf");
 const tables = {};
 for (let i = 0; i < file.readUInt16BE(4); i++) {
   const at = 12 + i * 16;
@@ -45,5 +45,5 @@ for (const l of new Set(letters)) {
   const g = glyphOf(l.codePointAt(0));
   if (g) widths[l] = Math.round((advance(g) * 1000) / unitsPerEm);
 }
-writeFileSync("src/components/pack/letterWidths.json", `${JSON.stringify(widths)}\n`);
+writeFileSync("src/data/letterWidths.json", `${JSON.stringify(widths)}\n`);
 console.log(Object.keys(widths).length, "letters,", unitsPerEm, "units per em");

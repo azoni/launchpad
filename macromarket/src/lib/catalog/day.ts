@@ -1,4 +1,3 @@
-import type { PackProps } from "@/components/pack/Pack";
 import { FOOD_BY_ID, proteinIn } from "@/lib/market/foods";
 import { basketOf, summary } from "./basket";
 import type { DayData, Portion } from "./portions";
@@ -43,14 +42,6 @@ const MADE: { category: CategorySlug; id: string; name: string; portion: string;
   { category: "protein-bars", id: "bar", name: "Protein bar", portion: "1 bar", protein: 20, one: "bar", many: "bars", step: 0.5 },
   { category: "rtd-shakes", id: "shake", name: "Protein shake", portion: "1 bottle", protein: 30, one: "bottle", many: "bottles", step: 0.5 },
 ];
-
-export const DAY_PACKS: Record<string, PackProps> = {
-  ...Object.fromEntries(FOOD_PORTIONS.map((p) => [p.food, FOOD_BY_ID[p.food].pack])),
-  whey: { kind: "tub", color: "navy", label: "Whey" },
-  plant: { kind: "pouch", color: "green", label: "Plant" },
-  bar: { kind: "barbox", color: "purple", label: "Bars" },
-  shake: { kind: "cartons", color: "brown", label: "Shake" },
-};
 
 export function dayData(shop: Shop): DayData {
   // four digits, so that a price per 10 g prints the same here as everywhere else

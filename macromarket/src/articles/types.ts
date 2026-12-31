@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { PackProps } from "@/components/pack/Pack";
+import type { Priced } from "@/lib/catalog/prices";
 import type { Shop } from "@/lib/catalog/shop";
 import type { Source } from "@/lib/nutrition";
 
@@ -20,12 +20,13 @@ export interface Article {
   published: string;
   /** the day the text was last checked, not the day a price moved */
   updated: string;
-  /** drawn beside the headline, and on the picture for sharing */
-  packs: PackProps[];
-  /** a photo in public/photos that stands on the picture for sharing instead */
-  photo?: string;
   sources: Source[];
   /** guides to read next, by slug */
   more: string[];
   Body: (props: { shop: Shop }) => ReactNode;
+  /**
+   * Products to order, in a table below the text. Chosen by price and never by hand; `rule` says
+   * how. Guides about groceries have none: nobody orders chicken from Amazon.
+   */
+  order?: { title: string; rule: string; pick: (shop: Shop) => Priced[] };
 }

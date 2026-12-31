@@ -5,7 +5,7 @@ import { FOOT_NAV } from "./nav";
 
 export function Footer() {
   return (
-    <footer className="no-print mt-24 bg-steel">
+    <footer className="no-print mt-24 border-t border-line bg-wash">
       <div className="wrap grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
         <div className="sm:col-span-2 lg:col-span-1">
           <Link href="/" aria-label="MacroMarket, home" className="inline-flex min-h-11 items-center">
@@ -18,7 +18,7 @@ export function Footer() {
             <ul className="mt-4 flex flex-wrap gap-x-5">
               {SOCIALS.map((s) => (
                 <li key={s.name}>
-                  <a href={s.url} rel="me noopener" className="foot-link font-bold">
+                  <a href={s.url} rel="me noopener" className="foot-link font-semibold">
                     {s.name}
                   </a>
                 </li>
@@ -28,7 +28,7 @@ export function Footer() {
         </div>
         {FOOT_NAV.map((group) => (
           <nav key={group.title} aria-labelledby={`foot-${group.title}`}>
-            <h2 id={`foot-${group.title}`} className="text-sub">
+            <h2 id={`foot-${group.title}`} className="font-semibold tracking-normal">
               {group.title}
             </h2>
             <ul className="mt-2">
@@ -43,7 +43,7 @@ export function Footer() {
           </nav>
         ))}
       </div>
-      <div className="border-t-2 border-black">
+      <div className="border-t border-line">
         <div className="wrap flex flex-col gap-4 py-6 text-[0.95rem] text-ink-soft lg:flex-row lg:items-start lg:justify-between lg:gap-12">
           <p className="max-w-2xl">
             As an Amazon Associate, we earn from qualifying purchases. It costs you nothing, and it never changes a ranking:{" "}

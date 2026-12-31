@@ -71,7 +71,6 @@ export const article: Article = {
   },
   published: "2026-12-30",
   updated: "2026-12-30",
-  packs: [{ kind: "eggs", color: "sky", label: "Eggs" }, { kind: "mince", color: "red", label: "Beef" }, { kind: "beans", color: "green", label: "Beans" }],
   more: ["food-prices-1942-and-now", "protein-when-beef-is-expensive", "most-protein-for-a-dollar", "why-is-protein-powder-so-expensive"],
   sources: [DATA_SOURCES.averages, LEVELS, SHUTDOWN, EGGS, DATA_SOURCES.nutrients],
   Body: ({ shop }) => {

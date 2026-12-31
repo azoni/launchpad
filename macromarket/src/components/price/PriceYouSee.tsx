@@ -4,7 +4,6 @@ import { useId, useState } from "react";
 import { trackEvent } from "@/lib/analytics/posthog";
 import { judge, type Level } from "@/lib/catalog/yardstick";
 import { unitPrice } from "@/lib/format";
-import { Rolling } from "./Rolling";
 import { Verdict } from "./Verdict";
 
 /**
@@ -33,11 +32,11 @@ export function PriceYouSee({
   const times = per10 ? per10 / breast : 0;
 
   return (
-    <div className="mt-3 rounded-tag bg-white p-3 text-black sm:p-4">
+    <div className="panel">
       <label htmlFor={id} className="font-bold">
         What price do you see?
       </label>
-      <div className="mt-1.5 grid grid-cols-[minmax(0,1fr)_auto] items-stretch gap-3">
+      <div className="mt-1.5 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4">
         <span className="relative">
           <span aria-hidden="true" className="absolute inset-y-0 left-3.5 grid place-items-center text-2xl font-bold">
             $
@@ -50,12 +49,14 @@ export function PriceYouSee({
             value={text}
             onChange={(e) => setText(e.target.value)}
             onBlur={() => per10 && trackEvent("price_typed", { slug })}
-            className="field h-full pl-9 text-2xl font-bold placeholder:text-lg placeholder:font-normal placeholder:text-ink-soft"
+            className="field pl-9 text-2xl font-bold placeholder:text-lg placeholder:font-normal placeholder:text-ink-soft"
           />
         </span>
-        <span className="grid min-w-28 content-center rounded-tag bg-price px-3 py-1.5">
-          <span className="figure text-[2.1rem]">{per10 ? <Rolling cents={per10} /> : <span aria-hidden="true">?</span>}</span>
-          <span className="text-[0.8rem] leading-tight font-semibold">per 10 g of protein</span>
+        <span className="block min-w-28 leading-tight">
+          <span aria-hidden="true" className="figure block text-[2.1rem] text-green">
+            {per10 ? unitPrice(per10) : "?"}
+          </span>
+          <span className="text-[0.88rem]">for 10 g of protein</span>
         </span>
       </div>
       <output aria-live="polite" className={per10 ? "mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5" : undefined}>

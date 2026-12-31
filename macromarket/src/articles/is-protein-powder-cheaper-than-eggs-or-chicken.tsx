@@ -1,7 +1,7 @@
 import { shortName } from "@/lib/catalog/words";
 import { dayName, dollars, unitPrice } from "@/lib/format";
 import { DATA_SOURCES } from "@/lib/sources";
-import { costs, foodLine, listed, middleOf, per10In, plate, portionsOf, powderKind, saleOf, usual, type FoodLine } from "./figures";
+import { costs, foodLine, type FoodLine, isPowder, listed, middleOf, per10In, plate, portionsOf, powderKind, saleOf, toOrder, usual } from "./figures";
 import { Go, Rows, Src } from "./parts";
 import type { Article } from "./types";
 
@@ -36,8 +36,12 @@ export const article: Article = {
   },
   published: "2026-12-30",
   updated: "2026-12-30",
-  packs: [{ kind: "eggs", color: "sky", label: "Eggs" }, { kind: "tub", color: "blue", label: "Whey" }, { kind: "breast", color: "red", label: "Chicken" }],
   more: ["why-is-protein-powder-so-expensive", "most-protein-for-a-dollar", "good-price-for-protein-powder", "are-protein-bars-and-shakes-worth-it"],
+  order: {
+    title: "The powders that come closest to groceries",
+    rule: "The lowest list prices in the makers' own shops, one powder of each brand.",
+    pick: (shop) => toOrder(shop, 5, isPowder),
+  },
   sources: [
     DATA_SOURCES.averages,
     DATA_SOURCES.nutrients,

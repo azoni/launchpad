@@ -8,14 +8,14 @@ import { dollars, unitPrice } from "@/lib/format";
 import { Strip, StripScale } from "./Strip";
 import { Verdict } from "./Verdict";
 
-/** Round steps for the scale under a barcode, so that five to seven of them fit. */
+/** Round steps for the scale under a strip of prices, so that five to seven of them fit. */
 export function scaleOf(highest: number): { max: number; step: number } {
   const step = [10, 20, 25, 50, 100].find((s) => highest / s <= 7) ?? 100;
   return { max: Math.ceil((highest * 1.02) / step) * step, step };
 }
 
 /**
- * What a good price is for one kind of product: every list price as a line, and below them the
+ * What a good price is for one kind of product: every list price as a dot, and below them the
  * limits in words, also as the price of a typical pack.
  */
 export function Levels({ shop, slug, on }: { shop: Shop; slug: CategorySlug; on?: Priced }) {

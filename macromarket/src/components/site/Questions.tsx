@@ -14,9 +14,9 @@ export function Questions({ items, title = "Questions people ask", id = "questio
       </h2>
       <dl className="mt-5 grid gap-x-14 gap-y-7 lg:grid-cols-2">
         {items.map(({ q, a }) => (
-          <div key={q} className="border-t-2 border-black pt-3">
-            <dt className="text-[1.15rem] leading-snug font-bold">{q}</dt>
-            <dd className="mt-1.5">{a}</dd>
+          <div key={q} className="border-t border-line pt-3">
+            <dt className="text-[1.15rem] leading-snug font-semibold">{q}</dt>
+            <dd className="mt-1.5 text-ink-soft">{a}</dd>
           </div>
         ))}
       </dl>

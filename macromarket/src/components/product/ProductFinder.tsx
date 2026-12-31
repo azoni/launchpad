@@ -66,10 +66,10 @@ export function ProductFinder({ rows, aisles }: { rows: Row[]; aisles: { slug: C
     <div>
       <form
         role="search"
-        className="grid gap-3 rounded-panel bg-steel p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-[2fr_1.3fr_1fr_1.3fr]"
+        className="panel grid gap-3 sm:grid-cols-2 lg:grid-cols-[2fr_1.3fr_1fr_1.3fr]"
         onSubmit={(e) => e.preventDefault()}
       >
-        <label htmlFor={`${id}q`} className="grid gap-1 font-bold sm:max-lg:col-span-2">
+        <label htmlFor={`${id}q`} className="grid gap-1 font-semibold sm:max-lg:col-span-2">
           Search
           <input
             id={`${id}q`}
@@ -80,7 +80,7 @@ export function ProductFinder({ rows, aisles }: { rows: Row[]; aisles: { slug: C
             onChange={(e) => change(setText, "q", e.target.value)}
           />
         </label>
-        <label htmlFor={`${id}a`} className="grid gap-1 font-bold">
+        <label htmlFor={`${id}a`} className="grid gap-1 font-semibold">
           Aisle
           <select id={`${id}a`} className="field font-normal" value={aisle} onChange={(e) => change(setAisle, "aisle", e.target.value)}>
             <option value="">All aisles</option>
@@ -91,7 +91,7 @@ export function ProductFinder({ rows, aisles }: { rows: Row[]; aisles: { slug: C
             ))}
           </select>
         </label>
-        <label htmlFor={`${id}d`} className="grid gap-1 font-bold">
+        <label htmlFor={`${id}d`} className="grid gap-1 font-semibold">
           Diet
           <select id={`${id}d`} className="field font-normal" value={diet} onChange={(e) => change(setDiet, "diet", e.target.value)}>
             <option value="">Any</option>
@@ -102,7 +102,7 @@ export function ProductFinder({ rows, aisles }: { rows: Row[]; aisles: { slug: C
             ))}
           </select>
         </label>
-        <label htmlFor={`${id}s`} className="grid gap-1 font-bold sm:max-lg:col-span-2">
+        <label htmlFor={`${id}s`} className="grid gap-1 font-semibold sm:max-lg:col-span-2">
           Sort by
           <select id={`${id}s`} className="field font-normal" value={sort} onChange={(e) => change((v) => setSort(v as Sort), "sort", e.target.value)}>
             {Object.entries(SORTS).map(([key, s]) => (
@@ -118,7 +118,7 @@ export function ProductFinder({ rows, aisles }: { rows: Row[]; aisles: { slug: C
         <b>{found.length}</b> {found.length === 1 ? "product" : "products"}
       </p>
       {found.length ? (
-        <ProductTable rows={found.slice(0, shown)} caption="Products" className="mt-3" />
+        <ProductTable rows={found.slice(0, shown)} caption="Products" source="products" className="mt-3" />
       ) : (
         <p className="prose-width mt-3">
           Nothing fits. Try a shorter word or another aisle. Not every product is here: the price checker works for anything with a label.

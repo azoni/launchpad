@@ -1,5 +1,6 @@
+import { AmazonNote } from "@/components/AmazonNote";
+import { Aisles } from "@/components/photo/Aisles";
 import { ProductFinder } from "@/components/product/ProductFinder";
-import { AisleSigns } from "@/components/shelf/AisleSigns";
 import { Crumbs } from "@/components/site/Crumbs";
 import { CATEGORIES } from "@/lib/catalog/categories";
 import { rowOf } from "@/lib/catalog/rows";
@@ -24,16 +25,17 @@ export default async function ProductsPage() {
     <div className="wrap">
       <Crumbs trail={[{ name: "Products", path: "/products" }]} />
       <h1 className="mt-2 text-title">All products</h1>
-      <p className="prose-width mt-4 mb-7 text-[1.15rem]">
+      <p className="prose-width mt-4 text-[1.15rem]">
         {shop.items.length} foods and products, the cheapest protein first. Groceries carry the US average price, packaged products the maker's own list price. Where there is
-        none, the tag says at which price the pack is a deal.
+        none, the last column says at which price the pack is a deal.
       </p>
+      <AmazonNote className="prose-width mt-3 mb-7" />
       <ProductFinder rows={shop.items.map((i) => rowOf(i, shop))} aisles={CATEGORIES.map(({ slug, short }) => ({ slug, name: short }))} />
       <section aria-labelledby="aisles" className="mt-20">
         <h2 id="aisles" className="text-head">
           By aisle
         </h2>
-        <AisleSigns shop={shop} className="mt-5" />
+        <Aisles shop={shop} className="mt-5" />
       </section>
     </div>
   );

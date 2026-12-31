@@ -5,7 +5,7 @@ import type { CategorySlug } from "@/lib/catalog/types";
 import { packSize, shortName } from "@/lib/catalog/words";
 import { dayName, dollars, grams, inWords, unitPrice } from "@/lib/format";
 import { DATA_SOURCES } from "@/lib/sources";
-import { calories, listed, plate, portionsOf } from "./figures";
+import { calories, listed, plate, portionsOf, toOrder } from "./figures";
 import { Go, Rows } from "./parts";
 import type { Article } from "./types";
 
@@ -31,8 +31,12 @@ export const article: Article = {
     `As a daily habit no, as a stopgap yes. 20 grams of protein cost ${dollars(cost(shop, "bar", 20))} from a bar and ${dollars(cost(shop, "shake", 20))} from a bottle. A scoop of powder brings them for ${dollars(cost(shop, "whey", 20))}, three eggs for ${unitPrice(cost(shop, "eggs", 20))}. You pay for not having to cook, wash up or plan.`,
   published: "2026-12-30",
   updated: "2026-12-30",
-  packs: [{ kind: "barbox", color: "purple", label: "Bars" }, { kind: "cartons", color: "brown", label: "Shakes" }],
   more: ["good-price-for-protein-powder", "is-protein-powder-cheaper-than-eggs-or-chicken", "how-to-read-a-protein-label", "100-grams-of-protein-a-day"],
+  order: {
+    title: "Bars and shakes that cost the least",
+    rule: "Three of each with the lowest list prices in the makers' own shops, one of each brand.",
+    pick: (shop) => (["protein-bars", "rtd-shakes"] as const).flatMap((kind) => toOrder(shop, 3, (i) => i.category === kind)),
+  },
   sources: [...CLUBS.sources, DATA_SOURCES.averages, DATA_SOURCES.nutrients],
   Body: ({ shop }) => {
     const portions = portionsOf(shop);
