@@ -88,3 +88,6 @@ shopping helper are stored to improve it; `/privacy` says so. The keys stay on t
 App of the `azoni/launchpad` monorepo, Netlify base directory `macromarket`. A push to `main`
 publishes nothing by itself: the site is published with Netlify's command-line program, started in
 the repository's top folder.
+
+`netlify deploy --build` puts it on a test address. Look at that first, then publish. The upload takes
+a few minutes, and `netlify/plugins/keep-functions` keeps the packed server valid for that long.

@@ -10,6 +10,10 @@
 [[plugins]]
   package = "@netlify/plugin-nextjs"
 
+# Without it, a slow upload breaks the site: the reason stands in the file.
+[[plugins]]
+  package = "./netlify/plugins/keep-functions/index.mjs"
+
 [[headers]]
   for = "/*"
   [headers.values]
