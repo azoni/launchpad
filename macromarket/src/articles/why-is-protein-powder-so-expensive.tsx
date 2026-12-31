@@ -1,7 +1,7 @@
 import { LineChart } from "@/components/price/LineChart";
 import { payAtMost, shortName } from "@/lib/catalog/words";
 import { dayName, dollars, unitPrice, usDay } from "@/lib/format";
-import { listed, middleOf, powderKind, saleOf, usual } from "./figures";
+import { isPowder, listed, middleOf, powderKind, saleOf, toOrder, usual } from "./figures";
 import { Go, Rows, Src } from "./parts";
 import type { Article } from "./types";
 
@@ -62,8 +62,12 @@ export const article: Article = {
     "Whey ran short. The protein in most tubs cost makers about $2.50 a pound in 2023 and about $13 in June 2026. Since then it has fallen by half, but the shops have not followed. The few people in the trade who name a date for cheaper tubs say the second half of 2027.",
   published: "2026-12-30",
   updated: "2026-12-30",
-  packs: [{ kind: "tub", color: "navy", label: "Whey" }, { kind: "jug", color: "blue", label: "Milk" }],
   more: ["good-price-for-protein-powder", "is-protein-powder-cheaper-than-eggs-or-chicken", "whey-isolate-or-concentrate", "pea-soy-casein-or-whey"],
+  order: {
+    title: "The cheapest powders",
+    rule: "The lowest list prices in the makers' own shops, one powder of each brand.",
+    pick: (shop) => toOrder(shop, 5, isPowder),
+  },
   sources: [
     S.usda,
     S.jacoby,

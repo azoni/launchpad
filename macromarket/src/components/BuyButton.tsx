@@ -4,7 +4,7 @@ import { trackEvent } from "@/lib/analytics/posthog";
 import { cn } from "@/lib/utils";
 
 /** Where on the site a click came from. */
-export type ClickSource = "detail" | "category" | "compare" | "collection" | "deals" | "products" | "guide" | "coach";
+export type ClickSource = "detail" | "category" | "compare" | "collection" | "deals" | "products" | "guide" | "coach" | "home" | "checker";
 
 /**
  * A link to Amazon with our partner tag. It never states a price: Amazon does, on the other side.
@@ -17,6 +17,7 @@ export function BuyButton({
   children,
   className,
   plain = false,
+  quiet = false,
 }: {
   slug: string;
   asin: string | null;
@@ -26,6 +27,8 @@ export function BuyButton({
   className?: string;
   /** a link in a table instead of a button */
   plain?: boolean;
+  /** an outlined button, for long tables */
+  quiet?: boolean;
 }) {
   function count() {
     try {
@@ -39,7 +42,7 @@ export function BuyButton({
     }
   }
   return (
-    <a href={href} target="_blank" rel="sponsored nofollow noopener" onClick={count} className={cn(plain ? "link" : "btn btn-solid", className)}>
+    <a href={href} target="_blank" rel="sponsored nofollow noopener" onClick={count} className={cn(plain ? "link" : quiet ? "btn btn-plain text-green" : "btn btn-solid", className)}>
       {children}
     </a>
   );

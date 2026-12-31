@@ -1,7 +1,7 @@
 import { shortName } from "@/lib/catalog/words";
 import { unitPrice } from "@/lib/format";
 import { NUTRITION_SOURCES as S } from "@/lib/nutrition";
-import { listed, middle, powderKind, type PowderKind } from "./figures";
+import { listed, middle, powderKind, type PowderKind, toOrder } from "./figures";
 import { Go, Rows, Src } from "./parts";
 import type { Article } from "./types";
 
@@ -35,8 +35,12 @@ export const article: Article = {
   },
   published: "2026-12-30",
   updated: "2026-12-30",
-  packs: [{ kind: "pouch", color: "green", label: "Pea" }, { kind: "tub", color: "purple", label: "Casein" }, { kind: "tub", color: "red", label: "Whey" }],
   more: ["whey-isolate-or-concentrate", "good-price-for-protein-powder", "how-to-read-a-protein-label", "protein-after-training"],
+  order: {
+    title: "The cheapest of each kind",
+    rule: "One powder for each kind of protein: the one with the lowest list price in its maker's own shop.",
+    pick: (shop) => toOrder(shop, KINDS.length, (i) => KINDS.some((k) => k.kind === powderKind(i)), powderKind),
+  },
   sources: [S.collagen, VEGAN, SOY, PLANT, NIGHT, COLLAGEN, LEAD, LEAD_2, FDA],
   Body: ({ shop }) => {
     const kinds = KINDS.map((k) => ({ ...k, items: listed(shop, (i) => powderKind(i) === k.kind) })).filter((k) => k.items.length);

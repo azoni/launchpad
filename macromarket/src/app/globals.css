@@ -1,38 +1,14 @@
 @import "tailwindcss";
 
 /* ------------------------------------------------------------------ *
- * MacroMarket looks like the shelf it is about.
+ * MacroMarket: photos of real food, plain type, one green.
  *
- * White store, black shelf rails, and price tags with an orange unit-price
- * block, the way US supermarkets print them. Orange means "price" and is
- * used for nothing else. Green and red appear only in a verdict, always with
- * words. Colour otherwise comes from the drawn packages.
- *
- * Type: Archivo at its narrowest (62 %) for headlines and prices, because
- * that is how shelf tags are set; Public Sans for reading.
+ * Green means a price or something to click. Nothing is drawn: a page either
+ * has a photo or it has words and numbers. Type is Public Sans throughout.
  * ------------------------------------------------------------------ */
 
-/* Stand-ins until the typefaces have loaded, as wide as these are: see fonts.ts.
-   Arial for computers and iPhones, Roboto for Android. The widths are measured on
-   the headlines and paragraphs of this site. */
-@font-face {
-  font-family: "Tag Arial";
-  src: local("Arial Bold"), local("Arial-BoldMT");
-  font-weight: 100 900;
-  size-adjust: 70.2%;
-  ascent-override: 125%;
-  descent-override: 30%;
-  line-gap-override: 0%;
-}
-@font-face {
-  font-family: "Tag Roboto";
-  src: local("Roboto Bold"), local("Roboto-Bold"), local("Roboto"), local("Roboto-Regular");
-  font-weight: 100 900;
-  size-adjust: 74.8%;
-  ascent-override: 117.4%;
-  descent-override: 28%;
-  line-gap-override: 0%;
-}
+/* Stand-ins until the typeface has loaded, as wide as it is: see fonts.ts. Arial for
+   computers and iPhones, Roboto for Android. The widths are measured on this site's text. */
 @font-face {
   font-family: "Read Arial";
   src: local("Arial"), local("ArialMT");
@@ -73,34 +49,32 @@
 @theme {
   --color-*: initial;
   --color-white: #ffffff;
-  --color-black: #000000;
-  --color-ink: #000000;
-  --color-ink-soft: #454c53;
-  --color-steel: #eceef0;
-  --color-steel-deep: #cfd5da;
-  --color-price: #ffa61a;
-  --color-price-deep: #f08c00;
-  --color-price-soft: #fff1d9;
-  --color-good: #0a7538;
-  --color-good-soft: #dcf2e4;
-  --color-high: #bd2318;
-  --color-high-soft: #fbe2df;
+  --color-paper: #ffffff;
+  --color-ink: #1f1f1f;
+  --color-ink-soft: #5b5b55;
+  --color-line: #e2e2dc;
+  --color-edge: #8a8a84;
+  --color-wash: #f5f5f1;
+  --color-green: #1d5c34;
+  --color-green-deep: #12421f;
+  --color-green-soft: #e8f1ea;
+  --color-high: #a8321f;
+  --color-high-soft: #fbeae6;
 
-  --font-tag: var(--font-archivo);
   --font-sans: var(--font-public);
+  --font-head: var(--font-public);
 
   --radius-*: initial;
-  --radius-tag: 4px;
-  --radius-panel: 10px;
+  --radius-box: 6px;
 
-  --text-hero: clamp(3.1rem, 1.35rem + 7.4vw, 7rem);
-  --text-hero--line-height: 0.9;
-  --text-title: clamp(2.5rem, 1.7rem + 3.6vw, 4.5rem);
-  --text-title--line-height: 1;
-  --text-head: clamp(1.9rem, 1.45rem + 1.9vw, 3rem);
-  --text-head--line-height: 1.04;
-  --text-sub: clamp(1.35rem, 1.2rem + 0.6vw, 1.75rem);
-  --text-sub--line-height: 1.05;
+  --text-hero: clamp(2.35rem, 1.9rem + 1.9vw, 3.4rem);
+  --text-hero--line-height: 1.06;
+  --text-title: clamp(1.95rem, 1.65rem + 1.4vw, 2.75rem);
+  --text-title--line-height: 1.12;
+  --text-head: clamp(1.45rem, 1.32rem + 0.65vw, 1.85rem);
+  --text-head--line-height: 1.18;
+  --text-sub: 1.2rem;
+  --text-sub--line-height: 1.28;
 }
 
 @layer base {
@@ -109,7 +83,7 @@
     -webkit-text-size-adjust: 100%;
   }
   body {
-    background: #fff;
+    background: var(--color-paper);
     color: var(--color-ink);
     font-family: var(--font-sans);
     font-size: 1.0625rem;
@@ -119,10 +93,13 @@
   h1,
   h2,
   h3 {
-    font-family: var(--font-tag);
-    font-weight: 850;
-    letter-spacing: -0.004em;
+    font-family: var(--font-head);
+    font-weight: 700;
+    letter-spacing: -0.022em;
     text-wrap: balance;
+  }
+  h3 {
+    letter-spacing: -0.01em;
   }
   p,
   li {
@@ -139,14 +116,13 @@
     cursor: pointer;
   }
   :focus-visible {
-    outline: 3px solid var(--color-ink);
+    outline: 3px solid var(--color-green);
     outline-offset: 2px;
-    box-shadow: 0 0 0 7px var(--color-price);
-    border-radius: 2px;
+    border-radius: 3px;
   }
   ::selection {
-    background: var(--color-price);
-    color: #000;
+    background: #cfe4d5;
+    color: var(--color-ink);
   }
 }
 
@@ -154,12 +130,12 @@
   .wrap {
     margin-inline: auto;
     width: 100%;
-    max-width: 78rem;
+    max-width: 74.5rem;
     padding-inline: 1.25rem;
   }
-  /* text blocks stay readable; the shelves may use the full width */
+  /* text blocks stay readable; tables and photos may use the full width */
   .prose-width {
-    max-width: 44rem;
+    max-width: 42rem;
   }
 
   /* sections of a page, one below the other; wide tables scroll inside their section */
@@ -169,162 +145,92 @@
     gap: 4rem;
   }
 
-  /* A price, set like a shelf tag. */
   .figure {
-    font-family: var(--font-tag);
-    font-weight: 900;
-    font-feature-settings: "tnum" 1, "lnum" 1;
-    letter-spacing: -0.01em;
-    line-height: 0.86;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
   }
 
-  /* Links in text: the underline is a strip of tag. */
   .link {
+    color: var(--color-green);
     text-decoration-line: underline;
-    text-decoration-color: var(--color-price);
-    text-decoration-thickness: 0.16em;
-    text-underline-offset: 0.18em;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
   }
   .link:hover {
-    background: var(--color-price);
-    text-decoration-color: #000;
+    text-decoration-thickness: 2px;
   }
 
   .btn {
     display: inline-flex;
-    min-height: 3rem;
+    min-height: 2.9rem;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    border-radius: var(--radius-tag);
-    border: 2px solid #000;
-    padding: 0.55rem 1.15rem;
-    font-weight: 700;
+    border-radius: var(--radius-box);
+    border: 1px solid transparent;
+    padding: 0.5rem 1.15rem;
+    font-weight: 600;
     line-height: 1.2;
     text-align: center;
   }
   .btn-solid {
-    background: #000;
+    background: var(--color-green);
     color: #fff;
   }
   .btn-solid:hover {
-    background: var(--color-price);
-    color: #000;
+    background: var(--color-green-deep);
   }
   .btn-plain {
-    background: #fff;
-    color: #000;
+    border-color: var(--color-edge);
+    background: var(--color-paper);
+    color: var(--color-ink);
   }
   .btn-plain:hover {
-    background: #000;
-    color: #fff;
+    border-color: var(--color-green);
+    color: var(--color-green);
   }
 
   .field {
-    min-height: 3.25rem;
+    min-height: 3.1rem;
     width: 100%;
-    border: 2px solid #000;
-    border-radius: var(--radius-tag);
+    border: 1px solid var(--color-edge);
+    border-radius: var(--radius-box);
     background: #fff;
-    padding: 0.5rem 0.75rem;
-    font-size: 1.125rem;
+    padding: 0.5rem 0.85rem;
+    font-size: 1.0625rem;
+  }
+  .field::placeholder {
+    color: var(--color-ink-soft);
+    opacity: 1;
   }
 
-  /* ---- The shelf: packages stand on a black rail, their tags sit in it. ---- */
-  .shelf {
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(11.4rem, 1fr);
-    /* one row of packages, one rail: every tag gets the height of the tallest */
-    grid-template-rows: 1fr auto;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x proximity;
-    scrollbar-width: thin;
-    scrollbar-color: #000 var(--color-steel);
+  /* a box with something to fill in or a result in it */
+  .panel {
+    border-radius: var(--radius-box);
+    background: var(--color-wash);
+    padding: 1.25rem;
   }
-  .shelf-item {
-    display: grid;
-    grid-row: span 2;
-    grid-template-rows: subgrid;
-    min-width: 0;
-    scroll-snap-align: start;
-  }
-  .shelf-pack {
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-    padding: 0.5rem 0.9rem 0;
-  }
-  .shelf-rail {
-    background: #000;
-    min-width: 0;
-    padding: 0.55rem 0.3rem 0.8rem;
-  }
-  a.shelf-item:hover .tag-unit,
-  a:hover > .tag .tag-unit {
-    background: #ffbf57;
+  @media (min-width: 40rem) {
+    .panel {
+      padding: 1.6rem;
+    }
   }
 
-  /* ---- The tag ---- */
-  .tag {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: 1fr auto;
-    height: 100%;
-    overflow: hidden;
-    border-radius: var(--radius-tag);
-    background: #fff;
-    color: #000;
-    text-align: left;
-  }
-  .tag-name {
-    grid-column: 1 / -1;
-    padding: 0.4rem 0.5rem 0.35rem;
-    font-size: 0.84rem;
-    font-weight: 650;
-    line-height: 1.18;
-  }
-  .tag-unit {
-    background: var(--color-price);
-    padding: 0.45rem 0.5rem 0.5rem;
-  }
-  .tag-pack {
-    padding: 0.45rem 0.5rem 0.5rem;
-    border-top: 1.5px solid #000;
-  }
-  .tag-figure {
-    font-family: var(--font-tag);
-    font-weight: 900;
-    font-size: 1.9rem;
-    line-height: 0.9;
-    letter-spacing: -0.01em;
-    font-feature-settings: "tnum" 1, "lnum" 1;
-  }
-  .tag-note {
-    display: block;
-    margin-top: 0.2rem;
-    font-size: 0.72rem;
-    font-weight: 550;
-    line-height: 1.15;
-  }
-
-  /* ---- Header rail and footer ---- */
-  .rail-link {
+  /* ---- Header and footer ---- */
+  .nav-link {
     display: inline-flex;
     min-height: 2.75rem;
     align-items: center;
-    border-radius: var(--radius-tag);
-    padding: 0 0.85rem;
-    font-weight: 650;
+    padding: 0 0.8rem;
+    font-weight: 500;
   }
-  .rail-link:hover {
-    background: #333;
+  .nav-link:hover {
+    color: var(--color-green);
   }
-  .rail-here,
-  .rail-here:hover {
-    background: #fff;
-    color: #000;
+  .nav-here {
+    color: var(--color-green);
+    font-weight: 700;
   }
   .foot-link {
     display: inline-flex;
@@ -334,53 +240,58 @@
   }
   .foot-link:hover {
     text-decoration: underline;
-    text-decoration-thickness: 2px;
   }
 
-  /* ---- A barcode of prices ---- */
+  /* ---- Prices on a line, one dot for each product ---- */
   .strip {
+    --around: var(--color-paper);
     position: relative;
-    height: 3.25rem;
-    background: var(--color-steel);
+    height: 2.5rem;
+    background: linear-gradient(var(--color-line), var(--color-line)) center / 100% 1px no-repeat;
   }
-  .strip-line {
+  .panel .strip {
+    --around: var(--color-wash);
+  }
+  .strip-dot {
     position: absolute;
-    inset-block: 0;
-    width: 3px;
-    margin-left: -1.5px;
-    background: #000;
+    top: 50%;
+    width: 0.7rem;
+    height: 0.7rem;
+    margin: -0.35rem 0 0 -0.35rem;
+    border-radius: 50%;
+    background: var(--color-edge);
+    box-shadow: 0 0 0 1.5px var(--around);
   }
-  /* easier to hit than three pixels */
-  .strip-line::before {
+  /* easier to hit than eleven pixels */
+  .strip-dot::before {
     content: "";
     position: absolute;
-    inset: 0 -4px;
+    inset: -0.7rem -0.15rem;
   }
   .strip-on {
     z-index: 2;
-    width: 9px;
-    margin-left: -4.5px;
-    background: var(--color-price);
-    outline: 2px solid #000;
+    width: 1.15rem;
+    height: 1.15rem;
+    margin: -0.575rem 0 0 -0.575rem;
+    background: var(--color-green);
+    box-shadow: 0 0 0 2.5px var(--around);
   }
-  .strip-line:hover {
+  .strip-dot:hover {
     z-index: 3;
-    background: var(--color-price);
-    outline: 1.5px solid #000;
+    background: var(--color-green);
   }
-  .strip-line:hover::after {
+  .strip-dot:hover::after {
     content: attr(data-tip);
     position: absolute;
-    bottom: calc(100% + 6px);
+    bottom: calc(100% + 8px);
     left: -6px;
     width: max-content;
     max-width: min(19rem, 70vw);
-    border-radius: var(--radius-tag);
-    background: #000;
-    padding: 0.4rem 0.6rem;
+    border-radius: var(--radius-box);
+    background: var(--color-ink);
+    padding: 0.35rem 0.6rem;
     color: #fff;
     font-size: 0.9rem;
-    font-weight: 600;
     line-height: 1.3;
     pointer-events: none;
   }
@@ -389,105 +300,61 @@
     right: -6px;
   }
 
-  /* ---- Signs over the aisles ---- */
-  .sign {
-    display: flex;
-    height: 100%;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    border-radius: var(--radius-tag);
-    background: #000;
-    padding: 0.65rem 0.65rem 0.65rem 1rem;
-    color: #fff;
-  }
-  .sign:hover {
-    background: #2b2b2b;
-  }
-
   /* ---- A slider and the plus and minus buttons of the calculator ---- */
   .slider {
     width: 100%;
     height: 2.75rem;
     appearance: none;
-    background: linear-gradient(#000, #000) center / 100% 6px no-repeat;
+    background: linear-gradient(#c9c9c1, #c9c9c1) center / 100% 4px no-repeat;
     cursor: pointer;
   }
   .slider::-webkit-slider-thumb {
     appearance: none;
-    width: 2rem;
-    height: 2.4rem;
-    border: 3px solid #000;
-    border-radius: var(--radius-tag);
-    background: #fff;
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 3px solid #fff;
+    border-radius: 50%;
+    background: var(--color-green);
+    box-shadow: 0 0 0 1px var(--color-green);
   }
   .slider::-moz-range-thumb {
     box-sizing: border-box;
-    width: 2rem;
-    height: 2.4rem;
-    border: 3px solid #000;
-    border-radius: var(--radius-tag);
-    background: #fff;
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 3px solid #fff;
+    border-radius: 50%;
+    background: var(--color-green);
+    box-shadow: 0 0 0 1px var(--color-green);
   }
   .step {
     display: grid;
     width: 2.75rem;
     height: 2.75rem;
     place-items: center;
-    border-radius: var(--radius-tag);
+    border-radius: var(--radius-box);
   }
   .step:hover:not(:disabled) {
-    background: #000;
-    color: #fff;
+    background: var(--color-green-soft);
+    color: var(--color-green);
   }
 
-  /* ---- A receipt, torn off at the bottom ---- */
-  .receipt {
-    --tooth: 0.7rem;
-    mask:
-      conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom center / var(--tooth) calc(var(--tooth) / 2) repeat-x,
-      linear-gradient(#000 0 0) top / 100% calc(100% - var(--tooth) / 2 + 0.5px) no-repeat;
-  }
-
-  /* ---- Digits that roll into place (the price checker) ---- */
-  .rolling {
-    display: inline-flex;
-    height: 0.86em;
-    overflow: hidden;
-    line-height: 0.86em;
-  }
-  .roll {
-    display: inline-block;
-    height: 0.86em;
-  }
-  .roll > span {
-    display: block;
-    transform: translateY(calc(var(--d) * -10%));
-  }
-  .roll > span::before {
-    content: "0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9";
-    display: block;
-    white-space: pre;
-  }
-
-  /* ---- Tables: a black rail on top, prices in an orange column ---- */
+  /* ---- Tables: thin lines, the price of the protein in green at the right ---- */
   .ptable {
     width: 100%;
     border-collapse: collapse;
     text-align: left;
-    font-variant-numeric: tabular-nums;
   }
   .ptable thead th {
-    background: #000;
-    padding: 0.6rem 0.75rem;
-    color: #fff;
-    font-size: 0.95rem;
-    font-weight: 650;
-    line-height: 1.2;
+    border-bottom: 1px solid var(--color-edge);
+    padding: 0.5rem 0.75rem;
+    color: var(--color-ink-soft);
+    font-size: 0.92rem;
+    font-weight: 500;
+    line-height: 1.25;
     vertical-align: bottom;
   }
   .ptable tbody tr {
-    border-bottom: 1.5px solid #000;
+    border-bottom: 1px solid var(--color-line);
   }
   .ptable tbody th,
   .ptable tbody td {
@@ -498,6 +365,24 @@
   .ptable tbody th {
     position: relative;
     font-weight: 400;
+  }
+  .ptable :is(thead, tbody) :is(th, td):first-child {
+    padding-left: 0;
+  }
+  .ptable :is(thead, tbody) :is(th, td):last-child {
+    padding-right: 0;
+  }
+  /* a name in a table is a link one can see is one, but it stays quiet */
+  .ptable tbody th .link.font-bold,
+  .ptable tbody th > .font-bold > .link {
+    color: var(--color-ink);
+    font-weight: 600;
+    text-decoration-color: #b9b9b1;
+  }
+  .ptable tbody th .link.font-bold:hover,
+  .ptable tbody th > .font-bold > .link:hover {
+    color: var(--color-green);
+    text-decoration-color: currentColor;
   }
   /* the whole name cell can be tapped, not only its words; links in the note stay on top */
   .ptable tbody th .link.font-bold::after,
@@ -511,21 +396,12 @@
     position: relative;
     z-index: 1;
   }
-  .ptable thead th:first-child {
-    border-radius: var(--radius-tag) 0 0 0;
-  }
-  .ptable thead th:last-child {
-    border-radius: 0 var(--radius-tag) 0 0;
-  }
-  .ptable tbody .ptable-unit {
+  .ptable .ptable-unit {
     width: 6.5rem;
-    background: var(--color-price);
+    text-align: right;
   }
-  .ptable tbody .ptable-none {
-    background: var(--color-price-soft);
-  }
-  .ptable tbody tr:hover {
-    background: var(--color-steel);
+  .ptable tbody .ptable-unit .figure {
+    color: var(--color-green);
   }
   @media (max-width: 40rem) {
     .ptable thead th,
@@ -533,10 +409,7 @@
     .ptable tbody td {
       padding-inline: 0.6rem;
     }
-    .ptable tbody th {
-      padding-left: 0;
-    }
-    .ptable tbody .ptable-unit {
+    .ptable .ptable-unit {
       width: 4.9rem;
     }
   }
@@ -547,11 +420,8 @@
     .ptable tbody td {
       padding-inline: 0.4rem;
     }
-    .ptable tbody th {
-      padding-left: 0;
-    }
     .ptable thead th {
-      font-size: 0.88rem;
+      font-size: 0.86rem;
     }
   }
   /* the narrowest phones, and a page enlarged to 400 percent on a laptop */
@@ -564,13 +434,10 @@
     .ptable tbody td {
       padding-inline: 0.3rem;
     }
-    .ptable tbody th {
-      padding-left: 0;
-    }
     .ptable thead th {
       font-size: 0.8rem;
     }
-    .ptable tbody .ptable-unit {
+    .ptable .ptable-unit {
       width: 4rem;
     }
   }
@@ -578,7 +445,7 @@
   /* ---- Guides: text stays narrow, tables may be wider ---- */
   .article > *,
   .article > section > * {
-    max-width: 44rem;
+    max-width: 42rem;
   }
   .article > section {
     max-width: none;
@@ -593,12 +460,12 @@
   .article h2 {
     margin-top: 2.6rem;
     font-size: var(--text-head);
-    line-height: 1;
+    line-height: 1.2;
   }
   .article h3 {
     margin-top: 1.9rem;
     font-size: var(--text-sub);
-    line-height: 1.08;
+    line-height: 1.3;
   }
   .article > :first-child {
     margin-top: 0;
@@ -608,7 +475,7 @@
     padding-left: 1.3rem;
   }
   .article ul {
-    list-style: square;
+    list-style: disc;
   }
   .article ol {
     list-style: decimal;
@@ -617,7 +484,7 @@
     margin-top: 0.45rem;
   }
   .article li::marker {
-    font-weight: 700;
+    color: var(--color-ink-soft);
   }
 }
 
@@ -625,13 +492,8 @@
   html {
     scroll-behavior: smooth;
   }
-  .btn,
-  .link,
-  .tag-unit {
-    transition: background-color 0.12s linear, color 0.12s linear;
-  }
-  .roll > span {
-    transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.25, 1);
+  .btn {
+    transition: background-color 0.12s linear, border-color 0.12s linear, color 0.12s linear;
   }
 }
 

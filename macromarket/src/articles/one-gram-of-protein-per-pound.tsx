@@ -3,7 +3,7 @@ import type { Shop } from "@/lib/catalog/shop";
 import { wholeDollars } from "@/lib/format";
 import { LB_PER_KG, NUTRITION_SOURCES as S } from "@/lib/nutrition";
 import { DATA_SOURCES } from "@/lib/sources";
-import { middleOf } from "./figures";
+import { middleOf, toOrder } from "./figures";
 import { Go, Rows, Src } from "./parts";
 import type { Article } from "./types";
 
@@ -32,8 +32,12 @@ export const article: Article = {
     `No. In the best known review of training studies, more protein stopped adding muscle at about ${PER_POUND.toFixed(2)} grams per pound. One gram per pound is the top end of the range around that number. At ${EXAMPLE} pounds the difference is ${extra(EXAMPLE)} grams a day, or about ${month(EXAMPLE, dayData(shop).mix)} a month in groceries.`,
   published: "2026-12-30",
   updated: "2026-12-30",
-  packs: [{ kind: "steak", color: "red", label: "Steak" }, { kind: "tub", color: "navy", label: "Whey" }],
   more: ["how-much-protein-and-what-it-costs", "protein-after-training", "100-grams-of-protein-a-day", "why-is-protein-powder-so-expensive"],
+  order: {
+    title: "For the cupboard: the cheapest of each kind",
+    rule: "From every aisle that needs no fridge, the product with the lowest list price in its maker's own shop.",
+    pick: (shop) => toOrder(shop, 6, () => true, (i) => i.category),
+  },
   sources: [S.plateau, NO_STOP, UNTRAINED, S.training, DIETING, REAL_WEIGHT, S.adjustedWeight, S.kidneysHealthy, S.kidneyDisease, DATA_SOURCES.averages],
   Body: ({ shop }) => {
     const { mix } = dayData(shop);

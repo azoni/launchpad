@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { mock, test } from "node:test";
 import sharp from "sharp";
 import { ARTICLES, articlePath } from "@/articles";
@@ -6,14 +8,18 @@ import { middleOf } from "@/articles/figures";
 import { thenAndNow } from "@/articles/food-prices-1942-and-now";
 import moved from "@/data/moved.json";
 import { CATEGORIES } from "@/lib/catalog/categories";
+import { checkData } from "@/lib/catalog/check";
 import { compareSlug, PAIRS } from "@/lib/catalog/compare";
+import { BEST_KNOWN, dealLines, KNOWN } from "@/lib/catalog/deals";
 import { LISTS, rankList } from "@/lib/catalog/lists";
 import { PRODUCTS } from "@/lib/catalog/products";
 import { siteQuestions } from "@/lib/catalog/questions";
+import { rowOf } from "@/lib/catalog/rows";
 import { feedEntries } from "@/lib/feed";
 import { llmsFullTxt, llmsTxt } from "@/lib/llms";
 import { markdownOf } from "@/lib/markdown";
-import { FOOD_BY_ID } from "@/lib/market/foods";
+import { FOOD_BY_ID, FOODS } from "@/lib/market/foods";
+import { AISLE_PHOTO, foodPhoto, GUIDE_PHOTO, LIST_PHOTO, packPhoto, type Photo, photoUrl } from "@/lib/photos";
 import { allPins, type Board, BOARDS, isBoard, pinById, pinsSoFar, plannedPins } from "@/lib/pins";
 import { weekPost } from "@/lib/social";
 import { HOLES, market, shop, shopAt } from "./helpers";
@@ -47,6 +53,24 @@ test("every guide is whole: texts, figures, sources, links", () => {
     }
   }
   for (const a of ARTICLES) assert.ok((into.get(articlePath(a))?.size ?? 0) >= 2, `${a.slug}: fewer than two guides lead there`);
+});
+
+test("every guide, list, aisle and plain food has a photo, and brands only their own package", () => {
+  const good = (photo: Photo | null | undefined, of: string) => {
+    assert.ok(photo, `${of} has no photo`);
+    assert.ok(photo.alt.length > 5, `${of}: a photo without words`);
+    assert.match(photoUrl(photo, 520), /^(\/photos\/[a-z0-9-]+\.jpg|https:\/\/images\.unsplash\.com\/photo-\d+-[0-9a-f]{12}\?w=520&h=390&.*)$/, of);
+  };
+  for (const a of ARTICLES) good(GUIDE_PHOTO[a.slug], a.slug);
+  for (const l of LISTS) good(LIST_PHOTO[l.slug], l.slug);
+  for (const c of CATEGORIES) good(AISLE_PHOTO[c.slug], c.slug);
+  for (const f of FOODS) good(foodPhoto(f.id), f.id);
+  for (const p of PRODUCTS) {
+    const src = packPhoto(p.id);
+    if (!src) continue;
+    assert.match(src, /^\/photos\/packages\/[a-z0-9-]+\.webp$/, p.id);
+    assert.ok(existsSync(join("public", src)), `${p.id}: the photo of its package is missing`);
+  }
 });
 
 test("what the guide to 1942 claims in words is still true", () => {
@@ -117,7 +141,7 @@ test("the calendar of pins: every one builds, once, within Pinterest's limits", 
     assert.doesNotMatch(`${p.title} ${p.description} ${JSON.stringify(p.picture)}`, /undefined|NaN|null/, p.id);
     assert.ok(pages.has(p.path), `${p.id} leads to ${p.path}`);
     assert.ok(isBoard(p.board), p.id);
-    if (p.picture.form !== "photo") assert.ok((p.picture.form === "shelf" ? p.picture.items : p.picture.labels).length >= 2, p.id);
+    if (p.picture.form === "table") assert.ok(p.picture.rows.length >= 2 && p.picture.photos.length > 0, p.id);
   }
 });
 
@@ -167,4 +191,33 @@ test("the files for language models and readers", () => {
   const entries = feedEntries(shop);
   assert.equal(new Set(entries.map((e) => e.guid)).size, entries.length);
   assert.ok(entries.length > ARTICLES.length);
+});
+
+test("lists, guides, the price checker and the front page lead to checked Amazon pages", () => {
+  const address = /^[A-Z0-9]{10}$/;
+  for (const s of [shop, shopAt(4), shopAt(40)]) {
+    for (const l of LISTS) {
+      const rows = rankList(l, s).slice(0, 10).map((i) => rowOf(i, s));
+      assert.ok(rows.some((r) => r.asin), `${l.slug}: no way to Amazon among the first ten`);
+      for (const r of rows) if (r.asin) assert.match(r.asin, address, r.id);
+    }
+    for (const a of ARTICLES) {
+      if (!a.order) continue;
+      const products = a.order.pick(s);
+      assert.ok(products.length >= 3 && products.length <= 6, `${a.slug}: ${products.length} products to order`);
+      assert.equal(new Set(products.map((p) => p.id)).size, products.length, a.slug);
+      for (const p of products) assert.match(rowOf(p, s).asin ?? "", address, `${a.slug}: ${p.id}`);
+    }
+    assert.equal(dealLines(s, BEST_KNOWN).length, BEST_KNOWN.length);
+    for (const id of BEST_KNOWN) assert.ok(packPhoto(id), `${id} has a photo of its package`);
+    for (const { kind, ids } of KNOWN) assert.equal(dealLines(s, ids).length, ids.length, kind);
+    for (const k of checkData(s).kinds) for (const c of k.cheapest) assert.match(c.asin, address, c.id);
+  }
+  // groceries are bought in a store: the guides about them offer nothing to order
+  assert.deepEqual(ARTICLES.filter((a) => !a.order).map((a) => a.slug).sort(), [
+    "food-prices-1942-and-now",
+    "good-price-for-protein-powder",
+    "protein-prices-ten-years",
+    "protein-when-beef-is-expensive",
+  ]);
 });

@@ -3,7 +3,7 @@ import Script from "next/script";
 import { JsonLd } from "@/components/JsonLd";
 import { cardUrl, siteJsonLd } from "@/lib/seo";
 import { SITE } from "@/lib/site";
-import { archivo, publicSans } from "./fonts";
+import { publicSans } from "./fonts";
 import { PostHogProvider } from "./PostHogProvider";
 import "./globals.css";
 
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
   },
 };
 
-export const viewport: Viewport = { themeColor: "#000000", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#ffffff", width: "device-width", initialScale: 1 };
 
 // one visit per browser session, counted on azoni.ai
 const VISIT_BEACON = `try{if(!sessionStorage.getItem('_av_lb')){sessionStorage.setItem('_av_lb','1');fetch('https://azoni.ai/.netlify/functions/log-visit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({source:'macromarket'})}).catch(function(){})}}catch(e){}`;
@@ -36,7 +36,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   const gaId = process.env.NEXT_PUBLIC_GA_ID;
   const adsenseId = process.env.NEXT_PUBLIC_ADSENSE_ID;
   return (
-    <html lang="en-US" className={`${archivo.variable} ${publicSans.variable}`}>
+    <html lang="en-US" className={publicSans.variable}>
       <body className="flex min-h-dvh flex-col">
         <script dangerouslySetInnerHTML={{ __html: VISIT_BEACON }} />
         <JsonLd data={siteJsonLd} />

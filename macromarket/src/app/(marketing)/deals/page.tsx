@@ -1,23 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BuyButton } from "@/components/BuyButton";
+import { AmazonNote } from "@/components/AmazonNote";
 import { JsonLd } from "@/components/JsonLd";
-import { Pack } from "@/components/pack/Pack";
-import { PACK_TOP } from "@/components/pack/shapes";
+import { FoodCards } from "@/components/photo/FoodCards";
+import { DealTable } from "@/components/price/DealTable";
 import { Verdict } from "@/components/price/Verdict";
-import { Shelf } from "@/components/shelf/Shelf";
 import { Crumbs } from "@/components/site/Crumbs";
 import { Questions } from "@/components/site/Questions";
 import { Sources } from "@/components/site/Sources";
-import { amazonLink } from "@/lib/amazon/asin";
 import { CATEGORY } from "@/lib/catalog/categories";
 import { CLUBS, clubSales, dealPrice } from "@/lib/catalog/clubs";
+import { dealLines, KNOWN } from "@/lib/catalog/deals";
 import type { Priced } from "@/lib/catalog/prices";
 import { averagesOf, getShop, weekOf } from "@/lib/catalog/shop";
-import type { CategorySlug } from "@/lib/catalog/types";
-import { makerLink, packSize, shelfOf, shortName } from "@/lib/catalog/words";
+import { cardsOf, makerLink, shortName } from "@/lib/catalog/words";
 import { judge } from "@/lib/catalog/yardstick";
-import { dayName, dollars, grams, shortDay, unitPrice, whole, wholeDollars } from "@/lib/format";
+import { dayName, dollars, shortDay, unitPrice, whole, wholeDollars } from "@/lib/format";
 import { listJsonLd, pageMeta, type Question } from "@/lib/seo";
 
 export const revalidate = 3600;
@@ -36,64 +34,6 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-/** Well-known products with a checked Amazon address, by kind. */
-const KNOWN: { kind: CategorySlug; ids: string[] }[] = [
-  {
-    kind: "whey-protein",
-    ids: [
-      "optimum-nutrition-gold-standard-whey",
-      "dymatize-iso-100-whey-isolate-5lb",
-      "nutricost-whey-protein-concentrate-5lb",
-      "muscletech-nitro-tech-100-whey-gold-double-rich-chocolate",
-      "rule-1-whey-protein-chocolate-fudge",
-      "nutricost-casein-protein-unflavored",
-      "isopure-zero-carb-whey-3lb",
-      "optimum-nutrition-gold-standard-100-whey-double-rich-chocolate",
-      "premier-protein-whey-powder-2lb",
-    ],
-  },
-  {
-    kind: "rtd-shakes",
-    ids: [
-      "premier-protein-shake-12pack",
-      "fairlife-core-power-elite-12pack",
-      "fairlife-nutrition-plan-30g-12pack",
-      "nurri-ultra-filtered-milk-shake-chocolate-30-g",
-      "ensure-max-protein-shake-12pack",
-      "muscle-milk-pro-40-shake-12pack",
-      "orgain-30-g-protein-shake-chocolate-fudge",
-      "quest-protein-shake-30g-12pack",
-      "owyn-pro-elite-shake-12pack",
-    ],
-  },
-  {
-    kind: "protein-bars",
-    ids: [
-      "quest-protein-bar-cookies-cream-12pack",
-      "barebells-caramel-cashew-12pack",
-      "pure-protein-bars-chocolate-deluxe-12pack",
-      "built-puff-protein-bar-brownie-batter",
-      "one-bar-birthday-cake-12pack",
-      "clif-builders-chocolate-12pack",
-      "rxbar-chocolate-sea-salt-12pack",
-      "think-high-protein-bar-10pack",
-    ],
-  },
-  {
-    kind: "plant-protein",
-    ids: [
-      "orgain-organic-plant-protein",
-      "naked-pea-protein-5lb",
-      "nutricost-organic-pea-protein-isolate-unflavored",
-      "anthonys-premium-pea-protein-2lb",
-      "vega-sport-premium-protein-4lb",
-      "garden-of-life-sport-plant-protein-vanilla",
-      "ghost-vegan-protein-2lb",
-      "owyn-plant-protein-powder-1-1lb",
-    ],
-  },
-];
-
 const PROTEIN_FITTER = {
   name: "ProteinFitter: daily price index of protein powder in US brand stores, November and December 2026",
   url: "https://proteinfitter.com/us/price-index/2026-12/",
@@ -108,15 +48,7 @@ export default async function DealsPage() {
     .filter((i) => i.price?.maker?.was && !i.price.maker.soldOut)
     .sort((a, b) => a.price!.per10 - b.price!.per10)
     .slice(0, 8);
-  const aisles = KNOWN.map(({ kind, ids }) => ({
-    kind: CATEGORY[kind],
-    lines: ids.flatMap((id) => {
-      const item = shop.byId.get(id);
-      const link = item && amazonLink(item);
-      const deal = item && !item.gone ? dealPrice(item) : null;
-      return item && link && deal ? [{ item, link, deal }] : [];
-    }),
-  }));
+  const aisles = KNOWN.map(({ kind, ids }) => ({ kind: CATEGORY[kind], lines: dealLines(shop, ids) }));
   const week = weekOf(shop);
   // this week's ads, or average prices until the next ones are out
   const groceries = week.running ? week.lines.slice(0, 7).map((a) => a.item) : averagesOf(shop).slice(0, 7);
@@ -125,7 +57,7 @@ export default async function DealsPage() {
   const quest = shop.byId.get("quest-protein-bar-cookies-cream-12pack")!;
   const upTo = (item: Priced) => wholeDollars(dealPrice(item)!);
   const bestWhey = sales.find((s) => s.category === "whey-protein");
-  // the claim above the shelf only stands while it is true
+  // the claim above the photos only stands while it is true
   const adsWin = week.running && groceries.every((g) => g.ad!.per10 < (sales[0]?.per10 ?? shop.yardsticks["whey-protein"]!.great));
 
   const questions: Question[] = [
@@ -198,23 +130,18 @@ export default async function DealsPage() {
                   return (
                     <tr key={`${s.store} ${s.brand} ${s.name}`}>
                       <th scope="row">
-                        <span className="flex items-center gap-4">
-                          <Pack {...s.pack} top={Math.max(0, PACK_TOP[s.pack.kind] - 6)} className="max-h-16 w-14 shrink-0 max-sm:hidden" />
-                          <span>
-                            {s.product ? (
-                              <Link href={`/food/${s.product}`} className="link font-bold">
-                                {name}
-                              </Link>
-                            ) : (
-                              <b>{name}</b>
-                            )}
-                            <span className="block text-[0.92rem] text-ink-soft">
-                              {s.store}
-                              {s.sale.limit ? `, ${s.sale.limit} per member` : ""}
-                              <span className="md:hidden">
-                                , <span className="whitespace-nowrap">until {shortDay(s.sale.until)}</span>
-                              </span>
-                            </span>
+                        {s.product ? (
+                          <Link href={`/food/${s.product}`} className="link font-bold">
+                            {name}
+                          </Link>
+                        ) : (
+                          <span className="font-semibold">{name}</span>
+                        )}
+                        <span className="block text-[0.92rem] text-ink-soft">
+                          {s.store}
+                          {s.sale.limit ? `, ${s.sale.limit} per member` : ""}
+                          <span className="md:hidden">
+                            , <span className="whitespace-nowrap">until {shortDay(s.sale.until)}</span>
                           </span>
                         </span>
                       </th>
@@ -225,7 +152,7 @@ export default async function DealsPage() {
                       <td className="whitespace-nowrap max-md:hidden">{shortDay(s.sale.until)}</td>
                       <td className="max-md:hidden">{y && <Verdict level={judge(s.per10, y)} />}</td>
                       <td className="ptable-unit">
-                        <span className="figure text-[1.6rem]">{unitPrice(s.per10)}</span>
+                        <span className="figure text-[1.3rem] sm:text-[1.45rem]">{unitPrice(s.per10)}</span>
                       </td>
                     </tr>
                   );
@@ -244,53 +171,17 @@ export default async function DealsPage() {
               Open the link, check that the size is the one named here, and look at the price. At this price or below it is a deal: the protein costs no more than at Costco or Sam's
               Club on an ordinary day, and at least a tenth less than the maker itself asks.
             </p>
+            <AmazonNote />
           </div>
           <div className="mt-7 grid items-start gap-x-10 gap-y-10 lg:grid-cols-2">
             {aisles.map(({ kind, lines }) => (
               <div key={kind.slug}>
-                <table className="ptable">
-                  <caption className="sr-only">Deal prices for {kind.name.toLowerCase()} on Amazon</caption>
-                  <thead>
-                    <tr>
-                      <th scope="col">
-                        <h3 className="text-[1.6rem] leading-none">{kind.short}</h3>
-                      </th>
-                      <th scope="col" className="ptable-unit">
-                        Buy it at
-                      </th>
-                      <th scope="col" className="max-sm:hidden">
-                        <span className="sr-only">Amazon</span>
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {lines.map(({ item, link, deal }) => (
-                      <tr key={item.id}>
-                        <th scope="row">
-                          <Link href={`/food/${item.id}`} className="link font-bold">
-                            {shortName(item)}
-                          </Link>
-                          <span className="block text-[0.92rem] text-ink-soft">
-                            {packSize(item) ? `${packSize(item)}, ` : ""}
-                            {grams(item.total)} of protein
-                          </span>
-                          <BuyButton slug={item.id} asin={item.asin} href={link.url} source="deals" className="mt-2 px-4 text-[0.95rem] sm:hidden">
-                            Today's price
-                          </BuyButton>
-                        </th>
-                        <td className="ptable-unit">
-                          <span className="figure text-[1.7rem]">{wholeDollars(deal)}</span>
-                          <span className="block text-[0.8rem] leading-tight font-semibold">or less</span>
-                        </td>
-                        <td className="w-0 max-sm:hidden">
-                          <BuyButton slug={item.id} asin={item.asin} href={link.url} source="deals" className="min-w-24 px-2 text-[0.92rem]">
-                            Today's price
-                          </BuyButton>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+                <DealTable
+                  lines={lines}
+                  caption={`Deal prices for ${kind.name.toLowerCase()} on Amazon`}
+                  head={<h3 className="text-sub text-ink">{kind.short}</h3>}
+                  source="deals"
+                />
                 <p className="mt-2">
                   <Link href={`/category/${kind.slug}`} className="link inline-block py-2">
                     All {kind.name.toLowerCase()}
@@ -299,7 +190,6 @@ export default async function DealsPage() {
               </div>
             ))}
           </div>
-          <p className="mt-4 text-[0.95rem] text-ink-soft">The links to Amazon are affiliate links: we may earn a commission, at no cost to you. It does not change these numbers.</p>
         </section>
 
         <section aria-labelledby="less">
@@ -307,17 +197,17 @@ export default async function DealsPage() {
             How to pay less on Amazon
           </h2>
           <ul className="mt-5 grid gap-x-14 gap-y-7 md:grid-cols-3">
-            <li className="border-t-2 border-black pt-3">
+            <li className="border-t border-line pt-3">
               <h3 className="text-sub">Tick the coupon box</h3>
               <p className="mt-2">Some products have a coupon under the price. It only counts when you tick it before you add the product to the cart.</p>
             </li>
-            <li className="border-t-2 border-black pt-3">
+            <li className="border-t border-line pt-3">
               <h3 className="text-sub">Subscribe, then decide</h3>
               <p className="mt-2">
                 Subscribe & Save takes a few percent off, and up to 15 percent when five or more products arrive in one delivery. You can cancel after the first one ships.
               </p>
             </li>
-            <li className="border-t-2 border-black pt-3">
+            <li className="border-t border-line pt-3">
               <h3 className="text-sub">Read the size again</h3>
               <p className="mt-2">
                 Packs shrink. Dymatize ISO 100 went from 1.6 to 1.43 lb, and Ripple's shake from 12 to 11 oz at the same $37.99 a dozen. Our price is for the size named in the table.
@@ -365,7 +255,7 @@ export default async function DealsPage() {
                       <td className="font-bold">{dollars(maker.cents)}</td>
                       <td className="max-sm:hidden">{dollars(maker.was!)}</td>
                       <td className="ptable-unit">
-                        <span className="figure text-[1.6rem]">{unitPrice(item.price!.per10)}</span>
+                        <span className="figure text-[1.3rem] sm:text-[1.45rem]">{unitPrice(item.price!.per10)}</span>
                       </td>
                     </tr>
                   );
@@ -390,7 +280,9 @@ export default async function DealsPage() {
             .
           </p>
         </div>
-        <Shelf items={shelfOf(groceries, 7, week.running)} label={week.running ? "The cheapest protein in this week's supermarket ads" : "The cheapest groceries at US average prices"} />
+        <div className="wrap">
+          <FoodCards cards={cardsOf(groceries, 4, week.running)} label={week.running ? "The cheapest protein in this week's supermarket ads" : "The cheapest groceries at US average prices"} />
+        </div>
       </section>
 
       <div className="wrap stack mt-16">
@@ -398,7 +290,7 @@ export default async function DealsPage() {
           <h2 id="when" className="text-head">
             When protein goes on sale
           </h2>
-          <dl className="mt-5 grid max-w-4xl gap-0 border-t-2 border-black">
+          <dl className="mt-5 grid max-w-4xl gap-0 border-t border-line">
             {[
               ["Late December to mid-January", "The clubs' New Year sale. For 2027: at Costco from December 21 to January 18, at Sam's Club from December 30 to January 24."],
               ["June or July", "Prime Day. In 2026 it was June 23 to 26."],
@@ -406,7 +298,7 @@ export default async function DealsPage() {
               ["Late November", "Black Friday. Whey in brand stores was 6 percent cheaper than three days before."],
               ["Every week", "Supermarket ads, with new prices for chicken, pork, eggs, milk and beans."],
             ].map(([when, what]) => (
-              <div key={when} className="grid gap-x-8 border-b-[1.5px] border-black py-3 sm:grid-cols-[16rem_1fr]">
+              <div key={when} className="grid gap-x-8 border-b border-line py-3 sm:grid-cols-[16rem_1fr]">
                 <dt className="font-bold">{when}</dt>
                 <dd>{what}</dd>
               </div>

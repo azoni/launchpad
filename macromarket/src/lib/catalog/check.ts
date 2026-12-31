@@ -1,8 +1,10 @@
+import { amazonLink } from "@/lib/amazon/asin";
 import { FOODS, proteinIn } from "@/lib/market/foods";
 import { CATEGORIES } from "./categories";
 import { clubPrice } from "./clubs";
 import { perOne } from "./prices";
 import { anchors, itemOfFood, type Shop } from "./shop";
+import { shortName } from "./words";
 
 /** What the price checker needs in the browser: limits and list prices, no product data. */
 export interface CheckData {
@@ -18,6 +20,8 @@ export interface CheckData {
     prices: number[];
     /** the price to beat: what a warehouse club asks on an ordinary day */
     club: { name: string; per10: number } | null;
+    /** the lowest list prices among those with a checked Amazon address, one of each brand */
+    cheapest: { id: string; name: string; per10: number; asin: string }[];
   }[];
   foods: {
     id: string;
@@ -43,6 +47,10 @@ export function checkData(shop: Shop): CheckData {
       const y = shop.yardsticks[c.slug];
       if (!y) return [];
       const club = clubPrice(c.slug, null);
+      const brands = new Set<string | null>();
+      const cheapest = shop.items
+        .filter((i) => i.category === c.slug && i.price?.kind === "maker" && amazonLink(i)?.exact && !brands.has(i.brand) && brands.add(i.brand))
+        .slice(0, 3);
       return [
         {
           slug: c.slug,
@@ -54,6 +62,7 @@ export function checkData(shop: Shop): CheckData {
           usual: y.usual,
           prices: y.prices.map(round),
           club: club && { name: `${club.item.brand} at ${club.item.store}`, per10: round(club.per10) },
+          cheapest: cheapest.map((i) => ({ id: i.id, name: shortName(i), per10: round(i.price!.per10), asin: i.asin! })),
         },
       ];
     }),

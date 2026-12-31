@@ -2,10 +2,10 @@ import { LEVELS, type Level } from "@/lib/catalog/yardstick";
 import { cn } from "@/lib/utils";
 
 const LOOK: Record<Level, string> = {
-  great: "bg-good text-white",
-  good: "bg-good-soft text-good",
-  usual: "bg-steel text-ink",
-  high: "bg-high-soft text-high",
+  great: "text-green",
+  good: "text-green",
+  usual: "text-ink",
+  high: "text-high",
 };
 
 /** Two ticks, one tick, a level line, an arrow up: readable without colour. */
@@ -29,8 +29,8 @@ export function Verdict({ level, className, short }: { level: Level; className?:
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-tag px-2 py-0.5 text-[0.95rem] font-bold whitespace-nowrap",
-        short && "max-md:gap-0 max-md:px-1.5 max-md:text-[0.88rem]",
+        "inline-flex items-center gap-1.5 text-[0.97rem] font-semibold whitespace-nowrap",
+        short && "max-md:gap-0 max-md:text-[0.88rem]",
         LOOK[level],
         className,
       )}

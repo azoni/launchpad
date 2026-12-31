@@ -76,8 +76,6 @@ export const article: Article = {
   },
   published: "2026-12-30",
   updated: "2026-12-30",
-  packs: [{ kind: "eggs", color: "sky", label: "Eggs" }, { kind: "wholebird", color: "red", label: "Chicken" }, { kind: "steak", color: "red", label: "Steak" }],
-  photo: "bath-maine-1940.jpg",
   more: ["protein-prices-ten-years", "protein-when-beef-is-expensive", "most-protein-for-a-dollar", "is-protein-powder-cheaper-than-eggs-or-chicken"],
   sources: [BULLETIN, INDEX, PAY, DATA_SOURCES.averages, DATA_SOURCES.nutrients, DRESSED, GROWTH, EATEN_THEN, EATEN_NOW, HENS_THEN, HENS_NOW, BATH, BUTCHER, LAMP],
   Body: ({ shop }) => {

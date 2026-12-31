@@ -2,13 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { JsonLd } from "@/components/JsonLd";
 import { LineChart } from "@/components/price/LineChart";
+import { Strip, StripScale, type StripMark } from "@/components/price/Strip";
 import { Crumbs } from "@/components/site/Crumbs";
 import { Questions } from "@/components/site/Questions";
 import { BASKET, basketOf, change, per10Series, summary } from "@/lib/catalog/basket";
-import { CATEGORIES } from "@/lib/catalog/categories";
+import { CATEGORIES, CATEGORY } from "@/lib/catalog/categories";
 import { historyOf } from "@/lib/catalog/history";
-import { perOne } from "@/lib/catalog/prices";
-import { getShop, itemOfFood } from "@/lib/catalog/shop";
+import { perOne, type Priced } from "@/lib/catalog/prices";
+import { fullName } from "@/lib/catalog/products";
+import { anchors, getShop, isPlainFood, itemOfFood, type Shop } from "@/lib/catalog/shop";
+import type { CategorySlug } from "@/lib/catalog/types";
 import { quantile } from "@/lib/catalog/yardstick";
 import { dollars, monthName, unitPrice } from "@/lib/format";
 import { FOOD_BY_ID, FOODS } from "@/lib/market/foods";
@@ -16,6 +19,26 @@ import { pageMeta, publisher, type Question } from "@/lib/seo";
 import { absolute } from "@/lib/site";
 
 export const revalidate = 3600;
+
+/** Where the scale ends: only a few things cost more than $3 for 10 grams of protein. */
+const SCALE = 300;
+
+const ROWS: { name: string; href: string; slug?: CategorySlug }[] = [
+  { name: "Groceries", href: "/price-index" },
+  ...(["whey-protein", "plant-protein", "protein-bars", "rtd-shakes", "protein-cereal-snacks", "jerky-meat-snacks"] as const).map((slug) => ({
+    name: CATEGORY[slug].short,
+    href: `/category/${slug}`,
+    slug,
+  })),
+];
+
+function rowItems(shop: Shop, slug?: CategorySlug): Priced[] {
+  return shop.items.filter((i) =>
+    slug ? i.category === slug && i.price?.kind === "maker" : isPlainFood(i.id) && i.price?.kind === "average" && i.price.units === 1,
+  );
+}
+
+const mark = (i: Priced): StripMark => ({ cents: i.price!.per10, tip: `${fullName(i)}: ${unitPrice(i.price!.per10)}`, href: `/food/${i.id}` });
 
 /** "4% more", "12% less", "the same" */
 const moved = (p: number | null) => (p == null ? "no figure" : p === 0 ? "the same" : `${Math.abs(p)}% ${p > 0 ? "more" : "less"}`);
@@ -44,6 +67,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function PriceIndexPage() {
   const { shop, bls, basket, total, foods } = await getIndex();
   const now = monthName(bls.latest);
+  const { breast } = anchors(shop);
   const lines = historyOf(bls, [{ id: "ground-beef", name: "Ground beef" }, { id: "chicken-breast", name: "Chicken breast" }, { id: "eggs", name: "Eggs" }], { everyYears: 2 });
   const [beef, chicken, eggs] = lines.lines.map((l) => l.values);
   const known = eggs.flatMap((e, i) => (e == null || chicken[i] == null || beef[i] == null ? [] : [i]));
@@ -85,7 +109,7 @@ export default async function PriceIndexPage() {
       <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_1.7fr] lg:gap-14">
         <div>
           <p className="flex items-center gap-4">
-            <span className="figure rounded-tag bg-price px-4 pt-4 pb-3 text-[4.2rem]">{unitPrice(total.now.cents!)}</span>
+            <span className="figure text-[clamp(3.4rem,2.8rem+2.4vw,4.4rem)] text-green">{unitPrice(total.now.cents!)}</span>
             <span className="leading-snug">
               for 10 grams of protein,
               <br />
@@ -109,7 +133,7 @@ export default async function PriceIndexPage() {
         />
       </div>
 
-      <div className="stack mt-20">
+      <div className="stack mt-16">
         <section aria-labelledby="foods">
           <h2 id="foods" className="text-head">
             Twenty foods in {now}
@@ -154,7 +178,7 @@ export default async function PriceIndexPage() {
                     {unitPrice(f.high.cents!)} <span className="text-ink-soft">in {monthName(f.high.month)}</span>
                   </td>
                   <td className="ptable-unit">
-                    <span className="figure text-[1.6rem] sm:text-[1.9rem]">{unitPrice(f.now.cents!)}</span>
+                    <span className="figure text-[1.3rem] sm:text-[1.45rem]">{unitPrice(f.now.cents!)}</span>
                   </td>
                 </tr>
               ))}
@@ -217,12 +241,45 @@ export default async function PriceIndexPage() {
                   <td>{unitPrice(low)}</td>
                   <td>{(middle / total.now.cents!).toFixed(1)} times</td>
                   <td className="ptable-unit">
-                    <span className="figure text-[1.6rem] sm:text-[1.9rem]">{unitPrice(middle)}</span>
+                    <span className="figure text-[1.3rem] sm:text-[1.45rem]">{unitPrice(middle)}</span>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
+        </section>
+
+        <section aria-labelledby="scale">
+          <h2 id="scale" className="text-head">
+            One scale for everything
+          </h2>
+          <p className="prose-width mt-3">
+            Every dot is a product, placed by the price of 10 grams of its protein. Chicken breast costs {dollars(breast.price!.cents)} a pound on average,
+            which makes {unitPrice(breast.price!.per10)}. The bars start where the meat counter ends.
+          </p>
+          <div className="mt-8 grid gap-x-5 gap-y-1.5 sm:grid-cols-[9.5rem_1fr] sm:gap-y-3">
+            {ROWS.map((row) => {
+              const items = rowItems(shop, row.slug);
+              const prices = items.map((i) => i.price!.per10);
+              return (
+                <div key={row.name} className="contents">
+                  <Link href={row.href} className="link relative mt-2 self-center justify-self-start font-bold after:absolute after:-inset-x-1 after:-inset-y-3 sm:mt-0">
+                    {row.name}
+                  </Link>
+                  <Strip
+                    max={SCALE}
+                    marks={items.map(mark)}
+                    label={`${row.name}: ${items.length} products, from ${unitPrice(Math.min(...prices))} to ${unitPrice(Math.max(...prices))} per 10 g of protein`}
+                  />
+                </div>
+              );
+            })}
+            <span className="hidden sm:block" />
+            <StripScale max={SCALE} step={50} format={(c) => (c === 0 ? "0" : unitPrice(c))} />
+          </div>
+          <p className="mt-3 text-[0.95rem] text-ink-soft">
+            Groceries: US averages for {monthName(breast.price!.date)}. Everything else: the makers' own list prices. Products above {unitPrice(SCALE)} stand at the right edge.
+          </p>
         </section>
 
         <section aria-labelledby="data" className="grid gap-6 lg:grid-cols-[1fr_1.7fr] lg:gap-14">

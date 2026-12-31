@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { AmazonNote } from "@/components/AmazonNote";
 import { BuyButton } from "@/components/BuyButton";
 import { JsonLd } from "@/components/JsonLd";
-import { Pack } from "@/components/pack/Pack";
+import { FoodCards } from "@/components/photo/FoodCards";
+import { PackCredit, PackImage, Photo } from "@/components/photo/Photo";
 import { PriceYouSee } from "@/components/price/PriceYouSee";
-import { PACK_TOP } from "@/components/pack/shapes";
 import { FoodHistory } from "@/components/price/FoodHistory";
 import { scaleOf } from "@/components/price/Levels";
 import { Strip, StripScale } from "@/components/price/Strip";
 import { Verdict } from "@/components/price/Verdict";
-import { Shelf } from "@/components/shelf/Shelf";
+import { ProductTable } from "@/components/product/ProductTable";
 import { Crumbs } from "@/components/site/Crumbs";
 import { ViewBeacon } from "@/components/ViewBeacon";
 import { amazonLink } from "@/lib/amazon/asin";
@@ -20,12 +21,15 @@ import { compareSlug, pairItems, pairsWith } from "@/lib/catalog/compare";
 import { placesOf } from "@/lib/catalog/lists";
 import type { Priced } from "@/lib/catalog/prices";
 import { fullName, kcalPer10, PRODUCTS, proteinShare } from "@/lib/catalog/products";
+import { rowOf } from "@/lib/catalog/rows";
 import { anchors, getShop, isPlainFood, type Shop } from "@/lib/catalog/shop";
-import { describe, levelOf, leanness, makerLink, packSize, payAtMost, perUnit, priceNote, priceSource, shelfOf, shortName, spoken } from "@/lib/catalog/words";
+import { cardsOf, describe, levelOf, leanness, makerLink, packSize, payAtMost, perUnit, priceNote, priceSource, shortName, spoken } from "@/lib/catalog/words";
 import { dollars, grams, shortDay, unitPrice, whole, wholeDollars } from "@/lib/format";
 import { USDA, usdaUrl } from "@/lib/market/usda";
 import { FOOD_OF_PRODUCT } from "@/lib/market/foods";
+import { foodPhoto, packPhoto } from "@/lib/photos";
 import { pageMeta, productJsonLd, titleThatFits } from "@/lib/seo";
+import { cn } from "@/lib/utils";
 
 export const revalidate = 3600;
 export const dynamicParams = false;
@@ -51,32 +55,43 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 }
 
-/** The tag beside the package, as large as it gets. */
-function BigTag({ item, shop }: { item: Priced; shop: Shop }) {
+/** What its protein costs, as large as it gets, then the price of the pack and where that is from. */
+function BigPrice({ item, shop }: { item: Priced; shop: Shop }) {
   const { price } = item;
   const level = levelOf(item, shop);
   const most = price ? null : payAtMost(item, shop);
+  const [figure, text] = price
+    ? [unitPrice(price.per10), "for 10 grams of protein"]
+    : most
+      ? [most.text, `or less is a ${most.store ? "deal" : "good price"} for this pack`]
+      : [grams(item.total), "of protein in the pack"];
   return (
-    <div className="grid grid-cols-2 overflow-hidden rounded-tag bg-white text-black">
-      <div className="flex flex-col justify-between gap-4 bg-price p-3 sm:min-h-40 sm:p-4">
-        <p className="leading-snug font-bold">{price ? "10 grams of protein cost" : most ? `A ${most.store ? "deal" : "good price"} for this pack` : "Protein in the pack"}</p>
-        <p className="figure text-[clamp(3.3rem,1.7rem+6vw,6.5rem)]">{price ? unitPrice(price.per10) : most ? most.text : grams(item.total)}</p>
-      </div>
-      <div className="flex flex-col justify-center gap-2 p-3 sm:p-4">
-        {price ? (
-          <>
-            <p className="figure text-[clamp(2.1rem,1.6rem+2vw,2.8rem)]">{unitPrice(price.cents)}</p>
-            <p className="leading-snug">{priceNote(price, item)}</p>
-            {level && <Verdict level={level} className="mt-1 self-start" />}
-          </>
-        ) : most?.store ? (
-          <p className="leading-snug">or less, for {grams(item.total)} of protein. That is what the same protein costs at {most.store} on an ordinary day.</p>
-        ) : most ? (
-          <p className="leading-snug">or less, for {grams(item.total)} of protein. Three out of four makers ask more for as much.</p>
-        ) : (
-          <p className="leading-snug">Nobody publishes a usual price for this one. Type the price you see below, and you know what its protein costs.</p>
-        )}
-      </div>
+    <div className="mt-4">
+      <p className="flex flex-wrap items-baseline gap-x-3">
+        <span className="figure text-[clamp(2.9rem,2.3rem+2.4vw,4.1rem)] text-green">{figure}</span>
+        <span className="text-[1.1rem]">{text}</span>
+      </p>
+      {price ? (
+        <>
+          <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1">
+            <span>
+              <b>{unitPrice(price.cents)}</b> {priceNote(price, item).replace(/, US average$/, "")}
+            </span>
+            {level && <Verdict level={level} />}
+          </p>
+          <p className="mt-1 text-[0.95rem] text-ink-soft first-letter:uppercase">
+            {price.kind === "maker" ? `checked ${shortDay(price.date)} in the maker's own shop` : priceSource(price)}.
+          </p>
+        </>
+      ) : (
+        <p className="prose-width mt-2">
+          {most?.store
+            ? `It holds ${grams(item.total)} of protein, and ${most.text} is what that much costs at ${most.store} on an ordinary day.`
+            : most
+              ? `It holds ${grams(item.total)} of protein. Three out of four makers ask more for as much.`
+              : "Nobody publishes a usual price for this one. Type the price you see, and you know what its protein costs."}
+        </p>
+      )}
     </div>
   );
 }
@@ -102,7 +117,10 @@ export default async function FoodPage({ params }: Props) {
   const peers = shop.items.filter((i) => i.category === item.category && i.price && i.price.kind === (price?.kind ?? "maker") && (i.price.units ?? 1) === 1);
   const cheaper = peers.filter((i) => i.id !== item.id && (!price || i.price!.per10 < price.per10));
   // a cheaper one of the same kind, or the next ones when this is the cheapest
-  const others = (cheaper.length >= 3 ? cheaper : peers.filter((i) => i.id !== item.id)).slice(0, 7);
+  const others = cheaper.length >= 3 ? cheaper : peers.filter((i) => i.id !== item.id);
+  const cards = cardsOf(others, 4);
+  const photo = foodPhoto(item.id);
+  const pack = packPhoto(item.id);
   const scale = peers.length >= 5 ? scaleOf(Math.max(...peers.map((i) => i.price!.per10), price?.per10 ?? 0)) : null;
   const pairs = pairsWith(item.id).flatMap((p) => {
     const both = pairItems(shop, p);
@@ -135,13 +153,13 @@ export default async function FoodPage({ params }: Props) {
       </div>
 
       <article>
-        <div className="wrap grid gap-x-14 gap-y-8 pt-3 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:pt-6">
-          <div className="lg:pt-6">
+        <div className="wrap grid grid-cols-[minmax(0,1fr)] gap-x-14 gap-y-8 pt-2 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]">
+          <div>
             <h1 className="text-title">{shortName(item)}</h1>
-            {size && <p className="mt-2 text-[1.15rem] font-bold">{size}</p>}
-            <p className="mt-4 text-[1.1rem]">{describe(item, shop)}</p>
+            {size && <p className="mt-1.5 text-[1.1rem] text-ink-soft">{size}</p>}
+            <BigPrice item={item} shop={shop} />
             {see && (
-              <p className="mt-3">
+              <p className="mt-4">
                 Look at{" "}
                 <Link href={`/food/${see.id}`} className="link font-bold">
                   {shortName(see)}
@@ -149,8 +167,7 @@ export default async function FoodPage({ params }: Props) {
                 instead.
               </p>
             )}
-            {item.note && <p className="mt-3 border-l-8 border-price pl-4">{item.note}</p>}
-            {!item.gone && (
+            {!item.gone && (amazon || maker || item.soldAt) && (
               <div className="mt-6 flex flex-wrap items-center gap-3">
                 {amazon && (
                   <BuyButton slug={item.id} asin={item.asin} href={amazon.url} source="detail">
@@ -162,11 +179,11 @@ export default async function FoodPage({ params }: Props) {
                     Maker's shop
                   </a>
                 )}
-                {item.soldAt && <p className="font-bold">Sold at {item.soldAt}. Resellers elsewhere ask much more.</p>}
+                {item.soldAt && <p className="font-semibold">Sold at {item.soldAt}. Resellers elsewhere ask much more.</p>}
               </div>
             )}
             {!item.gone && amazon && price?.kind === "maker" && dealPrice(item) && (
-              <p className="mt-4">
+              <p className="mt-3">
                 On Amazon it is a{" "}
                 <Link href="/deals" className="link">
                   deal
@@ -174,6 +191,7 @@ export default async function FoodPage({ params }: Props) {
                 at <b>{wholeDollars(dealPrice(item)!)}</b> or less.
               </p>
             )}
+            {!item.gone && amazon && <p className="mt-2 text-[0.95rem] text-ink-soft">The link to Amazon is an affiliate link: we may earn a commission, at no cost to you.</p>}
             {item.amazon && (
               <p className="mt-4 text-[0.95rem]">
                 Amazon: <b>{dollars(item.amazon.cents)}</b> as of {new Date(item.amazon.at).toLocaleString("en-US", { timeZone: "America/New_York", dateStyle: "medium", timeStyle: "short" })}{" "}
@@ -181,18 +199,23 @@ export default async function FoodPage({ params }: Props) {
                 Amazon at the time of purchase will apply to the purchase of this product.
               </p>
             )}
+            <p className="prose-width mt-6">{describe(item, shop)}</p>
+            {item.note && <p className="prose-width mt-4 rounded-box bg-wash px-4 py-3">{item.note}</p>}
           </div>
-          <div>
-            <div className="flex justify-center px-6">
-              <Pack {...item.pack} top={PACK_TOP[item.pack.kind] - 3} title={`Drawing of ${shortName(item)}, not a photo`} className="w-full max-w-72" />
-            </div>
-            <div className="bg-black p-3 sm:p-4">
-              <BigTag item={item} shop={shop} />
-              {price && <p className="mt-3 text-[0.92rem] text-white first-letter:uppercase">{priceSource(price)}.</p>}
-              {!plain && !item.gone && item.total > 0 && (
-                <PriceYouSee slug={item.id} grams={item.total} limits={y ? { great: y.great, good: y.good, usual: y.usual } : null} breast={breast.price!.per10} />
-              )}
-            </div>
+          <div className={cn("grid content-start gap-6", plain && "max-lg:order-first")}>
+            {photo ? (
+              <Photo photo={photo} sizes="(min-width: 64rem) 31rem, 92vw" className={plain ? "max-lg:aspect-16/10" : undefined} first />
+            ) : (
+              pack && (
+                <div>
+                  <PackImage src={pack} name={shortName(item)} className="max-h-80 w-auto max-w-full rounded-box" />
+                  <PackCredit className="mt-1.5" />
+                </div>
+              )
+            )}
+            {!plain && !item.gone && item.total > 0 && (
+              <PriceYouSee slug={item.id} grams={item.total} limits={y ? { great: y.great, good: y.good, usual: y.usual } : null} breast={breast.price!.per10} />
+            )}
           </div>
         </div>
 
@@ -203,8 +226,8 @@ export default async function FoodPage({ params }: Props) {
                 In this week's ads
               </h2>
               <div>
-                <p className="flex flex-wrap items-center gap-x-5 gap-y-3">
-                  <span className="figure rounded-tag bg-price px-3 pt-3 pb-2 text-[2.6rem]">{unitPrice(ad.per10)}</span>
+                <p className="flex flex-wrap items-start gap-x-5 gap-y-2">
+                  <span className="figure text-[2.4rem] text-green">{unitPrice(ad.per10)}</span>
                   <span className="max-w-md">
                     for 10 grams of protein. {ad.ads!.now!.stores.toLocaleString("en-US")} supermarkets advertise {spoken(item)} at{" "}
                     {perUnit(ad.ads!.now!.price * 100, plain!.unit)} on average, {Math.abs(Math.round((ad.cents / price.cents - 1) * 100))}% {ad.cents < price.cents ? "below" : "above"} the usual shelf price.
@@ -244,7 +267,7 @@ export default async function FoodPage({ params }: Props) {
             </div>
             <table className="ptable">
               <caption className="sr-only">Label facts</caption>
-              <tbody className="border-t-[1.5px] border-black">
+              <tbody className="border-t border-line">
                 {facts
                   .filter(([, value]) => value)
                   .map(([name, value]) => (
@@ -262,7 +285,7 @@ export default async function FoodPage({ params }: Props) {
           {scale && (
             <section aria-labelledby="place">
               <h2 id="place" className="text-head">
-                {price ? "Its place on the shelf" : `What ${c.short.toLowerCase()} costs`}
+                {price ? "How it compares" : `Prices for ${c.short.toLowerCase()}`}
               </h2>
               <p className="prose-width mt-3">
                 {price
@@ -283,13 +306,18 @@ export default async function FoodPage({ params }: Props) {
         </div>
 
         {others.length >= 3 && (
-          <section aria-labelledby="others" className="mt-16">
-            <h2 id="others" className="wrap text-head">
+          <section aria-labelledby="others" className="wrap mt-16">
+            <h2 id="others" className="text-head">
               {cheaper.length >= 3 && price ? "Cheaper protein from the same aisle" : "From the same aisle"}
             </h2>
-            <div className="mt-4">
-              <Shelf items={shelfOf(others, 7)} label="Others from the same aisle" />
-            </div>
+            {cards.length === 4 ? (
+              <FoodCards cards={cards} label="Others from the same aisle" className="mt-5" />
+            ) : (
+              <>
+                {others.slice(0, 6).some((i) => amazonLink(i)?.exact) && <AmazonNote className="prose-width mt-2" />}
+                <ProductTable rows={others.slice(0, 6).map((i) => rowOf(i, shop))} caption="Others from the same aisle" source="detail" className="mt-4" />
+              </>
+            )}
           </section>
         )}
 

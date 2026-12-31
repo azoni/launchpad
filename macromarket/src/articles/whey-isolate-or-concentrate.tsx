@@ -1,7 +1,7 @@
 import type { Priced } from "@/lib/catalog/prices";
 import { packSize, shortName } from "@/lib/catalog/words";
 import { dollars, unitPrice } from "@/lib/format";
-import { against, middleOf, powderKind } from "./figures";
+import { against, middleOf, powderKind, toOrder } from "./figures";
 import { Go, Rows, Src } from "./parts";
 import type { Article } from "./types";
 
@@ -37,8 +37,13 @@ export const article: Article = {
   },
   published: "2026-12-30",
   updated: "2026-12-30",
-  packs: [{ kind: "tub", color: "red", label: "Concentrate" }, { kind: "tub", color: "navy", label: "Isolate" }],
   more: ["pea-soy-casein-or-whey", "good-price-for-protein-powder", "how-to-read-a-protein-label", "why-is-protein-powder-so-expensive"],
+  order: {
+    title: "Three of each, the cheapest first",
+    rule: "Isolates and concentrates with the lowest list prices in the makers' own shops, one of each brand and kind.",
+    pick: (shop) =>
+      (["isolate", "whey"] as const).flatMap((kind) => toOrder(shop, 3, (i) => powderKind(i) === kind)).sort((a, b) => a.price!.per10 - b.price!.per10),
+  },
   sources: [DAIRY, REVIEW, TRIAL, LACTOSE, ORDER, JUNE, DECEMBER],
   Body: ({ shop }) => {
     const pairs = PAIRS.map((ids) => ids.map((id) => shop.byId.get(id)!)).filter((pair) => pair.every((i) => i.price));

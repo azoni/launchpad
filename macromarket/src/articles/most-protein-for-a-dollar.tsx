@@ -3,7 +3,7 @@ import { shortName } from "@/lib/catalog/words";
 import type { CategorySlug } from "@/lib/catalog/types";
 import { dayName, dollars, grams, monthName, unitPrice } from "@/lib/format";
 import { DATA_SOURCES } from "@/lib/sources";
-import { foodLine, foodLines, listed, listOf, perDollar, type FoodLine } from "./figures";
+import { type FoodLine, foodLine, foodLines, listed, listOf, perDollar, toOrder } from "./figures";
 import { Go, Rows } from "./parts";
 import type { Article } from "./types";
 
@@ -34,8 +34,12 @@ export const article: Article = {
   },
   published: "2026-12-30",
   updated: "2026-12-30",
-  packs: [{ kind: "beans", color: "green", label: "Beans" }, { kind: "drumsticks", color: "red", label: "Leg quarters" }, { kind: "eggs", color: "sky", label: "Eggs" }],
   more: ["100-grams-of-protein-a-day", "protein-when-beef-is-expensive", "is-protein-powder-cheaper-than-eggs-or-chicken", "protein-prices-ten-years"],
+  order: {
+    title: "Cheap protein that comes in the mail",
+    rule: "The lowest list prices of everything packaged that we track, one product of each brand.",
+    pick: (shop) => toOrder(shop, 6, () => true),
+  },
   sources: Object.values(DATA_SOURCES),
   Body: ({ shop }) => {
     const { bls, ads } = shop.market;

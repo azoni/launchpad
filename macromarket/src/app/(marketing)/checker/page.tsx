@@ -58,7 +58,7 @@ export default async function CheckerPage() {
       <Crumbs trail={[{ name: "Price checker", path: "/checker" }]} />
       <h1 className="mt-2 text-title">Is it a good price?</h1>
       <p className="prose-width mt-4 mb-8 text-[1.15rem]">
-        Type what the tag says. The checker works out what 10 grams of protein cost and compares that with other products of the same kind, or for groceries with the US average and the
+        Type the price you see. The checker works out what 10 grams of protein cost and compares that with other products of the same kind, or for groceries with the US average and the
         supermarket ads.
       </p>
       <Checker data={data} start={{ what: "whey-protein" }} shareable />

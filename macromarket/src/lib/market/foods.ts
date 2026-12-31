@@ -1,4 +1,3 @@
-import type { PackProps } from "@/components/pack/Pack";
 import { USDA, type UsdaKey } from "./usda";
 
 /**
@@ -37,7 +36,6 @@ export interface Food {
   /** in a sentence about its price, when that price covers more than the product it is shown with */
   said?: string;
   aisle: Aisle;
-  pack: PackProps;
   usda: UsdaKey;
   /** what one price buys: "a pound", "a dozen" */
   unit: string;
@@ -68,166 +66,154 @@ export const FOODS: Food[] = [
   // ---- Poultry
   {
     id: "chicken-leg-quarters-10lb", name: "Chicken leg quarters, 10 lb bag", aisle: "poultry", ...lb, usda: "chickenLeg",
-    pack: { kind: "drumsticks", color: "red", label: "Leg quarters" },
     ad: { report: "chicken", item: "Leg Quarters, 10 Lbs or more" },
   },
   {
     id: "chicken-legs", name: "Chicken legs, bone in", aisle: "poultry", ...lb, usda: "chickenLeg",
-    pack: { kind: "drumsticks", color: "red", label: "Chicken legs" }, series: "APU0000706212",
+    series: "APU0000706212",
   },
   {
     id: "chicken-drumsticks", name: "Chicken drumsticks, family pack", aisle: "poultry", ...lb, usda: "chickenDrumstick",
-    pack: { kind: "drumsticks", color: "red", label: "Drumsticks" },
     ad: { report: "chicken", item: "Drumsticks, Value" }, catalog: { "chicken-drumsticks": 1 },
   },
   {
     id: "chicken-thighs", name: "Chicken thighs, bone in, family pack", aisle: "poultry", ...lb, usda: "chickenThigh",
-    pack: { kind: "breast", color: "red", label: "Thighs" },
     ad: { report: "chicken", item: "Thighs, Value" },
   },
   {
     id: "chicken-thighs-boneless", name: "Chicken thighs, boneless", aisle: "poultry", ...lb, usda: "chickenThighMeat",
-    pack: { kind: "breast", color: "red", label: "Boneless thighs" },
     ad: { report: "chicken", item: "Thighs, Boneless/Skinless, Value" }, catalog: { "chicken-thighs-boneless-skinless": 1 },
   },
   {
     id: "chicken-breast", name: "Chicken breast, boneless", aisle: "poultry", ...lb, usda: "chickenBreast",
-    pack: { kind: "breast", color: "red", label: "Chicken breast" }, series: "APU0000FF1101",
+    series: "APU0000FF1101",
     ad: { report: "chicken", item: "Breast, Boneless/Skinless, Value" }, catalog: { "chicken-breast-boneless-skinless": 1 },
   },
   {
     id: "whole-chicken", name: "Whole chicken", aisle: "poultry", ...lb, usda: "chickenWhole",
-    pack: { kind: "wholebird", color: "red", label: "Whole chicken" }, series: "APU0000706111",
+    series: "APU0000706111",
     ad: { report: "chicken", item: "Whole Bagged Fryer" },
   },
   {
     id: "ground-turkey-93", name: "Ground turkey, 93% lean", aisle: "poultry", ...lb, usda: "groundTurkey93",
-    pack: { kind: "mince", color: "red", label: "Ground turkey" },
     ad: { report: "turkey", item: "Ground Turkey (93%), 1-2 Lbs" }, catalog: { "ground-turkey-93-lean": 1 },
   },
   {
     id: "whole-turkey", name: "Whole turkey, frozen", aisle: "poultry", ...lb, usda: "turkeyWhole",
-    pack: { kind: "wholebird", color: "red", label: "Whole turkey" },
     ad: { report: "turkey", item: "Whole Turkey < 16 Lbs", condition: "Frozen" },
   },
   // ---- Pork
   {
     id: "ham-shank", name: "Ham shank, bone in", aisle: "pork", ...lb, usda: "hamShank",
-    pack: { kind: "ham", color: "red", label: "Ham shank" },
     ad: { report: "pork", item: "Ham Shank, Bone-In" },
   },
   {
     id: "pork-shoulder", name: "Pork shoulder (butt), bone in", aisle: "pork", ...lb, usda: "porkShoulder",
-    pack: { kind: "ham", color: "red", label: "Pork shoulder" },
     ad: { report: "pork", item: "Butt Roast, Bone-In, Regular" },
   },
   {
     id: "pork-loin-roast", name: "Pork loin roast, boneless", aisle: "pork", ...lb, usda: "porkLoin",
-    pack: { kind: "chop", color: "red", label: "Pork loin" },
     ad: { report: "pork", item: "Loin Roast, Boneless, Regular" },
   },
   {
     id: "pork-tenderloin", name: "Pork tenderloin", aisle: "pork", ...lb, usda: "porkTenderloin",
-    pack: { kind: "chop", color: "red", label: "Tenderloin" },
     ad: { report: "pork", item: "Tenderloin, Fresh, Regular" }, catalog: { "pork-tenderloin": 1 },
   },
   {
     id: "pork-chops", name: "Pork chops, boneless", aisle: "pork", ...lb, usda: "porkChop",
-    pack: { kind: "chop", color: "red", label: "Pork chops" }, series: "APU0000704212",
+    series: "APU0000704212",
     ad: { report: "pork", item: "CC Loin Chops, Boneless, Value" }, catalog: { "pork-loin-chops-boneless": 1 },
   },
   {
     id: "ham-boneless", name: "Ham, boneless", aisle: "pork", ...lb, usda: "hamBoneless",
-    pack: { kind: "ham", color: "red", label: "Ham" }, series: "APU0000704312",
+    series: "APU0000704312",
     ad: { report: "pork", item: "Ham, Boneless, Whole" },
   },
   {
     id: "bacon", name: "Bacon, sliced", aisle: "pork", ...lb, usda: "bacon",
-    pack: { kind: "jerky", color: "red", label: "Bacon" }, series: "APU0000704111",
+    series: "APU0000704111",
     ad: { report: "pork", item: "Sliced Bacon, 1-2 Lbs" }, serving: { label: "3 slices, raw (84 g)", grams: 84 },
   },
   // ---- Beef
   {
     id: "ground-beef", name: "Ground beef", aisle: "beef", ...lb, usda: "groundBeef80",
-    pack: { kind: "mince", color: "red", label: "Ground beef" }, series: "APU0000703112",
+    series: "APU0000703112",
     ad: { report: "beef", item: "Ground Beef 80-89%, 2-4 Lbs" },
   },
   {
     id: "ground-beef-lean", name: "Ground beef, lean", aisle: "beef", ...lb, usda: "groundBeef90",
-    pack: { kind: "mince", color: "red", label: "Lean ground beef" }, series: "APU0000703113",
+    series: "APU0000703113",
     ad: { report: "beef", item: "Ground Beef 90% or More, 1-2 Lbs" }, catalog: { "ground-beef-90-lean": 1 },
   },
   {
     id: "round-roast", name: "Round roast", aisle: "beef", ...lb, usda: "beefRound",
-    pack: { kind: "steak", color: "red", label: "Round roast" }, series: "APU0000703311",
+    series: "APU0000703311",
     ad: { report: "beef", item: "Eye of Round Roast, Regular" }, catalog: { "beef-eye-of-round-roast": 1 },
   },
   {
     id: "chuck-roast", name: "Chuck roast, boneless", aisle: "beef", ...lb, usda: "beefChuck",
-    pack: { kind: "steak", color: "red", label: "Chuck roast" }, series: "APU0000703213",
+    series: "APU0000703213",
     ad: { report: "beef", item: "Chuck Roast, Boneless, Regular" },
   },
   {
     id: "sirloin-steak", name: "Sirloin steak", aisle: "beef", ...lb, usda: "beefSirloin",
-    pack: { kind: "steak", color: "red", label: "Sirloin" }, series: "APU0000703613",
+    series: "APU0000703613",
     ad: { report: "beef", item: "Top Sirloin Steak, Boneless, Regular" }, catalog: { "top-sirloin-steak": 1 },
   },
   // ---- Eggs and dairy
   {
     id: "eggs", name: "Large eggs", aisle: "eggs-dairy", unit: "a dozen", grams: 24 * OZ, usda: "egg",
-    pack: { kind: "eggs", color: "sky", label: "Eggs" }, series: "APU0000708111",
+    series: "APU0000708111",
     ad: { report: "eggs", item: "Large White, 12" },
     catalog: { "large-eggs-dozen": 1, "eighteen-large-eggs": 1.5, "large-eggs-60-count-case": 5 }, serving: EGG,
   },
   {
     id: "milk-whole", name: "Whole milk", aisle: "eggs-dairy", unit: "a gallon", grams: 3904, usda: "milkWhole",
-    pack: { kind: "jug", color: "red", label: "Whole milk" }, series: "APU0000709112",
+    series: "APU0000709112",
     catalog: { "whole-milk-gallon": 1 }, serving: CUP_OF_MILK,
   },
   {
     id: "milk-low-fat", name: "Low-fat and skim milk", aisle: "eggs-dairy", unit: "a gallon", grams: 3904, usda: "milkLowFat",
-    pack: { kind: "jug", color: "blue", label: "Low-fat milk" }, series: "APU0000FJ1101",
+    series: "APU0000FJ1101",
     ad: { report: "dairy", item: "Milk, All Fat Tests", unit: "Gallon" },
     catalog: { "milk-2-percent-gallon": 1, "fat-free-skim-milk-gallon": 1 }, serving: CUP_OF_MILK,
     usdaOf: { "fat-free-skim-milk-gallon": "milkSkim" },
   },
   {
     id: "greek-yogurt", name: "Greek yogurt, 32 oz tub", aisle: "eggs-dairy", unit: "a 32 oz tub", grams: 32 * OZ, usda: "greekYogurt",
-    pack: { kind: "cup", color: "blue", label: "Greek yogurt" },
     ad: { report: "dairy", item: "Yogurt, Greek", unit: "32 oz" }, serving: { label: "3/4 cup (170 g)", grams: 170 },
   },
   {
     id: "cottage-cheese", name: "Cottage cheese, 24 oz tub", aisle: "eggs-dairy", unit: "a 24 oz tub", grams: 24 * OZ, usda: "cottageCheese",
-    pack: { kind: "cottage", color: "teal", label: "Cottage cheese" },
     ad: { report: "dairy", item: "Cottage Cheese", unit: "24 oz" }, serving: { label: "1/2 cup (113 g)", grams: 113 },
   },
   {
     id: "cheddar", name: "Cheddar cheese", aisle: "eggs-dairy", ...lb, usda: "cheddar",
-    pack: { kind: "cheese", color: "blue", label: "Cheddar" }, series: "APU0000710212",
+    series: "APU0000710212",
     ad: { report: "dairy", item: "Cheese, Natural Varieties", unit: "1 lb Block" },
     catalog: { "sharp-cheddar-block-8oz": 0.5 }, serving: { label: "1 oz (28 g)", grams: 28.35 },
   },
   // ---- Pantry
   {
     id: "dried-beans", name: "Dried beans", said: "dried beans", aisle: "pantry", ...lb, usda: "beans",
-    pack: { kind: "beans", color: "green", label: "Dried beans" }, series: "APU0000714233",
+    series: "APU0000714233",
     catalog: { "black-beans-dry-2lb": 2, "kidney-beans-dry-2lb": 2, "goya-pinto-beans-dry-4lb": 4 }, serving: { label: "1/4 cup dry (48 g)", grams: 48 },
   },
   {
     id: "pasta", name: "Pasta", aisle: "pantry", ...lb, usda: "pasta", grain: true,
-    pack: { kind: "pasta", color: "navy", label: "Pasta" }, series: "APU0000701322", serving: { label: "2 oz dry (56 g)", grams: 56 },
+    series: "APU0000701322", serving: { label: "2 oz dry (56 g)", grams: 56 },
   },
   {
     id: "bread", name: "White bread", aisle: "pantry", ...lb, usda: "bread", grain: true,
-    pack: { kind: "loaf", color: "red", label: "Bread" }, series: "APU0000702111", serving: { label: "2 slices (57 g)", grams: 57 },
+    series: "APU0000702111", serving: { label: "2 slices (57 g)", grams: 57 },
   },
   {
     id: "rice", name: "White rice", aisle: "pantry", ...lb, usda: "rice", grain: true,
-    pack: { kind: "rice", color: "teal", label: "Rice" }, series: "APU0000701312", serving: { label: "1/4 cup dry (45 g)", grams: 45 },
+    series: "APU0000701312", serving: { label: "1/4 cup dry (45 g)", grams: 45 },
   },
   {
     id: "flour", name: "All-purpose flour", aisle: "pantry", ...lb, usda: "flour", grain: true,
-    pack: { kind: "pouch", color: "sky", label: "Flour" }, series: "APU0000701111", serving: { label: "1/4 cup (30 g)", grams: 30 },
+    series: "APU0000701111", serving: { label: "1/4 cup (30 g)", grams: 30 },
   },
 ];
 

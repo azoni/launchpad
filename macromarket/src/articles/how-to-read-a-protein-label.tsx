@@ -1,7 +1,8 @@
+import { proteinShare } from "@/lib/catalog/products";
 import { packSize, shortName } from "@/lib/catalog/words";
 import { unitPrice } from "@/lib/format";
 import { NUTRITION_SOURCES as S } from "@/lib/nutrition";
-import { middleOf } from "./figures";
+import { isPowder, middleOf, toOrder } from "./figures";
 import { Go, Rows, Src } from "./parts";
 import type { Article } from "./types";
 
@@ -59,13 +60,13 @@ function Panel({ name, servings, size, calories, rows }: Facts) {
   return (
     <div>
       <p className="mb-2 font-bold">{name}</p>
-      <div className="border-[3px] border-black px-3 pt-3 pb-2 leading-snug">
+      <div className="border-[3px] border-ink px-3 pt-3 pb-2 leading-snug">
         <p className="figure text-[2.3rem]">Nutrition Facts</p>
-        <p className="mt-2 border-t border-black pt-1.5">{servings} servings per container</p>
-        <p className="flex flex-wrap justify-between gap-x-4 border-b-[9px] border-black pb-1.5 font-bold">
+        <p className="mt-2 border-t border-ink pt-1.5">{servings} servings per container</p>
+        <p className="flex flex-wrap justify-between gap-x-4 border-b-[9px] border-ink pb-1.5 font-bold">
           <span>Serving size</span> <span>{size}</span>
         </p>
-        <p className="flex items-end justify-between gap-x-4 border-b-[5px] border-black pt-2 pb-1.5 font-bold">
+        <p className="flex items-end justify-between gap-x-4 border-b-[5px] border-ink pt-2 pb-1.5 font-bold">
           <span>Calories</span> <span className="figure text-[2rem]">{calories}</span>
         </p>
         <table className="w-full text-left">
@@ -82,7 +83,7 @@ function Panel({ name, servings, size, calories, rows }: Facts) {
           </thead>
           <tbody>
             {rows.map(([nutrient, amount, percent]) => (
-              <tr key={nutrient} className={nutrient === "Protein" ? "border-t-[5px] border-black text-[1.2rem]" : "border-t border-black"}>
+              <tr key={nutrient} className={nutrient === "Protein" ? "border-t-[5px] border-ink text-[1.2rem]" : "border-t border-ink"}>
                 <th scope="row" className="py-1.5 font-normal">
                   <b>{nutrient}</b> {amount}
                 </th>
@@ -116,8 +117,12 @@ export const article: Article = {
     "Look at three numbers: the grams of protein in a serving, the number of servings, and the percentage of the Daily Value beside the protein. The first two tell you how much protein you are paying for. The third tells you how good it is, and it is the one most people skip.",
   published: "2026-12-30",
   updated: "2026-12-30",
-  packs: [{ kind: "tub", color: "navy", label: "Whey" }, { kind: "tub", color: "pink", label: "Collagen" }],
   more: ["good-price-for-protein-powder", "whey-isolate-or-concentrate", "pea-soy-casein-or-whey", "are-protein-bars-and-shakes-worth-it"],
+  order: {
+    title: "Powders that are mostly protein",
+    rule: "By their labels at least three quarters of the scoop is protein. Sorted by the makers' list prices, one of each brand.",
+    pick: (shop) => toOrder(shop, 5, (i) => isPowder(i) && proteinShare(i)! >= 0.75),
+  },
   sources: [S.label, PERCENT, CLAIMS, S.collagen, ORDER, COURT, NSF, INFORMED, SMALLER],
   Body: ({ shop }) => {
     const powders = shop.items.filter((i) => i.category === "whey-protein" && i.servingGrams).sort((a, b) => b.protein / b.servingGrams! - a.protein / a.servingGrams!);

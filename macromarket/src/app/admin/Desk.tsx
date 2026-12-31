@@ -52,7 +52,7 @@ export function Desk() {
 
   return (
     <>
-      <header className="bg-black text-white">
+      <header className="border-b border-line bg-paper">
         <div className="wrap flex min-h-16 items-center justify-between gap-4">
           <Link href="/" aria-label="MacroMarket, home">
             <Logo />
@@ -60,7 +60,7 @@ export function Desk() {
           {data && (
             <button
               type="button"
-              className="min-h-11 px-2 font-bold hover:text-price"
+              className="min-h-11 px-2 font-bold hover:text-green"
               onClick={() => {
                 localStorage.removeItem(KEY);
                 setData(null);
@@ -137,7 +137,7 @@ function Panel({ title, children, note }: { title: string; note?: ReactNode; chi
 /** What a failed read looks like: never a zero. */
 function Known<T>({ from, children }: { from: Read<T>; children: (value: T) => ReactNode }) {
   if (from.ok) return children(from.value);
-  return <p className="rounded-tag bg-high-soft px-3 py-2 text-high">Could not be read: {from.why}.</p>;
+  return <p className="rounded-box bg-high-soft px-3 py-2 text-high">Could not be read: {from.why}.</p>;
 }
 
 const when = (iso: string) => (iso ? new Date(iso).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "");
@@ -161,13 +161,13 @@ function Prices({ data, adminKey, reload }: { data: Overview; adminKey: string; 
   return (
     <Panel title="Prices" note="The site looks for new prices by itself, twice a day. The buttons do the same right now.">
       {data.unread && (
-        <p className="mb-4 rounded-tag bg-high-soft px-3 py-2 text-high">The saved prices could not be read: {data.unread}. Below are the ones the site was built with.</p>
+        <p className="mb-4 rounded-box bg-high-soft px-3 py-2 text-high">The saved prices could not be read: {data.unread}. Below are the ones the site was built with.</p>
       )}
-      <ul className="border-t-2 border-black">
+      <ul className="border-t border-line">
         {data.sources.map((s) => {
           const run = data.runs.ok ? data.runs.value[s.task] : undefined;
           return (
-            <li key={s.task} className="grid gap-x-6 gap-y-2 border-b border-black py-4 sm:grid-cols-[1fr_auto] sm:items-center">
+            <li key={s.task} className="grid gap-x-6 gap-y-2 border-b border-line py-4 sm:grid-cols-[1fr_auto] sm:items-center">
               <div>
                 <p>
                   <strong>{s.name}</strong>: {s.shows}
@@ -251,19 +251,19 @@ function Post({ data }: { data: Overview }) {
       <div className="grid gap-8 md:grid-cols-[18rem_1fr]">
         <div>
           {/* eslint-disable-next-line @next/next/no-img-element -- drawn by the site itself, already in the size it is posted in */}
-          <img src={week.picture} alt="The five cheapest proteins in this week's ads" width={1080} height={1350} className="w-full border border-steel-deep" />
+          <img src={week.picture} alt="The five cheapest proteins in this week's ads" width={1080} height={1350} className="w-full border border-line" />
           <a href={week.picture} download={`macromarket-${week.until}.png`} className="btn btn-plain mt-3 w-full">
             Save the picture
           </a>
         </div>
         <div>
           <h3 className="text-sub">Instagram</h3>
-          <p className="mt-2 whitespace-pre-line rounded-panel bg-steel p-4">{week.caption}</p>
+          <p className="mt-2 whitespace-pre-line rounded-box bg-wash p-4">{week.caption}</p>
           <div className="mt-3">
             <Copy text={week.caption}>Copy the text</Copy>
           </div>
           <h3 className="mt-8 text-sub">X</h3>
-          <p className="mt-2 rounded-panel bg-steel p-4 break-words">{week.short}</p>
+          <p className="mt-2 rounded-box bg-wash p-4 break-words">{week.short}</p>
           <div className="mt-3 flex flex-wrap gap-3">
             <a href={`https://x.com/intent/post?text=${encodeURIComponent(week.short)}`} target="_blank" rel="noreferrer" className="btn btn-solid">
               Open in X
@@ -282,9 +282,9 @@ function Pins({ data }: { data: Overview }) {
       title="Pinterest"
       note={`Once the site is claimed on Pinterest and each board has its feed, new pins go up by themselves. ${pins.out} ${pins.out === 1 ? "pin is" : "pins are"} out, ${pins.planned} are planned, and one about the new average prices comes every month.`}
     >
-      <ul className="mb-6 border-t border-black">
+      <ul className="mb-6 border-t border-line">
         {pins.boards.map((b) => (
-          <li key={b.feed} className="border-b border-steel-deep py-2">
+          <li key={b.feed} className="border-b border-line py-2">
             <strong>{b.name}</strong> <span className="break-all text-ink-soft">{b.feed}</span>
             <p className="text-[0.9375rem] leading-snug text-ink-soft">{b.about}</p>
           </li>
@@ -295,7 +295,7 @@ function Pins({ data }: { data: Overview }) {
           {pins.next.map((p) => (
             <li key={p.id}>
               {/* eslint-disable-next-line @next/next/no-img-element -- drawn by the site itself */}
-              <img src={p.picture.url} alt={p.title} width={p.picture.width} height={p.picture.height} loading="lazy" className="w-full border border-steel-deep" />
+              <img src={p.picture.url} alt={p.title} width={p.picture.width} height={p.picture.height} loading="lazy" className="w-full border border-line" />
               <p className="mt-2 text-[0.9375rem] leading-snug">
                 <strong>{shortDay(p.day)}</strong> {p.title}
               </p>
@@ -314,9 +314,9 @@ function Counts({ list, title, none }: { list: Count[]; title: string; none: str
     <div>
       <h3 className="text-sub">{title}</h3>
       {list.length ? (
-        <ol className="mt-2 border-t border-black">
+        <ol className="mt-2 border-t border-line">
           {list.map((c) => (
-            <li key={c.path ?? c.name} className="flex justify-between gap-4 border-b border-steel-deep py-2">
+            <li key={c.path ?? c.name} className="flex justify-between gap-4 border-b border-line py-2">
               {c.path ? (
                 <Link href={c.path} className="link">
                   {c.name}
@@ -375,9 +375,9 @@ function Questions({ data }: { data: Overview }) {
           list.length ? (
             <>
               <p>The last hundred answers cost {cents < 1 ? "less than one cent" : `${cents.toFixed(1)} cents`} together.</p>
-              <ul className="mt-3 border-t border-black">
+              <ul className="mt-3 border-t border-line">
                 {list.map((q, i) => (
-                  <li key={i} className="border-b border-steel-deep py-2">
+                  <li key={i} className="border-b border-line py-2">
                     <span className="mr-3 text-ink-soft">{when(q.at)}</span>
                     {q.text}
                   </li>
@@ -396,10 +396,10 @@ function Questions({ data }: { data: Overview }) {
 function Settings({ data }: { data: Overview }) {
   return (
     <Panel title="Settings" note="Set on the server, so changing one needs a new deploy.">
-      <ul className="grid gap-x-10 border-t border-black md:grid-cols-2">
+      <ul className="grid gap-x-10 border-t border-line md:grid-cols-2">
         {data.settings.map((s) => (
-          <li key={s.name} className="flex gap-4 border-b border-steel-deep py-2">
-            <strong className={cn("w-8 shrink-0", s.on ? "text-good" : "text-ink-soft")}>{s.on ? "On" : "Off"}</strong>
+          <li key={s.name} className="flex gap-4 border-b border-line py-2">
+            <strong className={cn("w-8 shrink-0", s.on ? "text-green" : "text-ink-soft")}>{s.on ? "On" : "Off"}</strong>
             <span>
               {s.name}, <span className="text-ink-soft">{s.about}</span>
             </span>
@@ -416,9 +416,9 @@ function OldPosts({ data }: { data: Overview }) {
       <Known from={data.posts}>
         {(posts) =>
           posts.length ? (
-            <ul className="border-t border-black">
+            <ul className="border-t border-line">
               {posts.map((p) => (
-                <li key={p.title + p.day} className="border-b border-black">
+                <li key={p.title + p.day} className="border-b border-line">
                   <details>
                     <summary className="py-3">
                       <strong>{p.title}</strong>

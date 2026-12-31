@@ -40,13 +40,23 @@ New prices go to Firestore, and pages use whichever is newer, the stored copy or
 source fails or sends something that can't be right, the old price stays. The admin page at `/admin`
 shows what each run said and has a button for every source.
 
+USDA's server answers Netlify's servers with a refusal for the six ad reports (seen on December 31,
+2026). Until the site asks USDA's official data interface, which wants a key, run `snapshot.ts ads`
+on another computer and publish.
+
 **The price scale** (`src/lib/catalog/yardstick.ts`) compares a product with others of its kind. A
 great price is no more than a warehouse club asks on an ordinary day, a good one is among the
 cheapest quarter of the makers' list prices, and a high one is dearer than 70 percent of them. A
 deal is a club's price and at least a tenth below the maker's own.
 
-**Amazon's rules** shape a few things: no Amazon price without the API, none older than a day, no
-star ratings, no Amazon pictures in the repo. Drawings from `src/components/pack` stand in for them.
+**Links to Amazon** stand beside the price up to which a product is worth buying. `src/lib/catalog/deals.ts`
+chooses the products and works out that price. Amazon's rules shape the rest: no Amazon price without
+the API, none older than a day, no star ratings, no Amazon pictures in the repo.
+
+**Photos.** Food is from Unsplash and loads from its server (`src/lib/photos.ts`); a few old ones are
+from the Library of Congress, in `public/photos`. Packages are photos that buyers took for Open Food
+Facts (CC BY-SA 3.0). They are listed in `src/data/packPhotos.json`, stand in `public/photos/packages`,
+and appear only with their credit line. A product without a photo of its own is shown without one.
 
 ## Changing things
 

@@ -1,22 +1,23 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { SUBJECTS } from "@/articles";
+import { articleBySlug, articlePath, SUBJECTS } from "@/articles";
 import { thenAndNow } from "@/articles/food-prices-1942-and-now";
-import { ArticleList } from "@/components/ArticleList";
+import { AmazonNote } from "@/components/AmazonNote";
+import { PhotoLine } from "@/components/ArticleList";
+import { Aisles } from "@/components/photo/Aisles";
+import { FoodCards } from "@/components/photo/FoodCards";
+import { PackCredit, Photo } from "@/components/photo/Photo";
 import { Checker } from "@/components/price/Checker";
+import { DealCards } from "@/components/price/DealCards";
 import { LineChart } from "@/components/price/LineChart";
-import { Strip, StripScale, type StripMark } from "@/components/price/Strip";
-import { Shelf } from "@/components/shelf/Shelf";
-import { AisleSigns } from "@/components/shelf/AisleSigns";
-import { CATEGORY } from "@/lib/catalog/categories";
 import { checkData } from "@/lib/catalog/check";
+import { clubSales } from "@/lib/catalog/clubs";
+import { BEST_KNOWN, dealLines, KNOWN } from "@/lib/catalog/deals";
 import { historyOf } from "@/lib/catalog/history";
-import type { Priced } from "@/lib/catalog/prices";
-import { fullName } from "@/lib/catalog/products";
-import { anchors, averagesOf, getShop, isPlainFood, weekOf, type Shop } from "@/lib/catalog/shop";
-import type { CategorySlug } from "@/lib/catalog/types";
-import { shelfOf } from "@/lib/catalog/words";
-import { dayName, dayRange, dollars, monthName, unitPrice } from "@/lib/format";
+import { anchors, averagesOf, getShop, weekOf } from "@/lib/catalog/shop";
+import { cardsOf } from "@/lib/catalog/words";
+import { dayName, dayRange, dollars, monthName, shortDay, unitPrice } from "@/lib/format";
+import { GUIDE_PHOTO } from "@/lib/photos";
 import { SITE } from "@/lib/site";
 
 export const revalidate = 3600;
@@ -27,26 +28,6 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-/** Where the barcode ends: only a few things cost more than $3 for 10 grams of protein. */
-const SCALE = 300;
-
-const ROWS: { name: string; href: string; slug?: CategorySlug }[] = [
-  { name: "Groceries", href: "/price-index" },
-  ...(["whey-protein", "plant-protein", "protein-bars", "rtd-shakes", "protein-cereal-snacks", "jerky-meat-snacks"] as const).map((slug) => ({
-    name: CATEGORY[slug].short,
-    href: `/category/${slug}`,
-    slug,
-  })),
-];
-
-function rowItems(shop: Shop, slug?: CategorySlug): Priced[] {
-  return shop.items.filter((i) =>
-    slug ? i.category === slug && i.price?.kind === "maker" : isPlainFood(i.id) && i.price?.kind === "average" && i.price.units === 1,
-  );
-}
-
-const mark = (i: Priced): StripMark => ({ cents: i.price!.per10, tip: `${fullName(i)}: ${unitPrice(i.price!.per10)}`, href: `/food/${i.id}` });
-
 export default async function HomePage() {
   const shop = await getShop();
   const { ads, bls } = shop.market;
@@ -56,18 +37,18 @@ export default async function HomePage() {
   // this week's ads; the last ones until the next survey is out; average prices if there is none
   const hero = lines.length
     ? {
-        items: shelfOf(lines.map((l) => l.item), 7, true),
-        lead: running ? "This week the cheapest comes from the supermarket ads:" : "In the last supermarket ads these foods were the cheapest:",
+        title: running ? "What protein costs this week" : "What protein costs",
+        cards: cardsOf(lines.map((l) => l.item), 6, true),
         label: `The cheapest protein in ${running ? "this week's" : "the last"} supermarket ads`,
-        note: `Average prices in the ads of ${ads.outlets.toLocaleString("en-US")} US supermarkets, ${dayRange(ads.from, ads.to)}.${running ? "" : " New ones usually come out on Friday."} Source: USDA.`,
+        note: `The cheapest in the ads of ${ads.outlets.toLocaleString("en-US")} US supermarkets, ${dayRange(ads.from, ads.to)}, average prices from the USDA.${running ? "" : " New ones usually come out on Friday."}`,
         href: "/this-week",
         more: running ? `All ${lines.length} foods on sale this week` : `All ${lines.length} foods from those ads`,
       }
     : {
-        items: shelfOf(averagesOf(shop), 7),
-        lead: "At the average prices in US stores these groceries are the cheapest:",
+        title: "What protein costs",
+        cards: cardsOf(averagesOf(shop), 6),
         label: "The cheapest protein at US average prices",
-        note: `US average prices for ${monthName(bls.latest)}. Source: Bureau of Labor Statistics.`,
+        note: `The cheapest at US average prices for ${monthName(bls.latest)}, from the Bureau of Labor Statistics.`,
         href: "/price-index",
         more: "All groceries by price",
       };
@@ -77,30 +58,70 @@ export default async function HomePage() {
     { everyYears: 2 },
   );
 
+  const deals = dealLines(shop, BEST_KNOWN);
+  const dealCount = KNOWN.reduce((sum, { ids }) => sum + dealLines(shop, ids).length, 0);
+  const [sale] = clubSales();
+
+  const old = articleBySlug("food-prices-1942-and-now")!;
+  const guides = SUBJECTS.flatMap((s) => s.articles.filter((a) => a !== old).slice(0, 2)).slice(0, 5);
+
   return (
     <>
-      <section className="pt-9 sm:pt-14">
-        <div className="wrap">
-          <h1 className="max-w-[13ch] text-hero sm:max-w-none">
-            Groceries have a unit price. <br className="hidden sm:block" />
-            Protein should too.
-          </h1>
-          <p className="prose-width mt-5 text-[1.15rem] sm:mt-6 sm:text-[1.25rem]">
-            We work out what 10 grams of protein cost, for chicken as well as for whey. {hero.lead}
+      <section className="wrap pt-8 sm:pt-12">
+        <FoodCards cards={hero.cards} label={hero.label}>
+          <h1 className="text-hero">{hero.title}</h1>
+          <p className="mt-4 max-w-xl text-[1.12rem] sm:text-[1.2rem]">
+            We work out the price of 10 grams of protein for {shop.items.length} foods, powders and bars, so you can compare a chicken with a tub of whey.
           </p>
-        </div>
-        <div className="mt-2">
-          <Shelf items={hero.items} label={hero.label} />
-        </div>
-        <div className="wrap mt-4 flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
-          <p className="text-[0.95rem] text-ink-soft">{hero.note}</p>
-          <Link href={hero.href} className="btn btn-solid">
+          <form action="/products" role="search" className="mt-6 flex max-w-xl gap-2.5">
+            <label htmlFor="q" className="sr-only">
+              Search foods, powders and bars
+            </label>
+            <input id="q" name="q" type="search" placeholder="Search foods and brands" autoComplete="off" enterKeyHint="search" className="field min-w-0 flex-1" />
+            <button type="submit" className="btn btn-solid">
+              Search
+            </button>
+          </form>
+        </FoodCards>
+        <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <Link href={hero.href} className="btn btn-plain">
             {hero.more}
           </Link>
+          <p className="max-w-2xl flex-1 basis-80 text-[0.95rem] text-ink-soft">{hero.note}</p>
         </div>
       </section>
 
-      <section className="wrap mt-20 sm:mt-28" aria-labelledby="check">
+      <section className="wrap mt-16 sm:mt-24" aria-labelledby="amazon">
+        <h2 id="amazon" className="text-title">
+          What to pay on Amazon
+        </h2>
+        <p className="prose-width mt-3">
+          Amazon changes its prices all day long. At this price or below it is a deal: the protein then costs no more than at Costco or Sam's Club on an ordinary day. Open the
+          link and see where the price stands today.
+        </p>
+        <AmazonNote className="prose-width mt-2" />
+        <DealCards lines={deals} source="home" className="mt-7" />
+        <PackCredit many className="mt-5" />
+        <div className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-4">
+          <Link href="/deals" className="btn btn-plain">
+            All {dealCount} deal prices
+          </Link>
+          {sale && (
+            <p>
+              On sale until {shortDay(sale.sale.until)}: {sale.brand} {sale.name}, {dollars(sale.sale.cents)} at {sale.store}, or {unitPrice(sale.per10)} for 10 grams.
+            </p>
+          )}
+        </div>
+      </section>
+
+      <section className="wrap mt-16 sm:mt-24" aria-labelledby="aisles">
+        <h2 id="aisles" className="text-title">
+          By aisle
+        </h2>
+        <Aisles shop={shop} className="mt-6" />
+      </section>
+
+      <section className="wrap mt-16 sm:mt-24" aria-labelledby="check">
         <h2 id="check" className="text-title">
           Is it a good price?
         </h2>
@@ -110,43 +131,10 @@ export default async function HomePage() {
         <Checker data={checkData(shop)} start={{ what: "whey-protein", price: "54.99", servings: "30", protein: "25" }} />
       </section>
 
-      <section className="wrap mt-20 sm:mt-28" aria-labelledby="scale">
-        <h2 id="scale" className="text-title">
-          One scale for everything
-        </h2>
-        <p className="prose-width mt-3">
-          Every line is a product, placed by the price of 10 grams of its protein. Chicken breast costs {dollars(breast.price!.cents)} a pound on average,
-          which makes {unitPrice(breast.price!.per10)}. The bars start where the meat counter ends.
-        </p>
-        <div className="mt-8 grid gap-x-5 gap-y-1.5 sm:grid-cols-[9.5rem_1fr] sm:gap-y-3">
-          {ROWS.map((row) => {
-            const items = rowItems(shop, row.slug);
-            const prices = items.map((i) => i.price!.per10);
-            return (
-              <div key={row.name} className="contents">
-                <Link href={row.href} className="link relative mt-2 self-center justify-self-start font-bold after:absolute after:-inset-x-1 after:-inset-y-3 sm:mt-0">
-                  {row.name}
-                </Link>
-                <Strip
-                  max={SCALE}
-                  marks={items.map(mark)}
-                  label={`${row.name}: ${items.length} products, from ${unitPrice(Math.min(...prices))} to ${unitPrice(Math.max(...prices))} per 10 g of protein`}
-                />
-              </div>
-            );
-          })}
-          <span className="hidden sm:block" />
-          <StripScale max={SCALE} step={50} format={(c) => (c === 0 ? "0" : unitPrice(c))} />
-        </div>
-        <p className="mt-3 text-[0.95rem] text-ink-soft">
-          Groceries: US averages for {monthName(breast.price!.date)}. Everything else: the makers' own list prices. Products above {unitPrice(SCALE)} stand at the right edge.
-        </p>
-      </section>
-
-      <section className="wrap mt-20 grid gap-8 sm:mt-28 lg:grid-cols-[1fr_1.7fr] lg:gap-14" aria-labelledby="history">
+      <section className="wrap mt-16 grid gap-8 sm:mt-24 lg:grid-cols-[1fr_1.7fr] lg:gap-14" aria-labelledby="history">
         <div>
           <h2 id="history" className="text-title">
-            Prices with a memory
+            Ten years of prices
           </h2>
           <p className="mt-4">
             The same 10 grams of protein, month by month. Within ten years eggs have been both cheaper than chicken and more expensive than beef. Beans just stay cheap.
@@ -178,27 +166,29 @@ export default async function HomePage() {
         />
       </section>
 
-      <section className="wrap mt-20 sm:mt-28" aria-labelledby="guides">
+      <section className="wrap mt-16 sm:mt-24" aria-labelledby="guides">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <h2 id="guides" className="text-title">
-            Worth reading
+            Guides
           </h2>
-          <Link href="/blog" className="btn btn-plain">
+          <Link href="/blog" className="link inline-flex min-h-11 items-center">
             All guides
           </Link>
         </div>
-        <ArticleList articles={SUBJECTS.flatMap((s) => s.articles.slice(0, 2))} className="mt-6" />
-      </section>
-
-      <section className="mt-20 sm:mt-28" aria-labelledby="aisles">
-        <div className="wrap">
-          <h2 id="aisles" className="text-title">
-            Walk the aisles
-          </h2>
-          <p className="prose-width mt-3">
-            {shop.items.length} products, sorted by what their protein costs. The tag shows the cheapest one in each aisle.
-          </p>
-          <AisleSigns shop={shop} className="mt-7" />
+        <div className="mt-6 grid gap-x-12 gap-y-9 lg:grid-cols-2">
+          <Link href={articlePath(old)} className="group block">
+            <Photo photo={GUIDE_PHOTO[old.slug]} sizes="(min-width: 64rem) 34rem, 92vw" />
+            <span className="mt-3 block text-[1.35rem] leading-snug font-bold tracking-[-0.015em] underline-offset-3 group-hover:underline">{old.title}</span>
+            <span className="mt-1.5 block text-ink-soft">{old.description}</span>
+            <span className="mt-1.5 block text-[0.85rem] text-ink-soft">Bath, Maine, December 1940. Photo: Jack Delano, Library of Congress.</span>
+          </Link>
+          <ul className="grid content-start gap-6">
+            {guides.map((a) => (
+              <li key={a.slug}>
+                <PhotoLine href={articlePath(a)} photo={GUIDE_PHOTO[a.slug]} title={a.title} text={a.description} />
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
     </>

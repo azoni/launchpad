@@ -1,4 +1,7 @@
+import { AmazonNote } from "@/components/AmazonNote";
+import { BuyButton } from "@/components/BuyButton";
 import { Checker } from "@/components/price/Checker";
+import { amazonLink } from "@/lib/amazon/asin";
 import { checkData } from "@/lib/catalog/check";
 import { CLUBS } from "@/lib/catalog/clubs";
 import { payAtMost, shortName, packSize } from "@/lib/catalog/words";
@@ -47,7 +50,6 @@ export const article: Article = {
   },
   published: "2026-12-30",
   updated: "2026-12-30",
-  packs: [{ kind: "tub", color: "red", label: "Whey" }, { kind: "tub", color: "navy", label: "Isolate" }, { kind: "pouch", color: "green", label: "Plant" }],
   more: ["why-is-protein-powder-so-expensive", "how-to-read-a-protein-label", "whey-isolate-or-concentrate", "are-protein-bars-and-shakes-worth-it"],
   sources: [
     ...CLUBS.sources,
@@ -101,13 +103,23 @@ export const article: Article = {
         <p>
           The same rule for tubs you will meet. A price also has to be at least 10% below the maker's own list price before we call it a deal.
         </p>
+        <AmazonNote />
         <Rows
           caption="The most to pay for well-known tubs of protein powder"
           head={["Tub", "Protein", "Pay at most"]}
           rows={tubs.map(({ item, limit }) => ({
             name: shortName(item),
             href: `/food/${item.id}`,
-            note: packSize(item),
+            note: (
+              <>
+                {packSize(item)}
+                {amazonLink(item)?.exact && (
+                  <BuyButton slug={item.id} asin={item.asin} href={amazonLink(item)!.url} source="guide" plain className="block w-fit py-1.5 font-bold text-ink">
+                    Price on Amazon
+                  </BuyButton>
+                )}
+              </>
+            ),
             cells: [grams(item.total), <b key="p">{limit.text}</b>],
           }))}
         />

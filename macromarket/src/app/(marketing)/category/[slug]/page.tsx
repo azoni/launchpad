@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { AmazonNote } from "@/components/AmazonNote";
 import { JsonLd } from "@/components/JsonLd";
+import { Aisles } from "@/components/photo/Aisles";
+import { FoodCards } from "@/components/photo/FoodCards";
+import { Photo } from "@/components/photo/Photo";
 import { Levels } from "@/components/price/Levels";
 import { ProductTable } from "@/components/product/ProductTable";
-import { AisleSigns } from "@/components/shelf/AisleSigns";
-import { Shelf } from "@/components/shelf/Shelf";
 import { Crumbs } from "@/components/site/Crumbs";
 import { Questions } from "@/components/site/Questions";
 import { CATEGORIES, categoryOf } from "@/lib/catalog/categories";
@@ -14,8 +16,9 @@ import { categoryQuestions } from "@/lib/catalog/questions";
 import { perOne } from "@/lib/catalog/prices";
 import { rowOf } from "@/lib/catalog/rows";
 import { getShop } from "@/lib/catalog/shop";
-import { perUnit, shelfOf, shortName, spoken } from "@/lib/catalog/words";
+import { cardsOf, perUnit, shortName, spoken } from "@/lib/catalog/words";
 import { unitPrice } from "@/lib/format";
+import { AISLE_PHOTO } from "@/lib/photos";
 import { listJsonLd, pageMeta } from "@/lib/seo";
 
 export const revalidate = 3600;
@@ -49,7 +52,7 @@ export default async function CategoryPage({ params }: Props) {
   const onSale = items.filter((i) => i.ad).sort((a, b) => a.ad!.per10 - b.ad!.per10);
   // fresh food: what stores advertise this week; everything else: the cheapest list prices
   const week = onSale.length >= 4;
-  const shelf = week ? shelfOf(onSale, 7, true) : shelfOf(items, 7);
+  const cards = week ? cardsOf(onSale, 8, true) : cardsOf(items, 8);
   const best = week ? onSale[0] : items.find((i) => i.price);
   const lead = week
     ? "The cheapest in this week's supermarket ads is "
@@ -61,6 +64,7 @@ export default async function CategoryPage({ params }: Props) {
   const y = shop.yardsticks[c.slug];
   const lists = LISTS.filter((l) => l.category === c.slug);
   const withPrice = items.filter((i) => i.price).length;
+  const rows = items.map((i) => rowOf(i, shop));
 
   return (
     <>
@@ -71,28 +75,35 @@ export default async function CategoryPage({ params }: Props) {
             { name: c.name, path: `/category/${c.slug}` },
           ]}
         />
-        <h1 className="mt-2 text-title">{c.name}</h1>
-        <p className="prose-width mt-4 text-[1.15rem]">{c.intro}</p>
-        {best && (
-          <p className="prose-width mt-3">
-            {lead}
-            <Link href={`/food/${best.id}`} className="link font-bold">
-              {spoken(best)}
-            </Link>
-            {week
-              ? `, ${perUnit(perOne(best.ad!), best.ad!.food!.unit)}: ${unitPrice(best.ad!.per10)} for 10 grams of protein.`
-              : `${best.price!.kind === "maker" ? ":" : `, ${perUnit(perOne(best.price!), best.price!.food!.unit)}:`} ${unitPrice(best.price!.per10)} for 10 grams of protein.`}
-          </p>
-        )}
+        <div className="mt-2 grid grid-cols-[minmax(0,1fr)] items-start gap-x-14 gap-y-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
+          <div>
+            <h1 className="text-title">{c.name}</h1>
+            <p className="prose-width mt-4 text-[1.15rem]">{c.intro}</p>
+            {best && (
+              <p className="prose-width mt-3">
+                {lead}
+                <Link href={`/food/${best.id}`} className="link font-bold">
+                  {spoken(best)}
+                </Link>
+                {week
+                  ? `, ${perUnit(perOne(best.ad!), best.ad!.food!.unit)}: ${unitPrice(best.ad!.per10)} for 10 grams of protein.`
+                  : `${best.price!.kind === "maker" ? ":" : `, ${perUnit(perOne(best.price!), best.price!.food!.unit)}:`} ${unitPrice(best.price!.per10)} for 10 grams of protein.`}
+              </p>
+            )}
+          </div>
+          {cards.length < 4 && <Photo photo={AISLE_PHOTO[c.slug]} sizes="(min-width: 64rem) 24rem, 92vw" className="max-lg:aspect-5/2" first />}
+        </div>
       </div>
 
-      {shelf.length > 2 && (
-        <div className="mt-6">
-          <Shelf items={shelf} label={week ? "Cheapest in this week's supermarket ads" : "Cheapest protein in this aisle"} />
-        </div>
-      )}
-
-      <div className="wrap stack mt-14">
+      <div className="wrap stack mt-12">
+        {cards.length >= 4 && (
+          <section aria-labelledby="cheapest">
+            <h2 id="cheapest" className="text-head">
+              {week ? "Cheapest in this week's supermarket ads" : "Cheapest in this aisle"}
+            </h2>
+            <FoodCards cards={cards} label={week ? "Cheapest in this week's supermarket ads" : "Cheapest protein in this aisle"} className="mt-5" />
+          </section>
+        )}
         {y && (
           <section aria-labelledby="pay" className="grid gap-8 lg:grid-cols-[1fr_1.6fr] lg:gap-14">
             <div>
@@ -100,7 +111,7 @@ export default async function CategoryPage({ params }: Props) {
                 What to pay
               </h2>
               <p className="mt-3">
-                Every line is one maker's list price, turned into the price of 10 grams of protein. Stores, sales and Amazon often go lower: use the limits to tell a real
+                Every dot is one maker's list price, turned into the price of 10 grams of protein. Stores, sales and Amazon often go lower: use the limits to tell a real
                 deal from a big red sticker.
               </p>
               <Link href="/checker" className="btn btn-plain mt-5">
@@ -120,11 +131,12 @@ export default async function CategoryPage({ params }: Props) {
               {withPrice === 0
                 ? "Nobody publishes an average price for these, so the table shows what is in them."
                 : y
-                  ? `Where we have no list price, the orange column says at which price the whole pack is a ${y.club ? "deal" : "good buy"}.`
+                  ? `Where we have no list price, the last column says at which price the whole pack is a ${y.club ? "deal" : "good buy"}.`
                   : "Products without an official average or a maker's own price stand at the end."}
             </p>
           )}
-          <ProductTable rows={items.map((i) => rowOf(i, shop))} caption={`${c.name}, cheapest protein first`} className="mt-5" />
+          {rows.some((r) => r.asin) && <AmazonNote className="prose-width mt-2" />}
+          <ProductTable rows={rows} caption={`${c.name}, cheapest protein first`} source="category" className="mt-5" />
         </section>
 
         <section aria-labelledby="tips" className="grid gap-6 lg:grid-cols-[1fr_1.6fr] lg:gap-14">
@@ -133,7 +145,7 @@ export default async function CategoryPage({ params }: Props) {
           </h2>
           <ul className="grid gap-4">
             {c.tips.map((tip) => (
-              <li key={tip} className="border-t-2 border-black pt-3">
+              <li key={tip} className="border-t border-line pt-3">
                 {tip}
               </li>
             ))}
@@ -160,7 +172,7 @@ export default async function CategoryPage({ params }: Props) {
               .
             </p>
           )}
-          <AisleSigns shop={shop} skip={c.slug} className="mt-5" />
+          <Aisles shop={shop} skip={c.slug} className="mt-5" />
         </section>
       </div>
       <JsonLd data={listJsonLd(c.name, items.map((i) => ({ name: shortName(i), path: `/food/${i.id}` })))} />

@@ -34,7 +34,6 @@ function plainFood(food: Food, id: string, units: number, listed?: Product): Pro
     form: "whole-food",
     asin: null,
     diet: food.id === "rice" ? [...AISLE_DIET.pantry, "gluten-free"] : AISLE_DIET[food.aisle],
-    pack: food.pack,
     ...listed,
     serving: serving.label,
     servingGrams: Math.round(serving.grams),

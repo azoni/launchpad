@@ -1,47 +1,58 @@
 import Link from "next/link";
-import { Pack } from "@/components/pack/Pack";
+import { BuyButton, type ClickSource } from "@/components/BuyButton";
 import { Verdict } from "@/components/price/Verdict";
+import { affiliateUrl } from "@/lib/amazon/asin";
 import type { Row } from "@/lib/catalog/rows";
 import { unitPrice } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 /**
  * Products as rows of a table, cheapest protein first. On a phone it keeps the two columns that
- * matter, the product and the price of its protein; the rest moves under the name.
+ * matter, the product and the price of its protein; the rest moves under the name, the way to
+ * Amazon too.
  */
 export function ProductTable({
   rows,
   caption,
+  source,
   numbered = false,
   className,
 }: {
   rows: Row[];
   caption: string;
+  /** the kind of page it stands on, for counting clicks */
+  source: ClickSource;
   numbered?: boolean;
   className?: string;
 }) {
   const judged = rows.some((r) => r.level);
+  const sold = rows.some((r) => r.asin);
   return (
     <table className={cn("ptable", className)}>
       <caption className="sr-only">{caption}</caption>
       <thead>
         <tr>
           <th scope="col">Product</th>
-          <th scope="col" className="max-md:hidden">
+          <th scope="col" className="w-26 max-md:hidden">
             Protein
           </th>
-          <th scope="col" className="max-lg:hidden">
+          <th scope="col" className="w-26 max-lg:hidden">
             {"Calories with 10\u00a0g"}
           </th>
-          <th scope="col" className="max-md:hidden">
+          <th scope="col" className="w-36 max-md:hidden xl:w-47">
             Price
           </th>
+          {judged && (
+            <th scope="col" className="w-34 max-md:hidden">
+              For its kind
+            </th>
+          )}
           <th scope="col" className="ptable-unit">
             10 g of protein
           </th>
-          {judged && (
-            <th scope="col" className="max-md:hidden">
-              <span className="sr-only">Verdict</span>
+          {sold && (
+            <th scope="col" className="max-lg:hidden">
+              <span className="sr-only">Amazon</span>
             </th>
           )}
         </tr>
@@ -50,11 +61,10 @@ export function ProductTable({
         {rows.map((r, i) => (
           <tr key={r.id}>
             <th scope="row">
-              <Link href={`/food/${r.id}`} className="group flex items-center gap-3 max-[22.4rem]:gap-2 sm:gap-4">
-                {numbered && <span className="figure w-7 shrink-0 text-right text-[1.5rem] sm:w-9 sm:text-[1.9rem]">{i + 1}</span>}
-                <Pack {...r.pack} className="w-11 shrink-0 max-[22.4rem]:w-10 sm:w-13" />
+              <Link href={`/food/${r.id}`} className="group flex items-center gap-3 sm:gap-4">
+                {numbered && <span className="w-6 shrink-0 text-right text-ink-soft tabular-nums sm:w-8">{i + 1}</span>}
                 <span>
-                  <span className="leading-snug font-bold underline-offset-4 group-hover:underline group-hover:decoration-price group-hover:decoration-4">{r.name}</span>
+                  <span className="leading-snug font-semibold underline-offset-3 group-hover:text-green group-hover:underline">{r.name}</span>
                   <span className="block text-[0.9rem] leading-snug font-normal text-ink-soft">
                     {r.size && <span>{r.size}</span>}
                     <span className="md:hidden">
@@ -69,6 +79,18 @@ export function ProductTable({
                   </span>
                 </span>
               </Link>
+              {r.asin && (
+                <BuyButton
+                  slug={r.id}
+                  asin={r.asin}
+                  href={affiliateUrl(r.asin)}
+                  source={source}
+                  plain
+                  className={cn("relative z-1 -mb-1.5 inline-flex min-h-11 items-center font-semibold lg:hidden", numbered && "ml-9 sm:ml-12")}
+                >
+                  Price on Amazon
+                </BuyButton>
+              )}
             </th>
             <td className="max-md:hidden">
               {r.proteinText}
@@ -85,18 +107,27 @@ export function ProductTable({
                 <span className="text-ink-soft">no list price</span>
               )}
             </td>
-            <td className={cn("ptable-unit", r.per10 == null && "ptable-none")}>
+            {judged && <td className="max-md:hidden">{r.level && <Verdict level={r.level} />}</td>}
+            <td className={cn("ptable-unit", r.per10 == null && "text-ink-soft")}>
               {r.per10 != null ? (
-                <span className="figure text-[1.6rem] sm:text-[1.9rem]">{unitPrice(r.per10)}</span>
+                <span className="figure text-[1.3rem] sm:text-[1.45rem]">{unitPrice(r.per10)}</span>
               ) : r.most ? (
                 <span className="text-[0.9rem] leading-tight">
-                  {r.most.deal ? "deal at" : "good at"} <b className="block text-[1.05rem]">{r.most.text}</b>
+                  {r.most.deal ? "deal at" : "good at"} <b className="block text-[1.05rem] text-ink">{r.most.text}</b>
                 </span>
               ) : (
-                <span className="text-[0.9rem] text-ink-soft">none yet</span>
+                <span className="text-[0.9rem]">none yet</span>
               )}
             </td>
-            {judged && <td className="max-md:hidden">{r.level && <Verdict level={r.level} />}</td>}
+            {sold && (
+              <td className="w-0 max-lg:hidden">
+                {r.asin && (
+                  <BuyButton slug={r.id} asin={r.asin} href={affiliateUrl(r.asin)} source={source} quiet className="min-h-10.5 px-3 text-[0.92rem] whitespace-nowrap">
+                    Price on Amazon
+                  </BuyButton>
+                )}
+              </td>
+            )}
           </tr>
         ))}
       </tbody>

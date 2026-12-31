@@ -1,15 +1,15 @@
 import Link from "next/link";
 import { JsonLd } from "@/components/JsonLd";
-import { Pack } from "@/components/pack/Pack";
-import { PACK_TOP } from "@/components/pack/shapes";
+import { Photo } from "@/components/photo/Photo";
 import { Calculator } from "@/components/price/Calculator";
 import { Crumbs } from "@/components/site/Crumbs";
 import { Questions } from "@/components/site/Questions";
 import { Sources } from "@/components/site/Sources";
-import { DAY_PACKS, dayData } from "@/lib/catalog/day";
+import { dayData } from "@/lib/catalog/day";
 import { getShop } from "@/lib/catalog/shop";
 import { dollars, monthName, unitPrice } from "@/lib/format";
 import { GOALS, gramsFor, NUTRITION_SOURCES as S } from "@/lib/nutrition";
+import { foodPhoto } from "@/lib/photos";
 import { pageMeta, type Question } from "@/lib/seo";
 import { absolute, SITE } from "@/lib/site";
 
@@ -62,10 +62,10 @@ export default async function CalculatorPage() {
     },
   ];
 
-  const packs = Object.fromEntries(
-    data.portions.map((p) => {
-      const pack = DAY_PACKS[p.id];
-      return [p.id, <Pack key={p.id} {...pack} top={Math.max(0, PACK_TOP[pack.kind] - 6)} className="max-h-13 w-full" />];
+  const photos = Object.fromEntries(
+    data.portions.flatMap(({ id }) => {
+      const photo = foodPhoto(id);
+      return photo ? [[id, <Photo key={id} photo={photo} sizes="4rem" />]] : [];
     }),
   );
 
@@ -77,10 +77,10 @@ export default async function CalculatorPage() {
         Type your weight and pick what fits you. You get the range from the guidelines, and what it costs a day at the US average prices of {monthName(data.month)}.
       </p>
 
-      <Calculator data={data} packs={packs} />
+      <Calculator data={data} photos={photos} />
 
       <div className="stack mt-16">
-        <section aria-labelledby="ask" className="border-l-8 border-black pl-5">
+        <section aria-labelledby="ask" className="panel">
           <h2 id="ask" className="text-sub">
             Ask a doctor or dietitian first
           </h2>

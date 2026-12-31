@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { AmazonNote } from "@/components/AmazonNote";
 import { JsonLd } from "@/components/JsonLd";
+import { Photo } from "@/components/photo/Photo";
 import { ProductTable } from "@/components/product/ProductTable";
-import { Shelf } from "@/components/shelf/Shelf";
 import { Crumbs } from "@/components/site/Crumbs";
 import { Questions } from "@/components/site/Questions";
 import { listBySlug, LISTS, rankList, type BestList } from "@/lib/catalog/lists";
@@ -11,8 +12,9 @@ import { perOne, type Priced } from "@/lib/catalog/prices";
 import { kcalPer10 } from "@/lib/catalog/products";
 import { rowOf } from "@/lib/catalog/rows";
 import { anchors, getShop, isPlainFood, type Shop } from "@/lib/catalog/shop";
-import { capital, perUnit, said, shelfOf, shortName } from "@/lib/catalog/words";
+import { capital, perUnit, said, shortName } from "@/lib/catalog/words";
 import { dollars, unitPrice } from "@/lib/format";
+import { LIST_PHOTO } from "@/lib/photos";
 import { listJsonLd, pageMeta, type Question } from "@/lib/seo";
 
 export const revalidate = 3600;
@@ -94,22 +96,21 @@ export default async function BestListPage({ params }: Props) {
             { name: list.title, path: `/best/${list.slug}` },
           ]}
         />
-        <h1 className="mt-2 text-title">{list.question}</h1>
-        <p className="prose-width mt-4 text-[1.15rem]">
-          {list.sort
-            ? `${shortName(a)}: only ${score(list, a)} come with 10 grams of protein. ${shortName(b)} and ${shortName(c)} follow with ${score(list, b)} and ${score(list, c)}.`
-            : `${capital(said(a))}: ${unitPrice(a.price!.per10)} for 10 grams of protein, ${priceOf(a)}. Next come ${said(b)} at ${unitPrice(b.price!.per10)} and ${said(c)} at ${unitPrice(c.price!.per10)}.`}
-        </p>
-        <p className="prose-width mt-3">{list.intro(shop)}</p>
+        <div className="mt-2 grid grid-cols-[minmax(0,1fr)] items-start gap-x-14 gap-y-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
+          <div>
+            <h1 className="text-title">{list.question}</h1>
+            <p className="prose-width mt-4 text-[1.15rem]">
+              {list.sort
+                ? `${shortName(a)}: only ${score(list, a)} come with 10 grams of protein. ${shortName(b)} and ${shortName(c)} follow with ${score(list, b)} and ${score(list, c)}.`
+                : `${capital(said(a))}: ${unitPrice(a.price!.per10)} for 10 grams of protein, ${priceOf(a)}. Next come ${said(b)} at ${unitPrice(b.price!.per10)} and ${said(c)} at ${unitPrice(c.price!.per10)}.`}
+            </p>
+            <p className="prose-width mt-3">{list.intro(shop)}</p>
+          </div>
+          <Photo photo={LIST_PHOTO[slug]} sizes="(min-width: 64rem) 24rem, 92vw" className="max-lg:aspect-5/2" first />
+        </div>
       </div>
 
-      {shelfOf(ranked, 7).length >= 5 && !list.sort && (
-        <div className="mt-6">
-          <Shelf items={shelfOf(ranked, 7)} label={`The first seven: ${list.title}`} />
-        </div>
-      )}
-
-      <div className="wrap stack mt-14">
+      <div className="wrap stack mt-12">
         <section aria-labelledby="list">
           <h2 id="list" className="text-head">
             {list.title}
@@ -117,7 +118,8 @@ export default async function BestListPage({ params }: Props) {
           <p className="prose-width mt-3">
             <b>The rule:</b> {list.rule}
           </p>
-          <ProductTable rows={shown.map((i) => rowOf(i, shop))} caption={list.title} numbered className="mt-5" />
+          <AmazonNote className="prose-width mt-2" />
+          <ProductTable rows={shown.map((i) => rowOf(i, shop))} caption={list.title} source="collection" numbered className="mt-5" />
           {ranked.length > shown.length && (
             <p className="mt-4">
               {ranked.length - shown.length} more follow.{" "}
@@ -145,8 +147,8 @@ export default async function BestListPage({ params }: Props) {
           </h2>
           <ul className="mt-4 grid gap-x-12 sm:grid-cols-2">
             {LISTS.filter((l) => l.slug !== list.slug).map((l) => (
-              <li key={l.slug} className="border-t-[1.5px] border-black">
-                <Link href={`/best/${l.slug}`} className="flex min-h-13 items-center font-bold underline-offset-4 hover:underline hover:decoration-price hover:decoration-4">
+              <li key={l.slug} className="border-t border-line">
+                <Link href={`/best/${l.slug}`} className="flex min-h-13 items-center font-semibold underline-offset-3 hover:text-green hover:underline">
                   {l.question}
                 </Link>
               </li>

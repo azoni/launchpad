@@ -1,4 +1,3 @@
-import type { PackProps } from "@/components/pack/Pack";
 import file from "@/data/clubs.json";
 import { usDay } from "@/lib/format";
 import type { Source } from "@/lib/nutrition";
@@ -20,7 +19,6 @@ export interface ClubItem {
   usual: number;
   /** our own page about it */
   product?: string;
-  pack: PackProps;
   sale?: { cents: number; from: string; until: string; limit?: number };
 }
 

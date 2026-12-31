@@ -7,7 +7,6 @@ import { amountOf, fillDay, PRESETS, type DayData, type Portion, type PresetId }
 import { dollars, unitPrice, wholeDollars } from "@/lib/format";
 import { GOALS, LB_PER_KG } from "@/lib/nutrition";
 import { cn } from "@/lib/utils";
-import { Rolling } from "./Rolling";
 
 const number = (text: string) => Number(text.replace(",", ".").replace(/[^0-9.]/g, "")) || 0;
 const toFive = (n: number) => Math.round(n / 5) * 5;
@@ -23,7 +22,7 @@ const BASIS: Record<Portion["basis"], string> = {
 };
 
 /** Weight and goal give a range of grams; the rest of the page shows what that costs. */
-export function Calculator({ data, packs }: { data: DayData; packs: Record<string, ReactNode> }) {
+export function Calculator({ data, photos }: { data: DayData; photos: Record<string, ReactNode> }) {
   const id = useId();
   const [weight, setWeight] = useState("150");
   const [unit, setUnit] = useState<"lb" | "kg">("lb");
@@ -86,8 +85,8 @@ export function Calculator({ data, packs }: { data: DayData; packs: Record<strin
 
   return (
     <div className="stack">
-      <div className="grid items-stretch gap-8 lg:grid-cols-[1fr_1.05fr] lg:gap-0">
-        <form onSubmit={(e) => e.preventDefault()} className="grid content-start gap-6 lg:pr-12">
+      <div className="grid items-start gap-8 lg:grid-cols-[1fr_1.05fr] lg:gap-14">
+        <form onSubmit={(e) => e.preventDefault()} className="grid content-start gap-6">
           <div>
             <label htmlFor={`${id}-weight`} className="block font-bold">
               Your weight
@@ -105,10 +104,10 @@ export function Calculator({ data, packs }: { data: DayData; packs: Record<strin
                 aria-describedby={`${id}-weight-note`}
                 className="field min-w-0 flex-1 text-2xl font-bold"
               />
-              <fieldset className="flex shrink-0 overflow-hidden rounded-tag border-2 border-black">
+              <fieldset className="flex shrink-0 overflow-hidden rounded-box border border-edge">
                 <legend className="sr-only">Unit</legend>
                 {(["lb", "kg"] as const).map((u) => (
-                  <label key={u} className={cn("grid min-w-14 cursor-pointer place-items-center px-3 font-bold has-focus-visible:outline-3 has-focus-visible:-outline-offset-3", unit === u ? "bg-black text-white" : "bg-white")}>
+                  <label key={u} className={cn("grid min-w-14 cursor-pointer place-items-center px-3 font-bold has-focus-visible:outline-3 has-focus-visible:-outline-offset-3", unit === u ? "bg-green text-white" : "bg-white")}>
                     <input type="radio" name={`${id}-unit`} value={u} checked={unit === u} onChange={() => switchUnit(u)} className="sr-only" />
                     {u === "lb" ? "lb" : "kg"}
                   </label>
@@ -126,8 +125,8 @@ export function Calculator({ data, packs }: { data: DayData; packs: Record<strin
                 <label
                   key={g.id}
                   className={cn(
-                    "flex min-h-13 cursor-pointer items-center justify-between gap-4 rounded-tag border-2 border-black px-3.5 py-1.5 leading-tight has-focus-visible:outline-3 has-focus-visible:outline-offset-2",
-                    g.id === goalId ? "bg-black text-white" : "bg-white hover:bg-steel",
+                    "flex min-h-13 cursor-pointer items-center gap-3 rounded-box border px-3.5 py-2 leading-tight has-focus-visible:outline-3 has-focus-visible:outline-offset-2",
+                    g.id === goalId ? "border-green bg-green-soft" : "border-edge bg-white hover:bg-wash",
                   )}
                 >
                   <input
@@ -139,11 +138,11 @@ export function Calculator({ data, packs }: { data: DayData; packs: Record<strin
                       setGoalId(g.id);
                       setPicked(null);
                     }}
-                    className="sr-only"
+                    className="size-4.5 shrink-0 accent-green outline-none"
                   />
-                  <span>
-                    <b className="block">{g.label}</b>
-                    <span className={cn("text-[0.92rem]", g.id !== goalId && "text-ink-soft")}>{g.text}</span>
+                  <span className="flex-1">
+                    <b className="block font-semibold">{g.label}</b>
+                    <span className="text-[0.92rem] text-ink-soft">{g.text}</span>
                   </span>
                   <span className="shrink-0 text-right text-[0.92rem] tabular-nums">
                     {g.low === g.high ? g.low : `${g.low} to ${g.high}`} g
@@ -155,51 +154,46 @@ export function Calculator({ data, packs }: { data: DayData; packs: Record<strin
           </fieldset>
         </form>
 
-        <div className="flex flex-col rounded-tag bg-black p-3 text-black sm:p-4">
-          <div className="flex flex-1 flex-col justify-between gap-6 rounded-t-tag bg-white p-4 sm:p-6">
-            <output aria-live="polite" className="block">
-              <span className="block font-bold">Your protein a day</span>
-              <span className="figure mt-3 block text-[clamp(4rem,2.4rem+6.6vw,7.4rem)]">
-                {valid ? (low === high ? `${low} g` : <>{low} to {high} g</>) : "?"}
-              </span>
-              <span className="mt-4 block text-[1.02rem] leading-snug">
-                {valid ? (
-                  <>
-                    {goal.low === goal.high ? goal.low : `${goal.low} to ${goal.high}`} grams for each kilogram you weigh: {goal.from}.
-                  </>
-                ) : (
-                  "Type a weight between 66 and 660 pounds, or 30 and 300 kilograms."
-                )}
-              </span>
-            </output>
-            <div>
-              <label htmlFor={`${id}-target`} className="flex items-baseline justify-between gap-4 font-bold">
-                Plan with
-                <span className="figure text-[2.2rem]">{target} g</span>
-              </label>
-              <input
-                id={`${id}-target`}
-                type="range"
-                min={40}
-                max={240}
-                step={5}
-                value={target}
-                onChange={(e) => setPicked(Number(e.target.value))}
-                className="slider mt-1"
-              />
-            </div>
+        <div className="panel flex flex-col gap-6">
+          <output aria-live="polite" className="block">
+            <span className="block font-semibold">Your protein a day</span>
+            <span className="figure mt-1 block text-[clamp(2.7rem,2.1rem+3vw,4.4rem)]">{valid ? low === high ? `${low} g` : <>{low} to {high} g</> : "?"}</span>
+            <span className="mt-2 block leading-snug">
+              {valid ? (
+                <>
+                  {goal.low === goal.high ? goal.low : `${goal.low} to ${goal.high}`} grams for each kilogram you weigh: {goal.from}.
+                </>
+              ) : (
+                "Type a weight between 66 and 660 pounds, or 30 and 300 kilograms."
+              )}
+            </span>
+          </output>
+          <div className="border-t border-line pt-5">
+            <label htmlFor={`${id}-target`} className="flex items-baseline justify-between gap-4 font-semibold">
+              Plan with
+              <span className="figure text-[1.6rem]">{target} g</span>
+            </label>
+            <input
+              id={`${id}-target`}
+              type="range"
+              min={40}
+              max={240}
+              step={5}
+              value={target}
+              onChange={(e) => setPicked(Number(e.target.value))}
+              className="slider mt-1"
+            />
           </div>
-          <div className="mt-0.5 grid grid-cols-[1.25fr_1fr] overflow-hidden rounded-b-tag">
-            <div className="bg-price p-4 sm:px-6">
-              <p className="figure text-[clamp(3rem,2.2rem+3vw,4.6rem)]">
-                <span className="sr-only">{dollars((data.mix * target) / 10)}</span>
-                <Rolling text={dollars((data.mix * target) / 10)} />
+          <div className="grid grid-cols-[1.25fr_1fr] gap-4 border-t border-line pt-5">
+            <div>
+              <p className="figure text-[clamp(2.3rem,1.8rem+2vw,3.4rem)] text-green">
+                {dollars((data.mix * target) / 10)}
               </p>
-              <p className="mt-2 text-[0.95rem] leading-tight font-semibold">a day from ordinary groceries</p>
+              <p className="mt-0.5 text-[0.97rem] leading-tight">a day from ordinary groceries</p>
             </div>
-            <div className="bg-white p-4 sm:px-6">
-              <p className="figure text-[clamp(3rem,2.2rem+3vw,4.6rem)]">{month((data.mix * target) / 10)}</p>
-              <p className="mt-2 text-[0.95rem] leading-tight font-semibold">a month</p>
+            <div>
+              <p className="figure text-[clamp(2.3rem,1.8rem+2vw,3.4rem)] text-green">{month((data.mix * target) / 10)}</p>
+              <p className="mt-0.5 text-[0.97rem] leading-tight">a month</p>
             </div>
           </div>
         </div>
@@ -209,7 +203,7 @@ export function Calculator({ data, packs }: { data: DayData; packs: Record<strin
         <h2 id={`${id}-day`} className="text-head">
           Put a day together
         </h2>
-        <p className="prose-width mt-3">Start with one of these days, then add and take away. The receipt keeps count of the protein and the price.</p>
+        <p className="prose-width mt-3">Start with one of these days, then add and take away. Protein and price are added up as you go.</p>
         <div role="group" aria-label="Days to start from" className="mt-5 flex flex-wrap gap-2">
           {(Object.keys(PRESETS) as PresetId[]).map((p) => (
             <button
@@ -225,15 +219,15 @@ export function Calculator({ data, packs }: { data: DayData; packs: Record<strin
         </div>
         <div className="mt-6 grid items-start gap-8 lg:grid-cols-[1.25fr_1fr]">
           <div>
-          <ul className="border-t-2 border-black">
+          <ul className="border-t border-line">
             {data.portions.map((p) => {
               const n = day[p.id] ?? 0;
               return (
-                <li key={p.id} className={cn("flex items-center gap-3 border-b-[1.5px] border-black py-1.5 sm:gap-4", n > 0 && "bg-steel")}>
-                  <span aria-hidden="true" className="hidden w-13 shrink-0 sm:block">
-                    {packs[p.id]}
+                <li key={p.id} className={cn("flex items-center gap-3 border-b border-line py-1.5 sm:gap-4", n > 0 && "bg-green-soft")}>
+                  <span aria-hidden="true" className="w-13 shrink-0 max-[26rem]:hidden sm:w-16">
+                    {photos[p.id]}
                   </span>
-                  <span className="min-w-0 flex-1 py-1 leading-tight max-sm:pl-2">
+                  <span className="min-w-0 flex-1 py-1 leading-tight max-[26rem]:pl-2">
                     <Link href={p.href} className="link font-bold">
                       {p.name}
                     </Link>
@@ -264,59 +258,51 @@ export function Calculator({ data, packs }: { data: DayData; packs: Record<strin
               );
             })}
           </ul>
-            {/* on a phone the receipt is further down: keep its two numbers in sight */}
-            <p aria-hidden="true" className="sticky bottom-0 z-10 flex items-center justify-between bg-black px-4 py-3 font-bold text-white tabular-nums lg:hidden">
+            {/* on a phone the total is further down: keep its two numbers in sight */}
+            <p aria-hidden="true" className="sticky bottom-0 z-10 -mx-5 flex items-center justify-between border-t border-edge bg-paper px-5 py-2.5 font-semibold tabular-nums lg:hidden">
               <span>
                 {Math.round(protein)} of {target} g
               </span>
-              <span className="figure text-[1.9rem]">{dollars(cents)}</span>
+              <span className="figure text-[1.7rem] text-green">{dollars(cents)}</span>
             </p>
           </div>
 
-          <div className="rounded-tag bg-steel-deep px-4 pt-6 pb-8 sm:px-8 lg:sticky lg:top-24">
-            <div className="receipt mx-auto max-w-sm bg-white px-5 pt-5 pb-9 text-[0.97rem] leading-snug tabular-nums">
-              <p className="font-tag text-[1.5rem] leading-none font-[850]">MacroMarket</p>
-              <p className="mt-1 text-ink-soft">One day of protein</p>
-              <ul className="mt-4 border-t-2 border-dashed border-black pt-2">
-                {lines.length === 0 && <li className="py-3">Nothing yet. Add something from the list.</li>}
-                {lines.map(({ p, n }) => (
-                  <li key={p.id} className="grid grid-cols-[1.6rem_1fr_3.2rem_3.6rem] py-1">
-                    <span>{n}</span>
-                    <span>{p.name}</span>
-                    <span className="text-right">{Math.round(p.protein * n)} g</span>
-                    <span className="text-right">{dollars(p.cents * n)}</span>
-                  </li>
-                ))}
-              </ul>
-              <div className="mt-2 border-t-2 border-dashed border-black pt-3">
-                <p className="flex justify-between font-bold">
-                  <span>Protein</span>
-                  <span>
-                    {Math.round(protein)} of {target} g
-                  </span>
-                </p>
-                <div aria-hidden="true" className="mt-1.5 h-3 bg-steel">
-                  <div className="h-full bg-black transition-[width] duration-300" style={{ width: `${Math.min(100, (protein / target) * 100)}%` }} />
-                </div>
-                <div className="mt-4 grid grid-cols-2 bg-price">
-                  <p className="p-3">
-                    <span className="block text-[0.9rem] leading-tight font-semibold">Total for the day</span>
-                    <span className="figure mt-1.5 block text-[2.9rem]">
-                      <span className="sr-only">{dollars(cents)}</span>
-                      <Rolling text={dollars(cents)} />
-                    </span>
-                  </p>
-                  <p className="border-l-2 border-black p-3">
-                    <span className="block text-[0.9rem] leading-tight font-semibold">10 g of protein</span>
-                    <span className="figure mt-1.5 block text-[2.9rem]">{protein ? unitPrice((cents / protein) * 10) : "?"}</span>
-                  </p>
-                </div>
-                <p className="mt-3">
-                  {cents > 0 ? `That is ${month(cents)} a month, if every day looks like this.` : "The total appears here."} Your other food is not counted.
-                </p>
-              </div>
+          <div className="panel lg:sticky lg:top-24">
+            <h3 className="text-sub">Your day</h3>
+            <ul className="mt-3 border-t border-line pt-2 text-[0.97rem] leading-snug tabular-nums">
+              {lines.length === 0 && <li className="py-3">Nothing yet. Add something from the list.</li>}
+              {lines.map(({ p, n }) => (
+                <li key={p.id} className="grid grid-cols-[1.6rem_1fr_3.2rem_3.6rem] py-1">
+                  <span>{n}</span>
+                  <span>{p.name}</span>
+                  <span className="text-right">{Math.round(p.protein * n)} g</span>
+                  <span className="text-right">{dollars(p.cents * n)}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-2 flex justify-between border-t border-line pt-3 font-semibold tabular-nums">
+              <span>Protein</span>
+              <span>
+                {Math.round(protein)} of {target} g
+              </span>
+            </p>
+            <div aria-hidden="true" className="mt-1.5 h-2 overflow-hidden rounded-box bg-line">
+              <div className="h-full bg-green transition-[width] duration-300" style={{ width: `${Math.min(100, (protein / target) * 100)}%` }} />
             </div>
-            <button type="button" onClick={copy} disabled={!lines.length} className="btn btn-plain mx-auto mt-6 flex disabled:opacity-45">
+            <div className="mt-5 grid grid-cols-2 gap-4">
+              <p>
+                <span className="figure block text-[2.3rem] text-green">{dollars(cents)}</span>
+                <span className="block text-[0.95rem] leading-tight">for the day</span>
+              </p>
+              <p>
+                <span className="figure block text-[2.3rem] text-green">{protein ? unitPrice((cents / protein) * 10) : "?"}</span>
+                <span className="block text-[0.95rem] leading-tight">for 10 g of protein</span>
+              </p>
+            </div>
+            <p className="mt-4 text-[0.97rem]">
+              {cents > 0 ? `That is ${month(cents)} a month, if every day looks like this.` : "The total appears here."} Your other food is not counted.
+            </p>
+            <button type="button" onClick={copy} disabled={!lines.length} className="btn btn-plain mt-4 disabled:opacity-45">
               {copied ? "Copied" : "Copy this day"}
             </button>
           </div>
@@ -362,7 +348,7 @@ export function Calculator({ data, packs }: { data: DayData; packs: Record<strin
                   <td className="font-bold">{dollars(perDay)}</td>
                   <td>{month(perDay)}</td>
                   <td className="ptable-unit">
-                    <span className="figure text-[1.6rem]">{unitPrice(per10)}</span>
+                    <span className="figure text-[1.3rem] sm:text-[1.45rem]">{unitPrice(per10)}</span>
                   </td>
                 </tr>
               );

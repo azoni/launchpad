@@ -143,19 +143,19 @@ export function Helper() {
       <div aria-live="polite" aria-busy={busy}>
         {messages.map((m, i) =>
           m.role === "user" ? (
-            <p key={i} ref={i === messages.length - 2 ? latest : undefined} className="mt-8 scroll-mt-20 border-l-8 border-price pl-4 text-[1.15rem] font-bold first:mt-0">
+            <p key={i} ref={i === messages.length - 2 ? latest : undefined} className="mt-8 scroll-mt-20 rounded-box bg-wash px-4 py-3 font-semibold first:mt-0">
               {m.content}
             </p>
           ) : (
-            <div key={i} className="mt-3 grid gap-3 border-l-8 border-black pl-4">
-              {m.content ? <Written text={m.content} /> : <p className="text-ink-soft">{looking ? "Looking through the shelves" : "One moment"}</p>}
+            <div key={i} className="mt-4 grid gap-3">
+              {m.content ? <Written text={m.content} /> : <p className="text-ink-soft">{looking ? "Looking at the prices" : "One moment"}</p>}
               {m.products && m.products.length > 0 && (
                 <ul className="mt-1 flex flex-wrap gap-2" aria-label="Products in this answer">
                   {m.products.map((p) => (
                     <li key={p.id}>
-                      <Link href={`/food/${p.id}`} className="flex min-h-11 items-stretch overflow-hidden rounded-tag border-2 border-black bg-white hover:bg-price-soft">
-                        {(p.week ?? p.unit) && <span className="figure grid place-items-center bg-price px-2.5 pt-1 text-[1.35rem]">{p.week ?? p.unit}</span>}
-                        <span className="self-center px-3 py-1.5 text-[0.95rem] leading-tight font-bold">
+                      <Link href={`/food/${p.id}`} className="group flex min-h-11 items-center gap-3 rounded-box border border-edge px-3 py-1.5 hover:border-green">
+                        {(p.week ?? p.unit) && <span className="figure text-[1.25rem] text-green">{p.week ?? p.unit}</span>}
+                        <span className="text-[0.95rem] leading-tight font-semibold">
                           {p.name}
                           {p.week && <span className="block text-[0.8rem] font-normal">in this week's ads</span>}
                         </span>

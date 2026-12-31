@@ -17,11 +17,12 @@ import { perOne, type Priced } from "@/lib/catalog/prices";
 import { kcalPer10 } from "@/lib/catalog/products";
 import { averagesOf, type Shop } from "@/lib/catalog/shop";
 import type { CategorySlug } from "@/lib/catalog/types";
-import { capital, ogItems, perUnit, said } from "@/lib/catalog/words";
+import { capital, perUnit, rowOf, said } from "@/lib/catalog/words";
 import { dayName, dollars, grams, inWords, monthName, unitPrice, wholeDollars } from "@/lib/format";
 import { FOOD_BY_ID } from "@/lib/market/foods";
 import { GOALS, gramsFor } from "@/lib/nutrition";
-import type { Label, OgItem } from "@/lib/og";
+import type { Row } from "@/lib/og";
+import { AISLE_PHOTO, foodPhoto, GUIDE_PHOTO, LIST_PHOTO, type Photo } from "@/lib/photos";
 
 /**
  * The Pinterest pins. Every board has its own feed, /pins/<board>.xml. Pinterest reads it and
@@ -61,10 +62,16 @@ export const feedPath = (board: Board) => `/pins/${board}.xml`;
 export type PinPicture =
   /** a real photo from public/photos/pins, without a word on it */
   | { form: "photo"; file: string; width: number; height: number }
-  /** things on the shelf, each with its tag */
-  | { form: "shelf"; title: string; items: OgItem[]; note: string }
-  /** a short table as a stack of shelf labels, below a photo from public/photos if there is one */
-  | { form: "labels"; title: string; head?: string; labels: Label[]; note: string; photo?: string };
+  /** a photo or two, a headline and a short table, drawn at /card/pin/<id>.png */
+  | (Table & { form: "table"; photos: Photo[] });
+
+interface Table {
+  title: string;
+  /** what the figures at the right stand for */
+  head?: string;
+  rows: Row[];
+  note: string;
+}
 
 export interface Pin {
   id: string;
@@ -122,7 +129,8 @@ function findAll(shop: Shop, ids: string[]): Priced[] {
   return items;
 }
 
-const shelf = (shop: Shop, title: string, items: Priced[]): PinPicture => ({ form: "shelf", title, items: items.flatMap((i) => ogItems([i], 1)), note: dated(items, shop) });
+const TEN = "10 g of protein";
+const prices = (shop: Shop, title: string, items: Priced[]): Table => ({ title, head: TEN, rows: items.flatMap((i) => rowOf(i)), note: dated(items, shop) });
 
 const averages = (shop: Shop) => `US average prices, ${monthName(shop.market.bls.latest)}.`;
 const mixed = (shop: Shop) => `Groceries: US averages, ${monthName(shop.market.bls.latest)}. Packaged: middle list price.`;
@@ -130,74 +138,68 @@ const mixed = (shop: Shop) => `Groceries: US averages, ${monthName(shop.market.b
 const goal = (id: string) => GOALS.find((g) => g.id === id)!;
 
 /** What each guide shows on its pin, from the same figures as its text. */
-const GUIDES: Record<string, (shop: Shop) => PinPicture> = {
+const GUIDES: Record<string, (shop: Shop) => Table> = {
   "100-grams-of-protein-a-day": (shop) => {
     const portions = portionsOf(shop);
     const parts = Object.entries(fillDay("ordinary", dayData(shop).portions, 100));
     const sum = parts.reduce((a, [id, n]) => a + portions[id].cents * n, 0);
     return {
-      form: "labels",
       title: `100 grams of protein a day for ${dollars(sum)}`,
       head: "Price",
-      labels: parts.map(([id, n]) => ({
+      rows: parts.map(([id, n]) => ({
         name: portions[id].name,
         note: `${amountText(portions[id], n)}: ${grams(portions[id].protein * n)} of protein`,
-        price: unitPrice(portions[id].cents * n),
+        value: unitPrice(portions[id].cents * n),
       })),
       note: averages(shop),
     };
   },
-  "most-protein-for-a-dollar": (shop) => {
-    const items = averagesOf(shop).slice(0, 6);
-    return {
-      form: "shelf",
-      title: "The most protein for a dollar",
-      items: items.flatMap((i) => ogItems([i], 1).map((o) => ({ ...o, name: capital(said(i)), price: `${Math.round(1000 / i.price!.per10)}\u00a0g`, priceNote: "for a dollar" }))),
-      note: averages(shop),
-    };
-  },
+  "most-protein-for-a-dollar": (shop) => ({
+    title: "The most protein for a dollar",
+    head: "For a dollar",
+    rows: averagesOf(shop)
+      .slice(0, 6)
+      .flatMap((i) => rowOf(i).map((r) => ({ ...r, value: `${Math.round(1000 / i.price!.per10)}\u00a0g` }))),
+    note: averages(shop),
+  }),
   "how-much-protein-and-what-it-costs": (shop) => {
     const { mix } = dayData(shop);
     return {
-      form: "labels",
       title: "How much protein do you need a day?",
       head: "A day, from",
-      labels: [120, 140, 160, 180, 200, 220].map((w) => {
+      rows: [120, 140, 160, 180, 200, 220].map((w) => {
         const { low, high } = gramsFor(w, goal("health"));
-        return { name: `${w} pounds`, note: `${low} to ${high} grams a day`, price: costs(low, mix) };
+        return { name: `${w} pounds`, note: `${low} to ${high} grams a day`, value: costs(low, mix) };
       }),
       note: "The goal in the US Dietary Guidelines, with ordinary groceries.",
     };
   },
   "good-price-for-protein-powder": (shop) => ({
-    form: "labels",
     title: "What to pay for protein powder, bars and shakes",
     head: "Good price",
-    labels: (["whey-protein", "plant-protein", "protein-bars", "rtd-shakes"] as CategorySlug[]).flatMap((slug) => {
+    rows: (["whey-protein", "plant-protein", "protein-bars", "rtd-shakes"] as CategorySlug[]).flatMap((slug) => {
       const y = shop.yardsticks[slug];
       const { pack, short } = CATEGORY[slug];
       const at = (per10: number) => wholeDollars(roundDown((per10 * pack.servings * pack.protein) / 10));
-      return y ? [{ name: short, note: `${pack.servings} ${pack.word.split(" ")[0]} with ${pack.protein} g. A deal at ${at(y.great)}`, price: at(y.good) }] : [];
+      return y ? [{ name: short, note: `${pack.servings} ${pack.word.split(" ")[0]} with ${pack.protein} g. A deal at ${at(y.great)}`, value: at(y.good) }] : [];
     }),
     note: `Against list prices and warehouse clubs, ${monthName(shop.market.lists.fetchedAt)}.`,
   }),
   "protein-when-beef-is-expensive": (shop) =>
-    shelf(
+    prices(
       shop,
       "Cheaper protein than beef",
       find(shop, ["ground-beef", "pork-loin-chops-boneless", "chicken-breast-boneless-skinless", "large-eggs-dozen", "milk-2-percent-gallon", "black-beans-dry-2lb"]),
     ),
   "protein-after-training": (shop) => ({
-    form: "labels",
     title: `25 grams of protein after training, ${inWords(waysOf(shop).length)} ways`,
     head: "Price",
-    labels: waysOf(shop).map((p) => ({ name: p.name, note: amount(p), price: unitPrice(cents(p)) })),
+    rows: waysOf(shop).map((p) => ({ name: p.name, note: amount(p), value: unitPrice(cents(p)) })),
     note: mixed(shop),
   }),
   "how-to-read-a-protein-label": () => ({
-    form: "labels",
     title: "How to read a protein label",
-    labels: [
+    rows: [
       { name: "1. Protein ÷ weight of the serving", note: "For whey powder, three quarters or more is good" },
       { name: "2. The percentage beside the protein", note: "Should be about twice the grams. Collagen has 0%" },
       { name: "3. The first three ingredients", note: "Listed by weight, the largest first" },
@@ -207,60 +209,54 @@ const GUIDES: Record<string, (shop: Shop) => PinPicture> = {
     note: "With two example labels in the guide.",
   }),
   "why-is-protein-powder-so-expensive": () => ({
-    form: "labels",
     title: "The same tub of whey at Costco, three Januaries",
     head: "On sale",
-    labels: COSTCO.map((c) => ({ name: c.name, note: `${unitPrice((c.cents / COSTCO_GRAMS) * 10)} for 10 grams of protein`, price: dollars(c.cents) })),
+    rows: COSTCO.map((c) => ({ name: c.name, note: `${unitPrice((c.cents / COSTCO_GRAMS) * 10)} for 10 grams of protein`, value: dollars(c.cents) })),
     note: "Optimum Nutrition Gold Standard, 80 servings, January sale.",
   }),
   "one-gram-of-protein-per-pound": (shop) => ({
-    form: "labels",
     title: "One gram of protein per pound? 0.73 did as much",
     head: "Less a month",
-    labels: [140, 160, 180, 200, 220].map((w) => ({ name: `${w} pounds`, note: `${enough(w)} g a day, not ${w} g`, price: month(w, middleOf(shop, "whey-protein")) })),
+    rows: [140, 160, 180, 200, 220].map((w) => ({ name: `${w} pounds`, note: `${enough(w)} g a day, not ${w} g`, value: month(w, middleOf(shop, "whey-protein")) })),
     note: "49 training studies, reviewed in 2018. Saved on whey at list price.",
   }),
   "whey-isolate-or-concentrate": (shop) =>
-    shelf(shop, "Whey isolate or concentrate?", findAll(shop, ["nutricost-whey-protein-concentrate-5lb", "nutricost-whey-protein-isolate-unflavored"])),
+    prices(shop, "Whey isolate or concentrate?", findAll(shop, ["nutricost-whey-protein-concentrate-5lb", "nutricost-whey-protein-isolate-unflavored"])),
   "are-protein-bars-and-shakes-worth-it": (shop) => ({
-    form: "labels",
     title: `20 grams of protein, ${inWords(twenty(shop).length)} ways`,
     head: "Price",
-    labels: twenty(shop).map(({ p, cents, kcal }) => ({ name: p.name, note: `about ${amountOf(p.count!, 20)}, ${kcal} calories`, price: unitPrice(cents) })),
+    rows: twenty(shop).map(({ p, cents, kcal }) => ({ name: p.name, note: `about ${amountOf(p.count!, 20)}, ${kcal} calories`, value: unitPrice(cents) })),
     note: mixed(shop),
   }),
   "is-protein-powder-cheaper-than-eggs-or-chicken": (shop) =>
-    shelf(shop, "Eggs, chicken or whey: which protein is cheapest?", findAll(shop, ["large-eggs-dozen", "chicken-breast-boneless-skinless", "nutricost-whey-protein-concentrate-5lb"])),
+    prices(shop, "Eggs, chicken or whey: which protein is cheapest?", findAll(shop, ["large-eggs-dozen", "chicken-breast-boneless-skinless", "nutricost-whey-protein-concentrate-5lb"])),
   "protein-prices-ten-years": (shop) => ({
-    form: "labels",
     title: "What 10 grams of protein cost in 2017, and now",
     head: "Now",
-    labels: ["ground-beef", "ham-boneless", "chicken-breast", "eggs", "milk-whole", "dried-beans"].flatMap((id) => {
+    rows: ["ground-beef", "ham-boneless", "chicken-breast", "eggs", "milk-whole", "dried-beans"].flatMap((id) => {
       const food = FOOD_BY_ID[id];
       const series = per10Series(food, shop.market.bls);
       if (!series) return [];
       const { now, start } = summary(series);
       const percent = change(now.cents, start.cents)!;
-      return [{ name: food.name, note: `${unitPrice(start.cents!)} then, ${Math.abs(percent)}% ${percent < 0 ? "less" : "more"} now`, price: unitPrice(now.cents!) }];
+      return [{ name: food.name, note: `${unitPrice(start.cents!)} then, ${Math.abs(percent)}% ${percent < 0 ? "less" : "more"} now`, value: unitPrice(now.cents!) }];
     }),
     note: `January 2017 and ${monthName(shop.market.bls.latest)}. Bureau of Labor Statistics.`,
   }),
   "food-prices-1942-and-now": (shop) => {
     const { of } = thenAndNow(shop);
     return {
-      form: "labels",
-      photo: "bath-maine-1940.jpg",
       title: "Food prices of 1942 in today's money",
-      labels: ["eggs", "whole-chicken", "chuck-roast"].map(of).map((r) => ({
+      rows: ["eggs", "whole-chicken", "chuck-roast"].map(of).map((r) => ({
         name: `${r.name}, ${r.per}`,
         note: `${unitPrice(r.cents)} back then, ${dollars(r.now)} now`,
-        price: dollars(r.then),
+        value: dollars(r.then),
       })),
       note: "US averages. Photo: Jack Delano, 1940, Library of Congress.",
     };
   },
   "pea-soy-casein-or-whey": (shop) =>
-    shelf(
+    prices(
       shop,
       "Pea, casein, hemp or whey: what the protein costs",
       findAll(shop, ["naked-pea-protein-5lb", "nutricost-casein-protein-unflavored", "manitoba-harvest-hemp-yeah-max-protein-32oz", "nutricost-whey-protein-isolate-unflavored"]),
@@ -379,14 +375,10 @@ const LEAN: [id: string, name: string][] = [
   ["chicken-breast-boneless-skinless", "Chicken breast"],
 ];
 
-/** six different things: one of each kind and color of pack, and of each brand's label */
+/** six different things: no brand's bars in two flavors, no beans in five colors */
 function different(items: Priced[], count = 6): Priced[] {
   const seen = new Set<string>();
-  const out = items.filter((i) => i.price).filter((i) => {
-    const key = `${i.pack.kind} ${i.pack.label}`;
-    return !seen.has(key) && seen.add(key);
-  });
-  return out.slice(0, count);
+  return items.filter((i) => i.price && !seen.has(said(i)) && seen.add(said(i))).slice(0, count);
 }
 
 const cheapest = (items: Priced[]) =>
@@ -394,6 +386,12 @@ const cheapest = (items: Priced[]) =>
     .slice(0, 3)
     .map((i) => `${said(i)} at ${unitPrice(i.price!.per10)}`)
     .join(", ")} for 10 grams of protein.`;
+
+/** One photo of each food. A powder or a bar is shown as what it is, not as somebody's package. */
+function twoPhotos(items: Priced[]): Photo[] {
+  const photos = items.map((i) => foodPhoto(i.id) ?? AISLE_PHOTO[i.category]);
+  return photos.filter((p, i) => photos.findIndex((other) => other.id === p.id) === i);
+}
 
 /** A pin that cannot be made today, because a price is missing, must not take the feeds with it. */
 function build(planned: Planned, shop: Shop): Pin | null {
@@ -419,7 +417,7 @@ function draw(planned: Planned, shop: Shop): Pin | null {
   if (kind === "guide") {
     const article = articleBySlug(of);
     const picture = GUIDES[of]?.(shop);
-    return article && picture ? { ...base, path: articlePath(article), title: article.title, description: fit(article.lead(shop), article.description), picture } : null;
+    return article && picture ? { ...base, path: articlePath(article), title: article.title, description: fit(article.lead(shop), article.description), picture: { form: "table", ...picture, photos: [GUIDE_PHOTO[of]] } } : null;
   }
 
   if (kind === "list") {
@@ -438,15 +436,16 @@ function draw(planned: Planned, shop: Shop): Pin | null {
         ...page,
         description: fit(`Calories that come with 10 grams of protein: ${lean.map((l) => `${l.name.toLowerCase()} ${l.kcal}`).join(", ")}. Pure protein has 40.`, more),
         picture: {
-          form: "labels",
+          form: "table",
           title: list.title,
           head: "Calories",
-          labels: lean.map((l) => ({ name: l.name, note: "with 10 grams of protein", figure: String(l.kcal) })),
+          rows: lean.map((l) => ({ name: l.name, note: "with 10 grams of protein", value: String(l.kcal) })),
           note: "From nutrition labels and USDA FoodData Central. Pure protein has 40.",
+          photos: [LIST_PHOTO[of]],
         },
       };
     }
-    return { ...page, description: fit(`By price: ${cheapest(items)}`, list.intro(shop), more), picture: shelf(shop, list.title, items) };
+    return { ...page, description: fit(`By price: ${cheapest(items)}`, list.intro(shop), more), picture: { form: "table", ...prices(shop, list.title, items), photos: [LIST_PHOTO[of]] } };
   }
 
   if (kind === "pair") {
@@ -460,7 +459,7 @@ function draw(planned: Planned, shop: Shop): Pin | null {
       path: `/compare/${of}`,
       title: title.length <= MAX_TITLE ? title : question,
       description: fit(pairAnswer(both), pairCalories(both)),
-      picture: shelf(shop, question, both),
+      picture: { form: "table", ...prices(shop, question, both), photos: twoPhotos(both) },
     };
   }
 
@@ -473,7 +472,7 @@ function draw(planned: Planned, shop: Shop): Pin | null {
     path: `/category/${of}`,
     title: `${c.name}: which has the cheapest protein?`,
     description: fit(`The cheapest: ${cheapest(items)}`, c.intro, c.tips[0]),
-    picture: shelf(shop, `${c.name}: what the protein costs`, items),
+    picture: { form: "table", ...prices(shop, `${c.name}: what the protein costs`, items), photos: [AISLE_PHOTO[c.slug]] },
   };
 }
 
@@ -496,11 +495,12 @@ function monthly(shop: Shop): Pin {
       "From the average prices of the Bureau of Labor Statistics.",
     ),
     picture: {
-      form: "labels",
+      form: "table",
       title: `What 10 grams of protein cost in ${month}`,
-      head: "10 g of protein",
-      labels: foods.slice(0, 9).map((i) => ({ name: capital(said(i)), note: perUnit(perOne(i.price!), i.price!.food!.unit), price: unitPrice(i.price!.per10) })),
+      head: TEN,
+      rows: foods.slice(0, 9).map((i) => ({ name: capital(said(i)), note: perUnit(perOne(i.price!), i.price!.food!.unit), value: unitPrice(i.price!.per10) })),
       note: "US average prices, Bureau of Labor Statistics.",
+      photos: foods.flatMap((i) => foodPhoto(i.id) ?? []).slice(0, 1),
     },
   };
 }
