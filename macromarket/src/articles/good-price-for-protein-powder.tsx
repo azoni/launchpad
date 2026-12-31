@@ -1,7 +1,7 @@
 import { AmazonNote } from "@/components/AmazonNote";
 import { BuyButton } from "@/components/BuyButton";
 import { Checker } from "@/components/price/Checker";
-import { amazonLink } from "@/lib/amazon/asin";
+import { amazonLink } from "@/lib/catalog/order";
 import { checkData } from "@/lib/catalog/check";
 import { CLUBS } from "@/lib/catalog/clubs";
 import { payAtMost, shortName, packSize } from "@/lib/catalog/words";

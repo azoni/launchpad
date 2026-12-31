@@ -5,7 +5,7 @@ import { CATEGORIES } from "@/lib/catalog/categories";
 import { CHOSEN_COUNT, compareSlug, pairNames, pairItems, PAIRS, worthFinding } from "@/lib/catalog/compare";
 import { getShop } from "@/lib/catalog/shop";
 import { capital, shortName } from "@/lib/catalog/words";
-import { unitPrice } from "@/lib/format";
+import { unbroken, unitPrice } from "@/lib/format";
 import { foodPhoto } from "@/lib/photos";
 import { pageMeta } from "@/lib/seo";
 
@@ -46,7 +46,7 @@ export default async function ComparePage() {
                 <span key={i.id}>
                   <Photo photo={foodPhoto(i.id)!} sizes="(min-width: 64rem) 11.5rem, (min-width: 40rem) 23vw, 46vw" className="aspect-square" />
                   <span className="figure mt-2 block text-[1.5rem] text-green">{unitPrice(i.price!.per10)}</span>
-                  <span className="mt-0.5 block leading-snug font-semibold underline-offset-3 group-hover:underline">{shortName(i)}</span>
+                  <span className="mt-0.5 block leading-snug font-semibold underline-offset-3 group-hover:underline">{unbroken(shortName(i))}</span>
                 </span>
               ))}
             </Link>

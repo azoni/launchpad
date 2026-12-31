@@ -140,11 +140,15 @@ export function siteQuestions(shop: Shop): { prices: Question[]; protein: Questi
   const site: Question[] = [
     {
       q: "How does MacroMarket earn money?",
-      a: "With a commission from Amazon when somebody buys through a link here. It costs you nothing. It changes no ranking: the order comes from the prices, and we earn nothing on the groceries that lead most lists.",
+      a: "With a commission from Amazon when somebody buys through a link here. It costs you nothing. It changes no ranking: the order comes from the prices, whether a product has a link or not.",
     },
     {
-      q: "Are the pictures the real products?",
-      a: `No, they are drawings, so that you recognize the kind of pack. The colors and the shape can differ from the real one. The name and the size count: ${shortName(shop.byId.get("optimum-nutrition-gold-standard-whey")!)} in the 5 lb tub, for example.`,
+      q: "Can I order chicken, eggs and other fresh food here?",
+      a: "Through our links, in many places. Amazon delivers fresh food in more than 2,300 US cities and towns, and Whole Foods sells through Amazon as well. Every fresh food here has a link to Amazon, many have one to Whole Foods. What you find there and what delivery costs depends on your ZIP code.",
+    },
+    {
+      q: "Do the photos show the real products?",
+      a: "Yes. Photos of packages come from people who bought the product and shared them on Open Food Facts; the size or the flavor can be another one. Chicken, eggs, beans and other plain foods have a photo of the food itself. Where we have no good photo, there is none.",
     },
     {
       q: "May I use your numbers?",

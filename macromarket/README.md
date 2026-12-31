@@ -50,8 +50,11 @@ cheapest quarter of the makers' list prices, and a high one is dearer than 70 pe
 deal is a club's price and at least a tenth below the maker's own.
 
 **Links to Amazon** stand beside the price up to which a product is worth buying. `src/lib/catalog/deals.ts`
-chooses the products and works out that price. Amazon's rules shape the rest: no Amazon price without
-the API, none older than a day, no star ratings, no Amazon pictures in the repo.
+chooses the products and works out that price. `src/lib/catalog/order.ts` makes the links: a product's
+own page where its number was checked against the title, a search for its name otherwise, and for
+fresh food that Whole Foods lists on Amazon a second search in that store. What only Costco, Sam's
+Club or Walmart sell has no link. Amazon's rules shape the rest: no Amazon price without the API,
+none older than a day, no star ratings, no Amazon pictures in the repo.
 
 **Photos.** Food is from Unsplash and loads from its server (`src/lib/photos.ts`); a few old ones are
 from the Library of Congress, in `public/photos`. Packages are photos that buyers took for Open Food

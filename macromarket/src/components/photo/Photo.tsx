@@ -24,8 +24,8 @@ export function Photo({ photo, sizes, className, first = false }: { photo: Food;
 }
 
 /** The package as somebody photographed it at home: whole, not cut. Wherever one stands, a PackCredit stands too. */
-export const PackImage = ({ src, name, className }: { src: string; name: string; className?: string }) => (
-  <img src={src} alt={`${name}, the package`} loading="lazy" decoding="async" className={className} />
+export const PackImage = ({ src, name, className, first = false }: { src: string; name: string; className?: string; first?: boolean }) => (
+  <img src={src} alt={`${name}, the package`} loading={first ? "eager" : "lazy"} decoding="async" className={className} />
 );
 
 /** The name the license of these photos asks for. */

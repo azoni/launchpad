@@ -10,7 +10,8 @@ import moved from "@/data/moved.json";
 import { CATEGORIES } from "@/lib/catalog/categories";
 import { checkData } from "@/lib/catalog/check";
 import { compareSlug, PAIRS } from "@/lib/catalog/compare";
-import { BEST_KNOWN, dealLines, KNOWN } from "@/lib/catalog/deals";
+import { cardsOf } from "@/lib/catalog/cards";
+import { BEST_KNOWN, dealLines, FRESH_KNOWN, KNOWN, ON_PICTURE } from "@/lib/catalog/deals";
 import { LISTS, rankList } from "@/lib/catalog/lists";
 import { PRODUCTS } from "@/lib/catalog/products";
 import { siteQuestions } from "@/lib/catalog/questions";
@@ -195,7 +196,8 @@ test("the files for language models and readers", () => {
 
 test("lists, guides, the price checker and the front page lead to checked Amazon pages", () => {
   const address = /^[A-Z0-9]{10}$/;
-  for (const s of [shop, shopAt(4), shopAt(40)]) {
+  const shopWithoutAds = shopAt(40);
+  for (const s of [shop, shopAt(4), shopWithoutAds]) {
     for (const l of LISTS) {
       const rows = rankList(l, s).slice(0, 10).map((i) => rowOf(i, s));
       assert.ok(rows.some((r) => r.asin), `${l.slug}: no way to Amazon among the first ten`);
@@ -210,10 +212,16 @@ test("lists, guides, the price checker and the front page lead to checked Amazon
     }
     assert.equal(dealLines(s, BEST_KNOWN).length, BEST_KNOWN.length);
     for (const id of BEST_KNOWN) assert.ok(packPhoto(id), `${id} has a photo of its package`);
+    for (const [id] of ON_PICTURE) assert.ok(BEST_KNOWN.includes(id), `${id} is on the picture and not on the page`);
+    for (const id of BEST_KNOWN) assert.ok(KNOWN.some((k) => k.ids.includes(id)), `${id} is missing on the page with all deals`);
     for (const { kind, ids } of KNOWN) assert.equal(dealLines(s, ids).length, ids.length, kind);
+    // the fresh food on the front page has a photo, a price and both links: two rows while there are ads, one without
+    const fresh = cardsOf(FRESH_KNOWN.map((id) => s.byId.get(id)!), FRESH_KNOWN.length, "now");
+    assert.ok(s === shopWithoutAds ? fresh.length >= 4 : fresh.length === FRESH_KNOWN.length, `${fresh.length} fresh foods`);
+    for (const card of fresh) assert.ok(card.amazon && card.wholeFoods && card.cents > 0 && card.note.length > 10, card.id);
     for (const k of checkData(s).kinds) for (const c of k.cheapest) assert.match(c.asin, address, c.id);
   }
-  // groceries are bought in a store: the guides about them offer nothing to order
+  // the guides about groceries have no box with products to order
   assert.deepEqual(ARTICLES.filter((a) => !a.order).map((a) => a.slug).sort(), [
     "food-prices-1942-and-now",
     "good-price-for-protein-powder",

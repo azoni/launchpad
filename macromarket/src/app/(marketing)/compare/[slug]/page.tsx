@@ -7,13 +7,13 @@ import { PackCredit, PackImage, Photo } from "@/components/photo/Photo";
 import { Verdict } from "@/components/price/Verdict";
 import { Crumbs } from "@/components/site/Crumbs";
 import { Questions } from "@/components/site/Questions";
-import { amazonLink } from "@/lib/amazon/asin";
+import { amazonLink, orderText } from "@/lib/catalog/order";
 import { compareSlug, pairAnswer, pairBySlug, pairCalories, pairItems, pairNames, pairQuestion, PAIRS, pairsWith, worthFinding } from "@/lib/catalog/compare";
 import type { Priced } from "@/lib/catalog/prices";
 import { kcalPer10, proteinShare } from "@/lib/catalog/products";
 import { getShop } from "@/lib/catalog/shop";
 import { capital, levelOf, packSize, priceText, shortName } from "@/lib/catalog/words";
-import { dollars, grams, unitPrice } from "@/lib/format";
+import { dollars, grams, unbroken, unitPrice } from "@/lib/format";
 import { foodPhoto, packPhoto } from "@/lib/photos";
 import { pageMeta, titleThatFits, type Question } from "@/lib/seo";
 
@@ -115,7 +115,7 @@ export default async function ComparePairPage({ params }: Props) {
                 ))}
               <span className="figure mt-3 block text-[clamp(2.2rem,1.5rem+2.8vw,3.6rem)] text-green">{i.price ? unitPrice(i.price.per10) : "?"}</span>
               <span className="block text-[0.95rem] leading-tight">{i.price ? "for 10 g of protein" : "no list price"}</span>
-              <span className="mt-2 block leading-snug font-semibold underline-offset-3 group-hover:underline">{shortName(i)}</span>
+              <span className="mt-2 block leading-snug font-semibold underline-offset-3 group-hover:underline">{unbroken(shortName(i))}</span>
               {i.price && <span className="mt-0.5 block text-[0.92rem] leading-snug text-ink-soft">{priceText(i.price, i)}</span>}
               {levelOf(i, shop) && <Verdict level={levelOf(i, shop)!} className="mt-1.5" />}
             </Link>
@@ -177,7 +177,7 @@ export default async function ComparePairPage({ params }: Props) {
                   </Link>
                   {amazon && (
                     <BuyButton slug={i.id} asin={i.asin} href={amazon.url} source="compare">
-                      {amazon.exact ? "See today's price on Amazon" : "Search for it on Amazon"}
+                      {orderText(amazon)}
                     </BuyButton>
                   )}
                 </p>

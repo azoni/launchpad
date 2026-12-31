@@ -1,5 +1,5 @@
-import { amazonLink } from "@/lib/amazon/asin";
 import { dealPrice } from "./clubs";
+import { amazonLink } from "./order";
 import type { Priced } from "./prices";
 import type { Shop } from "./shop";
 import type { CategorySlug } from "./types";
@@ -28,6 +28,7 @@ export const KNOWN: { kind: CategorySlug; ids: string[] }[] = [
       "fairlife-nutrition-plan-30g-12pack",
       "nurri-ultra-filtered-milk-shake-chocolate-30-g",
       "ensure-max-protein-shake-12pack",
+      "muscle-milk-genuine-25g-12pack",
       "muscle-milk-pro-40-shake-12pack",
       "orgain-30-g-protein-shake-chocolate-fudge",
       "quest-protein-shake-30g-12pack",
@@ -62,14 +63,34 @@ export const KNOWN: { kind: CategorySlug; ids: string[] }[] = [
   },
 ];
 
-/** Six that many people know by name and that have a photo of their package, for the front page. */
+/** Well known, of every kind, and with a photo of the package that looks good on its own: these open the front page. */
 export const BEST_KNOWN = [
   "optimum-nutrition-gold-standard-whey",
+  "pure-protein-bars-chocolate-deluxe-12pack",
   "dymatize-iso-100-whey-isolate-5lb",
-  "nutricost-whey-protein-concentrate-5lb",
-  "fairlife-core-power-elite-12pack",
-  "quest-protein-shake-30g-12pack",
+  "muscle-milk-genuine-25g-12pack",
   "orgain-organic-plant-protein",
+  "isopure-zero-carb-whey-3lb",
+];
+
+/** Four of them in the few words that fit on the picture beside a link to the front page. */
+export const ON_PICTURE: [id: string, words: string][] = [
+  ["pure-protein-bars-chocolate-deluxe-12pack", "Pure Protein bars, 12-pack"],
+  ["muscle-milk-genuine-25g-12pack", "Muscle Milk shakes, 12-pack"],
+  ["orgain-organic-plant-protein", "Orgain plant powder, 2 lb"],
+  ["optimum-nutrition-gold-standard-whey", "Gold Standard whey, 5 lb"],
+];
+
+/** Everyday fresh food that Amazon and Whole Foods both sell, for the front page. */
+export const FRESH_KNOWN = [
+  "large-eggs-dozen",
+  "chicken-breast-boneless-skinless",
+  "milk-2-percent-gallon",
+  "pork-loin-chops-boneless",
+  "cottage-cheese",
+  "greek-yogurt",
+  "ground-turkey-93-lean",
+  "ground-beef-90-lean",
 ];
 
 export interface DealLine {

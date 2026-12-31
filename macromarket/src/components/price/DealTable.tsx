@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { BuyButton, type ClickSource } from "@/components/BuyButton";
 import type { DealLine } from "@/lib/catalog/deals";
 import { packSize, shortName } from "@/lib/catalog/words";
-import { grams, wholeDollars } from "@/lib/format";
+import { grams, unbroken, wholeDollars } from "@/lib/format";
 
 /** Products with the price at which they are a deal on Amazon, and the way there to see what it asks today. */
 export function DealTable({ lines, caption, head, source }: { lines: DealLine[]; caption: string; head: ReactNode; source: ClickSource }) {
@@ -26,10 +26,10 @@ export function DealTable({ lines, caption, head, source }: { lines: DealLine[];
           <tr key={item.id}>
             <th scope="row">
               <Link href={`/food/${item.id}`} className="link font-bold">
-                {shortName(item)}
+                {unbroken(shortName(item))}
               </Link>
               <span className="block text-[0.92rem] text-ink-soft">
-                {packSize(item) ? `${packSize(item)}, ` : ""}
+                {unbroken(packSize(item) ? `${packSize(item)}, ` : "")}
                 {grams(item.total)} of protein
               </span>
               <BuyButton slug={item.id} asin={item.asin} href={url} source={source} className="mt-2 px-4 text-[0.95rem] sm:hidden">

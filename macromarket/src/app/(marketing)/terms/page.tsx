@@ -44,8 +44,16 @@ export default function TermsPage() {
           title: "Names and pictures",
           text: (
             <p>
-              Brand and product names belong to their owners. We use them to say which product a number is about; none of these companies is connected to MacroMarket. The pictures of
-              products are our own drawings.
+              Brand and product names belong to their owners. We use them to say which product a number is about; none of these companies is connected to MacroMarket. Photos of
+              packages come from{" "}
+              <a href="https://world.openfoodfacts.org/" rel="noopener" className="link">
+                Open Food Facts
+              </a>{" "}
+              under the license{" "}
+              <a href="https://creativecommons.org/licenses/by-sa/3.0/" rel="license noopener" className="link">
+                CC BY-SA 3.0
+              </a>
+              , photos of food from Unsplash.
             </p>
           ),
         },

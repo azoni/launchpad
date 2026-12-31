@@ -174,7 +174,8 @@ export const LIST_PHOTO: Record<string, Photo> = {
 
 /** The pages that are not about one food, for the pictures beside a shared link. */
 export const PAGE_PHOTO: Record<string, Photo> = {
-  home: EGGS,
+  home: POWDER,
+  "this-week": EGGS,
   checker: GUIDE_PHOTO["good-price-for-protein-powder"],
   "price-index": GUIDE_PHOTO["protein-prices-ten-years"],
   calculator: BREAST,
